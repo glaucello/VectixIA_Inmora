@@ -1,0 +1,12 @@
+{
+  "name": "inmora-fase0-ia",
+  "private": true,
+  "type": "module",
+  "description": "Fase 0: prueba de IA para descripciones de propiedades (Gemini vs Claude)",
+  "scripts": {
+    "comparar": "node comparar.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

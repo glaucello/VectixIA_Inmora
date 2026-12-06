@@ -17,6 +17,12 @@ Prototipo navegable en un solo archivo: [pantallas.html](pantallas.html). Se abr
 | 7 | Backoffice · identidad de marca | Logos, 4 colores con aviso de contraste, fuentes del catálogo, bordes, cabecera, marca de agua, "Desarrollado por", vista previa |
 | 8 | App del agente (celular) | Agenda del día con llave, sacar fotos, cómo llegar; **devolución de la visita** con texto aparte para el propietario y devolución de la llave |
 
+## Logos
+
+- Con la marca VectixIA, las cabeceras muestran el **logo del Manual de Marca** (`marca/logo-horizontal-transparente.png`, el mismo del CRM v3). La barra de los bocetos usa la versión blanca (`marca/logo-vectixia-blanco.png`, del sitio web).
+- Los logos van embebidos en el HTML, así el archivo sigue abriendo solo.
+- Las dos marcas de ejemplo no tienen logo cargado: muestran el nombre en texto, que es lo que hará el sistema cuando la inmobiliaria todavía no subió su logo.
+
 ## Para revisar
 
 - Diseño de la portada: hoy usa "buscador" (`estilo_portada`); las variantes "imagen" y "dividida" se bocetan en la Fase 2.
