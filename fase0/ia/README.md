@@ -49,3 +49,5 @@ Informe: [resultados/resultados-202612061732.md](resultados/resultados-202612061
 1. La IA **propone** y el agente **aprueba** antes de publicar. Nunca se publica un texto generado sin revisión.
 2. Ajustar la instrucción: prohibir orientación, estado o calidad que no estén en los datos y prohibir adjetivos de venta ("excelente", "ideal").
 3. Un control automático que marque términos frecuentes inventados (al frente, contrafrente, cubierta, completo) cuando no están en los datos, para que el agente los revise.
+
+**Decisión del usuario (06/12/2026): Claude** para la IA de la Fase 3.
