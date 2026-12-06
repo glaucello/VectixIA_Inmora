@@ -285,3 +285,73 @@ fieldset.grupo legend { font-size: 13px; font-weight: 500; color: var(--azul); p
 .manuales .dt { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
 .manuales .dt b { color: var(--azul); }
 .manuales .aplicado { color: var(--azul); font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+/* ---------- Identidad de marca ---------- */
+.aviso-ok { border: 1.5px solid var(--cian); background: var(--blanco); color: var(--azul); border-radius: 8px; padding: 10px 12px; font-size: 13px; font-weight: 500; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.manuales { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.manuales li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.manuales li.on { border: 2px solid var(--azul); padding: 9px 11px; }
+.manuales .btn { text-decoration: none; }
+.manual-muestra { display: grid; grid-template-columns: 1fr 1fr; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; border: 1px solid var(--borde); }
+.manual-txt { display: flex; flex-direction: column; min-width: 0; }
+.manual-txt b { color: var(--azul); overflow-wrap: anywhere; }
+.manual-txt .note { margin: 0; }
+.archivados { margin-top: 12px; }
+.archivados summary, details.card > summary { cursor: pointer; font-weight: 600; color: var(--azul); min-height: 44px; display: flex; align-items: center; }
+.nuevo-manual { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; padding-top: 4px; }
+.nuevo-manual .aviso, .nuevo-manual .acciones { grid-column: 1 / -1; }
+.editor-marca { display: flex; flex-direction: column; gap: 14px; }
+.editando { font-size: 18px; overflow-wrap: anywhere; }
+.marca-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.editor-marca fieldset { border: 0; border-top: 1px solid var(--borde-suave); margin: 0; padding: 14px 0 0; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.editor-marca fieldset:first-of-type { border-top: 0; padding-top: 0; }
+.editor-marca legend { font: 600 15px var(--titulo); color: var(--azul); padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+.editor-marca legend + * { clear: both; }
+.editor-marca fieldset > .note { margin: 0; }
+.colores, .g2-igual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.color-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+.color-fila input[type='color'] { width: 44px; height: 44px; padding: 2px; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--blanco); cursor: pointer; }
+.color-fila input:not([type='color']) { font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; }
+.revision { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.revision li { display: flex; gap: 8px; align-items: baseline; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--azul); }
+.fld input[type='range'] { min-height: 44px; padding: 0; accent-color: var(--azul); border: 0; }
+.historial ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+/* Vista previa: usa los tokens --marca-* de la marca en edición (vienen en el style del contenedor). */
+.vista-previa { border: 1px solid var(--marca-borde); border-radius: var(--radio-lg); overflow: hidden; background: var(--marca-fondo); color: var(--marca-texto); font: 400 14px/1.5 var(--marca-fuente-texto); }
+.vp-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: var(--marca-cabecera-fondo); color: var(--marca-cabecera-texto); border-bottom: 1px solid var(--marca-borde); }
+.vp-cab b { font: 700 16px var(--marca-fuente-titulos); }
+.vp-cab span { font-size: 12px; font-weight: 500; }
+.vp-cuerpo { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.vp-cuerpo p { margin: 0; }
+.vp-cuerpo u { color: var(--marca-enlace); }
+.vp-tit { font: 700 20px/1.25 var(--marca-fuente-titulos); color: var(--marca-titulo); }
+.vp-tarjeta { display: grid; grid-template-columns: 140px minmax(0, 1fr); background: var(--marca-superficie); border: 1px solid var(--marca-borde); border-radius: var(--radio-lg); overflow: hidden; box-shadow: var(--marca-sombra-1); }
+.vp-foto { position: relative; min-height: 130px; background: linear-gradient(135deg, var(--marca-primario-suave), var(--marca-secundario-suave)); }
+.vp-agua { position: absolute; font: 700 12px var(--marca-fuente-titulos); color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 60%); }
+.vp-agua.inferior_derecha { right: 8px; bottom: 6px; }
+.vp-agua.inferior_izquierda { left: 8px; bottom: 6px; }
+.vp-agua.centro { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.vp-datos { padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vp-datos b { font-family: var(--marca-fuente-titulos); color: var(--marca-titulo); }
+.vp-etiqueta { align-self: flex-start; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: var(--radio-sm); background: var(--marca-secundario-suave); color: var(--marca-primario); }
+.vp-suave { font-size: 12px; color: var(--marca-texto-suave); }
+.vp-precio { font: 700 16px var(--marca-fuente-titulos); color: var(--marca-primario); }
+.vp-botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.vp-btn { padding: 6px 12px; border-radius: var(--radio-md); font-size: 12px; font-weight: 600; }
+.vp-btn.p { background: var(--marca-secundario); color: var(--marca-sobre-secundario); }
+.vp-btn.s { border: 1px solid var(--marca-primario); color: var(--marca-primario); background: var(--marca-superficie); }
+.vp-pie { padding: 10px 16px; font-size: 11px; background: var(--marca-primario); color: var(--marca-sobre-primario); }
+
+@media (max-width: 1023px) {
+  .marca-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .manuales li { grid-template-columns: 40px minmax(0, 1fr); }
+  .manuales li > :nth-child(n + 3) { grid-column: 2; justify-self: start; }
+  .nuevo-manual, .colores, .g2-igual { grid-template-columns: minmax(0, 1fr); }
+  .vp-tarjeta { grid-template-columns: minmax(0, 1fr); }
+}

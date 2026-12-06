@@ -46,3 +46,16 @@ describe('tema desde la marca aplicada', () => {
     expect(css).not.toContain('body{');
   });
 });
+
+describe('reglas de la identidad de marca', async () => {
+  const { DATOS_VECTIXIA, normalizarColor, revisarDatos } = await import('@/dominio/marca');
+  it('normaliza colores escritos a mano', () => {
+    expect(normalizarColor(' 16b8d4 ')).toBe('#16B8D4');
+    expect(normalizarColor('#abc')).toBe('#AABBCC');
+  });
+  it('la marca de VectixIA pasa la revisión; sin nombre o con fuente desconocida, no', () => {
+    expect(revisarDatos(DATOS_VECTIXIA, ['sora', 'inter']).errores).toEqual([]);
+    expect(revisarDatos({ ...DATOS_VECTIXIA, nombreComercial: ' ' }, ['sora', 'inter']).errores).toHaveLength(1);
+    expect(revisarDatos(DATOS_VECTIXIA, ['inter']).errores).toHaveLength(1);
+  });
+});

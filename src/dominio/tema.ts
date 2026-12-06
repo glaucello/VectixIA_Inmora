@@ -67,7 +67,7 @@ export function marcaDesdeFila(f: {
 const seguro = (v: string) => /^[\w.-]+$/.test(v);
 
 /** @font-face de cada fuente (autoalojadas en public/fonts) y su variable --fuente-<clave>, que usan los tokens. */
-function cssFuentes(fuentes: FuenteTema[]): string {
+export function cssFuentes(fuentes: FuenteTema[]): string {
   return fuentes
     .filter((f) => seguro(f.clave) && seguro(f.regular) && seguro(f.semi) && seguro(f.negrita))
     .map((f) => {
