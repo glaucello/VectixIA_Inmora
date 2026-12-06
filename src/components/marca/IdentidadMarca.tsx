@@ -2,12 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { EstadoChip } from '@/components/EstadoChip';
 import { AvisoError, Campo, useEnvio } from '@/components/ui/Formulario';
 import {
   LARGOS,
+  LOGO_MAXIMO_BYTES,
   NOMBRE_CABECERA,
+  NOMBRE_VARIANTE,
+  VARIANTES_LOGO,
   NOMBRE_POSICION,
   NOMBRE_RADIO,
   POSICIONES_MARCA_AGUA,
@@ -16,10 +19,12 @@ import {
   type DatosMarca,
   type DetalleManual,
   type FuenteOpcion,
+  type LogosVersion,
   type ManualResumen,
+  type VarianteLogo,
 } from '@/dominio/marca';
 import { CABECERAS, RADIOS, esColor, generarTokens } from '@/dominio/tokens-marca';
-import { borrar, patch, post, put } from '@/lib/api';
+import { ErrorApi, borrar, patch, post, put, subirArchivo } from '@/lib/api';
 
 interface Props {
   manuales: ManualResumen[];
@@ -244,6 +249,7 @@ function Editor({ detalle, fuentes, puedePublicar, ocupado, hecho }: { detalle: 
   const cambiar = <K extends keyof DatosMarca>(k: K, v: DatosMarca[K]) => setD((x) => ({ ...x, [k]: v }));
 
   const guardar = () => put(`${url}/borrador`, d);
+  const urls = useMemo(() => urlsLogos(url, detalle.logos), [url, detalle.logos]);
   const hayBorrador = detalle.estado === 'borrador';
   const puedeDescartar = (hayBorrador && manual.versionPublicada !== null) || sinGuardar;
 
@@ -291,7 +297,26 @@ function Editor({ detalle, fuentes, puedePublicar, ocupado, hecho }: { detalle: 
 
           <fieldset>
             <legend>Logos</legend>
-            <p className="note">Por ahora se usan los logos de VectixIA. La carga de logos propios llega en el próximo paso.</p>
+            <p className="note">PNG o JPG de hasta 2 MB, idealmente con fondo transparente. Se guardan en el borrador y se ven en todo el sistema al publicar.</p>
+            <div className="logos">
+              {VARIANTES_LOGO.map((v) => (
+                <CajaLogo
+                  key={v}
+                  variante={v}
+                  urls={urls}
+                  propio={detalle.logos[v] !== null}
+                  ocupado={ocupado || guardado.enviando}
+                  antes={async () => {
+                    // Subir un logo recarga el editor: los cambios sin guardar se guardan primero.
+                    if (!sinGuardar) return;
+                    if (colorMal) throw new ErrorApi(400, 'validacion', 'Corregí los colores marcados (o descartá los cambios) antes de cambiar un logo.');
+                    await guardar();
+                  }}
+                  url={`${url}/logos/${v}`}
+                  hecho={hecho}
+                />
+              ))}
+            </div>
           </fieldset>
 
           <fieldset>
@@ -418,7 +443,7 @@ function Editor({ detalle, fuentes, puedePublicar, ocupado, hecho }: { detalle: 
         </form>
 
         <div className="stk">
-          <VistaPrevia d={d} hayErrores={revision.errores.length > 0} />
+          <VistaPrevia d={d} hayErrores={revision.errores.length > 0} urls={urls} logos={detalle.logos} />
           <DatosDelManual detalle={detalle} ocupado={ocupado} hecho={hecho} />
           {detalle.historial.length > 0 && (
             <details className="card historial">
@@ -506,7 +531,7 @@ function Revision({ errores, avisos }: { errores: string[]; avisos: string[] }) 
 }
 
 /** Portal en miniatura con los tokens que generaría esta marca (los mismos que usa el sistema). */
-function VistaPrevia({ d, hayErrores }: { d: DatosMarca; hayErrores: boolean }) {
+function VistaPrevia({ d, hayErrores, urls, logos }: { d: DatosMarca; hayErrores: boolean; urls: Record<VarianteLogo, string>; logos: LogosVersion }) {
   const tokens = useMemo(() => generarTokens(d), [d]);
   return (
     <section className="card" aria-labelledby="tit-vista">
@@ -516,7 +541,13 @@ function VistaPrevia({ d, hayErrores }: { d: DatosMarca; hayErrores: boolean }) 
       {hayErrores && <p className="note">Con estos colores el sistema usaría la marca de VectixIA: corregí lo marcado para ver la tuya.</p>}
       <div className="vista-previa" style={tokens as React.CSSProperties} aria-hidden="true">
         <div className="vp-cab">
-          <b>{d.nombreComercial || 'Tu inmobiliaria'}</b>
+          {logos.principal ? (
+            // Sobre cabecera oscura o de color va el logo negativo (si falta, el principal).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="vp-logo" src={tokens['--marca-cabecera-logo'] === 'negativo' ? urls.negativo : urls.principal} alt="" />
+          ) : (
+            <b>{d.nombreComercial || 'Tu inmobiliaria'}</b>
+          )}
           <span>Comprar · Alquilar · Tasar</span>
         </div>
         <div className="vp-cuerpo">
@@ -598,3 +629,86 @@ function DatosDelManual({ detalle, ocupado, hecho }: { detalle: DetalleManual; o
   );
 }
 
+
+const LOGOS_VECTIXIA: Record<VarianteLogo, string> = {
+  principal: '/marca/logo-horizontal-transparente.png',
+  negativo: '/marca/logo-vectixia-blanco.png',
+  isotipo: '/marca/logo-isotipo-transparente.png',
+};
+
+/** Imagen que se usaría en cada lugar: la propia; si falta negativo o isotipo, el principal propio; si no, la de VectixIA. */
+function urlsLogos(base: string, logos: LogosVersion): Record<VarianteLogo, string> {
+  const propia = (v: VarianteLogo) => `${base}/logos/${v}?v=${encodeURIComponent(logos[v]!.split('/').pop()!)}`;
+  const de = (v: VarianteLogo) => (logos[v] ? propia(v) : logos.principal ? propia('principal') : LOGOS_VECTIXIA[v]);
+  return { principal: de('principal'), negativo: de('negativo'), isotipo: de('isotipo') };
+}
+
+function CajaLogo(p: {
+  variante: VarianteLogo;
+  urls: Record<VarianteLogo, string>;
+  propio: boolean;
+  ocupado: boolean;
+  antes: () => Promise<void>;
+  url: string;
+  hecho: Hecho;
+}) {
+  const archivo = useRef<HTMLInputElement>(null);
+  const f = useEnvio();
+  const { titulo, ayuda } = NOMBRE_VARIANTE[p.variante];
+  const id = `logo-${p.variante}`;
+  const ocupado = p.ocupado || f.enviando;
+
+  function elegido(e: React.ChangeEvent<HTMLInputElement>) {
+    const elegido = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!elegido) return;
+    void f.enviar(async () => {
+      if (elegido.size > LOGO_MAXIMO_BYTES) throw new ErrorApi(400, 'validacion', 'El logo supera los 2 MB. Exportalo más liviano.');
+      await p.antes();
+      const datos = new FormData();
+      datos.append('archivo', elegido);
+      await subirArchivo(p.url, datos);
+      p.hecho(`${titulo} cargado en el borrador. Publicá para usarlo en todo el sistema.`);
+    });
+  }
+
+  return (
+    <div className="logo-caja" role="group" aria-labelledby={`${id}-tit`}>
+      <div className={`logo-vista${p.variante === 'negativo' ? ' oscuro' : ''}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={p.urls[p.variante]} alt={`${titulo} actual`} />
+      </div>
+      <b id={`${id}-tit`}>{titulo}</b>
+      <span className="note">{p.propio ? 'Propio' : p.variante !== 'principal' && p.urls[p.variante].includes('/logos/principal') ? 'Se usa el principal' : 'El de VectixIA'}</span>
+      <span className="ayuda">{ayuda}</span>
+      <input ref={archivo} id={id} type="file" accept="image/png,image/jpeg" className="sr-only" tabIndex={-1} onChange={elegido} />
+      <div className="acciones">
+        <button type="button" className="btn sm" disabled={ocupado} onClick={() => archivo.current?.click()}>
+          {f.enviando ? 'Subiendo…' : p.propio ? 'Cambiar' : 'Subir'}
+          <span className="sr-only"> {titulo.toLowerCase()}</span>
+        </button>
+        {p.propio && (
+          <button
+            type="button"
+            className="btn sm"
+            disabled={ocupado}
+            onClick={() =>
+              f.enviar(async () => {
+                await p.antes();
+                await borrar(p.url);
+                p.hecho(`${titulo}: vuelve el ${p.variante === 'principal' ? 'de VectixIA' : 'logo de respaldo'} al publicar.`);
+              })
+            }
+          >
+            Quitar<span className="sr-only"> {titulo.toLowerCase()}</span>
+          </button>
+        )}
+      </div>
+      {f.error && (
+        <span className="error" role="alert">
+          {f.error}
+        </span>
+      )}
+    </div>
+  );
+}

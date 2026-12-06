@@ -123,3 +123,86 @@ describe('identidad de marca', () => {
     expect((await agente.nav.pedir(aplicar.POST as never, `${URL}/1/aplicar`, p(1))).estado).toBe(403);
   });
 });
+
+describe('logos del manual', async () => {
+  const logos = await import('@/app/api/v1/marca/manuales/[id]/logos/[variante]/route');
+  const publico = await import('@/app/api/v1/marca/logo/[variante]/route');
+  const { existsSync } = await import('node:fs');
+  const path = await import('node:path');
+  const { pngDePrueba } = await import('../png');
+  const { NextRequest } = await import('next/server');
+
+  const subir = (id: number, variante: string, contenido: Buffer, s = admin) => {
+    const f = new FormData();
+    f.append('archivo', new Blob([new Uint8Array(contenido)], { type: 'image/png' }), 'logo.png');
+    return s.nav.pedir(logos.POST as never, `${URL}/${id}/logos/${variante}`, { formulario: f, params: { id: String(id), variante } });
+  };
+  const ver = (id: number, variante: string) =>
+    admin.nav.pedir(logos.GET as never, `${URL}/${id}/logos/${variante}`, { metodo: 'GET', params: { id: String(id), variante } });
+  const logoPublico = (variante: string) =>
+    publico.GET(new NextRequest(`http://localhost:3000/api/v1/marca/logo/${variante}`), { params: Promise.resolve({ variante }) });
+  const enDisco = (relativa: string) => existsSync(path.join(process.env.UPLOADS_DIR!, relativa));
+
+  it('subir un logo lo deja en el borrador; publicado y aplicado, lo sirve la ruta pública', async () => {
+    const { id } = (await crear('Con logo')).datos;
+    const png = pngDePrueba(600, 150, 32);
+    expect((await subir(id, 'principal', png)).estado).toBe(201);
+    const d = await detalle(id);
+    expect(d.estado).toBe('borrador');
+    expect(d.logos.principal).toMatch(/^marca\/[0-9a-f-]{36}\.png$/);
+    expect(enDisco(d.logos.principal)).toBe(true);
+    const r = await ver(id, 'principal');
+    expect(r.estado).toBe(200);
+    expect(r.res.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await r.res.arrayBuffer()).equals(png)).toBe(true);
+
+    // Antes de aplicarlo, el sitio no tiene logo propio.
+    expect((await logoPublico('principal')).status).toBe(404);
+    await admin.nav.pedir(publicar.POST as never, `${URL}/${id}/publicar`, p(id));
+    await admin.nav.pedir(aplicar.POST as never, `${URL}/${id}/aplicar`, p(id));
+    const pub = await logoPublico('principal');
+    expect(pub.status).toBe(200);
+    expect(pub.headers.get('x-content-type-options')).toBe('nosniff');
+    expect((await logoPublico('negativo')).status).toBe(404);
+    expect((await logoPublico('../../etc')).status).toBe(404);
+
+    // Editar de nuevo: el borrador nuevo conserva el logo publicado.
+    await guardar(id, { nombreComercial: 'Con logo' });
+    expect((await detalle(id)).logos.principal).toBe(d.logos.principal);
+    await admin.nav.pedir(aplicar.POST as never, `${URL}/1/aplicar`, p(1));
+  });
+
+  it('rechaza archivos que no son imagen y un isotipo alargado', async () => {
+    const { id } = (await crear('Logo malo')).datos;
+    const r = await subir(id, 'principal', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'));
+    expect([r.estado, r.datos.error.codigo]).toEqual([400, 'logo_invalido']);
+    expect((await subir(id, 'isotipo', pngDePrueba(600, 150))).estado).toBe(400);
+    expect((await subir(id, 'fondo', pngDePrueba(600, 150))).estado).toBe(400);
+    expect((await detalle(id)).logos).toEqual({ principal: null, negativo: null, isotipo: null });
+  });
+
+  it('reemplazar, quitar o descartar borra del disco los archivos que ya nadie usa', async () => {
+    const { id } = (await crear('Logos que van y vienen')).datos;
+    await admin.nav.pedir(publicar.POST as never, `${URL}/${id}/publicar`, p(id));
+    await subir(id, 'isotipo', pngDePrueba(200, 200));
+    const primero = (await detalle(id)).logos.isotipo;
+    await subir(id, 'isotipo', pngDePrueba(256, 256));
+    const segundo = (await detalle(id)).logos.isotipo;
+    expect(enDisco(primero)).toBe(false);
+    expect(enDisco(segundo)).toBe(true);
+    // Descartar el borrador: el logo solo estaba ahí, se borra.
+    expect((await admin.nav.pedir(borrador.DELETE as never, `${URL}/${id}/borrador`, { metodo: 'DELETE', ...p(id) })).estado).toBe(200);
+    expect(enDisco(segundo)).toBe(false);
+    // Quitar uno publicado: el archivo sigue (lo usa la versión publicada) hasta que se reemplace.
+    await subir(id, 'isotipo', pngDePrueba(200, 200));
+    await admin.nav.pedir(publicar.POST as never, `${URL}/${id}/publicar`, p(id));
+    const publicado = (await detalle(id)).logos.isotipo;
+    expect((await admin.nav.pedir(logos.DELETE as never, `${URL}/${id}/logos/isotipo`, { metodo: 'DELETE', params: { id: String(id), variante: 'isotipo' } })).estado).toBe(200);
+    expect((await detalle(id)).logos.isotipo).toBeNull();
+    expect(enDisco(publicado)).toBe(true);
+  });
+
+  it('el agente no puede subir logos', async () => {
+    expect((await subir(1, 'principal', pngDePrueba(600, 150), agente)).estado).toBe(403);
+  });
+});

@@ -59,3 +59,27 @@ describe('reglas de la identidad de marca', async () => {
     expect(revisarDatos(DATOS_VECTIXIA, ['inter']).errores).toHaveLength(1);
   });
 });
+
+describe('validación de logos', async () => {
+  const { problemaDeLogo, medidasImagen } = await import('@/dominio/marca');
+  const { pngDePrueba } = await import('../png');
+  const { urlLogo } = await import('@/dominio/tema');
+  it('lee las medidas del PNG y acepta un logo horizontal', () => {
+    expect(medidasImagen(pngDePrueba(600, 150))).toEqual({ formato: 'png', ancho: 600, alto: 150 });
+    expect(problemaDeLogo(pngDePrueba(600, 150), 'principal')).toBeNull();
+  });
+  it('rechaza lo que no es PNG/JPG, lo muy chico, lo cortado y un isotipo alargado', () => {
+    expect(problemaDeLogo(Buffer.from('<svg onload="alert(1)"/>'), 'principal')).toMatch(/PNG o JPG/);
+    expect(problemaDeLogo(pngDePrueba(40, 40), 'isotipo')).toMatch(/muy chico/);
+    expect(problemaDeLogo(pngDePrueba(600, 150).subarray(0, 40), 'principal')).toMatch(/incompleto/);
+    expect(problemaDeLogo(pngDePrueba(600, 150), 'isotipo')).toMatch(/casi cuadrado/);
+    expect(problemaDeLogo(pngDePrueba(200, 200), 'isotipo')).toBeNull();
+  });
+  it('sin logos propios usa los de VectixIA; si falta el negativo, usa el principal propio', () => {
+    const sin = { logos: { principal: null, negativo: null, isotipo: null } };
+    expect(urlLogo(sin, 'horizontal')).toBe('/marca/logo-horizontal-transparente.png');
+    const con = { logos: { principal: 'marca/a.png', negativo: null, isotipo: null } };
+    expect(urlLogo(con, 'negativo')).toBe('/api/v1/marca/logo/principal?v=a.png');
+    expect(urlLogo(con, 'isotipo')).toBe('/api/v1/marca/logo/principal?v=a.png');
+  });
+});

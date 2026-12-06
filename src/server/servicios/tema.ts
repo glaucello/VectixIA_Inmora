@@ -25,7 +25,7 @@ export const temaDelSitio = cache(async (): Promise<Tema> => {
       eslogan: f.eslogan,
       marca,
       fuentes: [...usadas, ...faltan],
-      logoPropio: f.logo_archivo !== null,
+      logos: { principal: f.logo_archivo, negativo: f.logo_negativo_archivo, isotipo: f.isotipo_archivo },
       version: `${f.manual_id}-${f.version}`,
     };
   } catch {
@@ -33,9 +33,4 @@ export const temaDelSitio = cache(async (): Promise<Tema> => {
   }
 });
 
-export type Logo = 'horizontal' | 'isotipo' | 'negativo';
-
-/** Dirección del logo. Hasta que se puedan subir logos propios, se usan los de VectixIA incluidos en public/marca. */
-export function urlLogo(_t: Tema, ubicacion: Logo): string {
-  return { horizontal: '/marca/logo-horizontal-transparente.png', isotipo: '/marca/logo-isotipo-transparente.png', negativo: '/marca/logo-vectixia-blanco.png' }[ubicacion];
-}
+export { urlLogo, type UbicacionLogo as Logo } from '@/dominio/tema';

@@ -28,3 +28,6 @@ desktop.ini
 
 # Herramientas locales
 .claude/settings.local.json
+
+# Archivos subidos en la PC (logos, fotos)
+uploads/

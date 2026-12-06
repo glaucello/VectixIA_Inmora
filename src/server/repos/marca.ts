@@ -16,6 +16,8 @@ export interface MarcaAplicadaFila {
   radio_bordes: string;
   estilo_cabecera: string;
   logo_archivo: string | null;
+  logo_negativo_archivo: string | null;
+  isotipo_archivo: string | null;
   publicado_en: Date;
 }
 
@@ -25,7 +27,7 @@ export async function marcaAplicada(ex: Ejecutor): Promise<MarcaAplicadaFila | n
     ex,
     `SELECT m.id AS manual_id, m.nombre AS manual_nombre, im.version, im.nombre_comercial, im.eslogan,
             im.color_primario, im.color_secundario, im.color_fondo, im.color_texto, im.fuente_titulos, im.fuente_texto,
-            im.radio_bordes, im.estilo_cabecera, im.logo_archivo, im.publicado_en
+            im.radio_bordes, im.estilo_cabecera, im.logo_archivo, im.logo_negativo_archivo, im.isotipo_archivo, im.publicado_en
        FROM manuales_marca m
        JOIN identidad_marca im ON im.manual_id = m.id AND im.estado = 'publicada'
       WHERE m.aplicado = 1`,
@@ -132,6 +134,9 @@ export interface VersionFila {
   marca_agua_posicion: string;
   marca_agua_opacidad: number;
   mostrar_desarrollado_por: number;
+  logo_archivo: string | null;
+  logo_negativo_archivo: string | null;
+  isotipo_archivo: string | null;
   publicado_en: Date | null;
   publicado_por_nombre: string | null;
   actualizado_en: Date;
@@ -140,7 +145,7 @@ export interface VersionFila {
 const COLUMNAS_VERSION = `im.id, im.version, im.estado, im.nombre_comercial, im.eslogan, im.color_primario, im.color_secundario,
   im.color_fondo, im.color_texto, im.fuente_titulos, im.fuente_texto, im.radio_bordes, im.estilo_cabecera,
   im.marca_agua_activa, im.marca_agua_posicion, im.marca_agua_opacidad, im.mostrar_desarrollado_por,
-  im.publicado_en, u.nombre AS publicado_por_nombre, im.actualizado_en`;
+  im.logo_archivo, im.logo_negativo_archivo, im.isotipo_archivo, im.publicado_en, u.nombre AS publicado_por_nombre, im.actualizado_en`;
 
 /** Versiones de un manual, de la más nueva a la más vieja. */
 export async function versiones(ex: Ejecutor, manualId: number): Promise<VersionFila[]> {
@@ -187,15 +192,23 @@ const valores = (d: DatosVersion) => [
   d.mostrarDesarrolladoPor ? 1 : 0,
 ];
 
-export async function crearBorrador(ex: Ejecutor, manualId: number, d: DatosVersion, creadoPor: number): Promise<number> {
+/** Columna de cada variante de logo. */
+export const COLUMNA_LOGO = { principal: 'logo_archivo', negativo: 'logo_negativo_archivo', isotipo: 'isotipo_archivo' } as const;
+export type VarianteLogoRepo = keyof typeof COLUMNA_LOGO;
+export type LogosFila = Record<VarianteLogoRepo, string | null>;
+export const SIN_LOGOS: LogosFila = { principal: null, negativo: null, isotipo: null };
+
+/** Borrador nuevo (versión = la última + 1). Los logos se copian de la versión de la que parte. */
+export async function crearBorrador(ex: Ejecutor, manualId: number, d: DatosVersion, creadoPor: number, logos: LogosFila = SIN_LOGOS): Promise<number> {
   const r = await ejecutar(
     ex,
     `INSERT INTO identidad_marca (manual_id, version, estado, nombre_comercial, eslogan, color_primario, color_secundario,
        color_fondo, color_texto, fuente_titulos, fuente_texto, radio_bordes, estilo_cabecera,
-       marca_agua_activa, marca_agua_posicion, marca_agua_opacidad, mostrar_desarrollado_por, creado_por)
-     SELECT ?, COALESCE(MAX(version), 0) + 1, 'borrador', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       marca_agua_activa, marca_agua_posicion, marca_agua_opacidad, mostrar_desarrollado_por,
+       logo_archivo, logo_negativo_archivo, isotipo_archivo, creado_por)
+     SELECT ?, COALESCE(MAX(version), 0) + 1, 'borrador', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
        FROM identidad_marca WHERE manual_id = ?`,
-    [manualId, ...valores(d), creadoPor, manualId],
+    [manualId, ...valores(d), logos.principal, logos.negativo, logos.isotipo, creadoPor, manualId],
   );
   return Number(r.insertId);
 }
@@ -230,4 +243,19 @@ export async function publicarBorrador(ex: Ejecutor, manualId: number, usuarioId
 /** Claves de las fuentes activas del catálogo, con su nombre. */
 export async function catalogoFuentes(ex: Ejecutor): Promise<FuenteFila[]> {
   return filas<FuenteFila>(ex, 'SELECT clave, nombre, archivo_regular, archivo_semi, archivo_negrita FROM fuentes_disponibles WHERE activa = 1 ORDER BY nombre');
+}
+
+/** Cambia un logo del borrador (null = volver al de VectixIA). */
+export async function guardarLogo(ex: Ejecutor, manualId: number, variante: VarianteLogoRepo, archivo: string | null): Promise<void> {
+  await ejecutar(ex, `UPDATE identidad_marca SET ${COLUMNA_LOGO[variante]} = ? WHERE manual_id = ? AND estado = 'borrador'`, [archivo, manualId]);
+}
+
+/** Cuántas versiones (de cualquier manual) usan este archivo: con 0 se puede borrar del disco. */
+export async function usosDeArchivo(ex: Ejecutor, archivo: string): Promise<number> {
+  const f = await fila<{ n: number }>(
+    ex,
+    'SELECT COUNT(*) AS n FROM identidad_marca WHERE logo_archivo = ? OR logo_negativo_archivo = ? OR isotipo_archivo = ?',
+    [archivo, archivo, archivo],
+  );
+  return Number(f?.n ?? 0);
 }

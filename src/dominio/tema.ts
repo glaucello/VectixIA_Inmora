@@ -16,8 +16,8 @@ export interface Tema {
   marca: MarcaEntrada;
   /** Fuentes que usa la marca (títulos y texto), con sus archivos en public/fonts. */
   fuentes: FuenteTema[];
-  /** Hay un logo propio subido: se usa en lugar del de VectixIA. */
-  logoPropio: boolean;
+  /** Logos propios publicados (nombre de archivo, o null si se usa el de VectixIA). */
+  logos: { principal: string | null; negativo: string | null; isotipo: string | null };
   /** Cambia con cada publicación: refresca las imágenes. */
   version: string;
 }
@@ -33,7 +33,7 @@ export const TEMA_INICIAL: Tema = {
   eslogan: 'Tu inmobiliaria, conectada y en control.',
   marca: MARCA_VECTIXIA,
   fuentes: FUENTES_VECTIXIA,
-  logoPropio: false,
+  logos: { principal: null, negativo: null, isotipo: null },
   version: '0',
 };
 
@@ -82,4 +82,24 @@ export function cssFuentes(fuentes: FuenteTema[]): string {
 /** CSS completo del tema: fuentes + tokens de la marca (si la marca no pasa la revisión, salen los de VectixIA). */
 export function cssDelTema(t: Tema): string {
   return cssFuentes(t.fuentes) + cssDeTokens(generarTokens(t.marca));
+}
+
+export type UbicacionLogo = 'horizontal' | 'isotipo' | 'negativo';
+
+const LOGOS_VECTIXIA: Record<UbicacionLogo, string> = {
+  horizontal: '/marca/logo-horizontal-transparente.png',
+  isotipo: '/marca/logo-isotipo-transparente.png',
+  negativo: '/marca/logo-vectixia-blanco.png',
+};
+
+/**
+ * Dirección del logo para cada lugar. Si la inmobiliaria subió el suyo se usa ese; si falta el
+ * negativo o el isotipo, se usa su logo principal antes que el de VectixIA (nunca se mezclan marcas).
+ */
+export function urlLogo(t: Pick<Tema, 'logos'>, ubicacion: UbicacionLogo): string {
+  const { principal, negativo, isotipo } = t.logos;
+  const elegido = ubicacion === 'horizontal' ? ['principal', principal] : ubicacion === 'negativo' ? (negativo ? ['negativo', negativo] : ['principal', principal]) : isotipo ? ['isotipo', isotipo] : ['principal', principal];
+  const [variante, archivo] = elegido as [string, string | null];
+  if (!archivo) return LOGOS_VECTIXIA[ubicacion];
+  return `/api/v1/marca/logo/${variante}?v=${encodeURIComponent(archivo.split('/').pop()!)}`;
 }

@@ -1,6 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
-import { LARGOS, POSICIONES_MARCA_AGUA, normalizarColor } from '@/dominio/marca';
+import { LARGOS, POSICIONES_MARCA_AGUA, VARIANTES_LOGO, normalizarColor } from '@/dominio/marca';
 import { CABECERAS, RADIOS } from '@/dominio/tokens-marca';
 
 const texto = (max: number, falta: string) => z.string().trim().min(1, falta).max(max, `Máximo ${max} caracteres.`);
@@ -45,3 +45,5 @@ export const Borrador = z
   .strict();
 
 export const Archivado = z.object({ archivado: z.boolean() }).strict();
+
+export const VarianteLogoEsquema = z.enum(VARIANTES_LOGO, { error: 'Variante de logo desconocida.' });
