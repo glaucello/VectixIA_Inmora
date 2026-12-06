@@ -47,17 +47,17 @@ El script:
 1. Levanta un `mysqld` **descartable**: su propio datadir, puerto 3399, solo 127.0.0.1.
 2. Aplica las 12 migraciones.
 3. Corre `pruebas/humo.sql`, que hace un recorrido feliz: propiedad con coordenadas, búsqueda por radio, embudos, oferta, reserva, cierre, honorario y Factura A en USD.
-4. Corre `pruebas/debe_fallar.sql`, con 14 datos inválidos. Cada uno debe ser rechazado por su regla.
+4. Corre `pruebas/debe_fallar.sql`, con 17 datos inválidos. Cada uno debe ser rechazado por su regla.
 5. Apaga la instancia.
 
 No toca ninguna otra instancia ni base.
 
-**Resultado del 05/12/2026 (MySQL 8.0.46):**
+**Resultado del 06/12/2026 (MySQL 8.0.46):**
 
 - Las 12 migraciones se aplicaron sin errores.
-- 129 tablas, 264 claves foráneas y 91 `CHECK`.
+- 130 tablas, 267 claves foráneas y 93 `CHECK` (se sumó `manuales_marca`: varios manuales de marca, uno aplicado).
 - La prueba de humo pasó.
-- Los 14 rechazos esperados se produjeron, cada uno por la regla correcta.
+- Los 17 rechazos esperados se produjeron, cada uno por la regla correcta.
 
 ## Pendientes antes de la Fase 4
 

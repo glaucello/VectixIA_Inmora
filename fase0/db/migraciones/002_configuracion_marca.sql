@@ -66,10 +66,37 @@ INSERT INTO fuentes_disponibles (clave, nombre, archivo_regular, archivo_semi, a
  ('lato','Lato','Lato-Regular.ttf','Lato-Bold.ttf','Lato-Bold.ttf'),
  ('open-sans','Open Sans','OpenSans-Regular.ttf','OpenSans-SemiBold.ttf','OpenSans-Bold.ttf');
 
--- Versiones de marca. Solo una publicada a la vez; la publicada genera los tokens de diseño.
+-- Manuales de marca. La inmobiliaria puede tener varios (p. ej. marca principal, campaña,
+-- una propuesta nueva para comparar) y APLICA uno solo: la versión publicada del manual
+-- aplicado genera los tokens de diseño de todo el sistema.
+-- Regla de la aplicación: solo se aplica un manual que tenga una versión publicada.
+-- Cambiar de manual = en una transacción, aplicado = 0 en el actual y 1 en el nuevo (queda en auditoría).
+CREATE TABLE manuales_marca (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre          VARCHAR(80)     NOT NULL,
+  descripcion     VARCHAR(255)    NULL,
+  aplicado        TINYINT(1)      NOT NULL DEFAULT 0,
+  archivado       TINYINT(1)      NOT NULL DEFAULT 0,
+  aplicado_por    BIGINT UNSIGNED NULL,
+  aplicado_en     DATETIME(3)     NULL,
+  creado_por      BIGINT UNSIGNED NULL,
+  creado_en       DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  actualizado_en  DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  aplicado_clave  TINYINT GENERATED ALWAYS AS (IF(aplicado = 1, 1, NULL)) STORED,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_manuales_nombre (nombre),
+  UNIQUE KEY uq_manuales_aplicado (aplicado_clave),
+  CONSTRAINT ck_manuales_aplicado CHECK (aplicado = 0 OR aplicado_en IS NOT NULL),
+  CONSTRAINT ck_manuales_archivado CHECK (NOT (aplicado = 1 AND archivado = 1)),
+  CONSTRAINT fk_manuales_aplicado_por FOREIGN KEY (aplicado_por) REFERENCES usuarios (id),
+  CONSTRAINT fk_manuales_creado_por FOREIGN KEY (creado_por) REFERENCES usuarios (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Versiones de cada manual. Una sola publicada por manual; la del manual aplicado genera los tokens.
 CREATE TABLE identidad_marca (
   id                    BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  version               INT UNSIGNED    NOT NULL,
+  manual_id             BIGINT UNSIGNED NOT NULL,
+  version               INT UNSIGNED    NOT NULL COMMENT 'Correlativo dentro del manual',
   estado                ENUM('borrador','publicada','archivada') NOT NULL DEFAULT 'borrador',
   nombre_comercial      VARCHAR(80)     NOT NULL,
   eslogan               VARCHAR(120)    NULL,
@@ -105,9 +132,9 @@ CREATE TABLE identidad_marca (
   publicado_por         BIGINT UNSIGNED NULL,
   publicado_en          DATETIME(3)     NULL,
   actualizado_en        DATETIME(3)     NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  publicada_clave       TINYINT GENERATED ALWAYS AS (IF(estado = 'publicada', 1, NULL)) STORED,
+  publicada_clave       BIGINT UNSIGNED GENERATED ALWAYS AS (IF(estado = 'publicada', manual_id, NULL)) STORED,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_marca_version (version),
+  UNIQUE KEY uq_marca_version (manual_id, version),
   UNIQUE KEY uq_marca_publicada (publicada_clave),
   CONSTRAINT ck_marca_colores CHECK (
         REGEXP_LIKE(color_primario,   '^#[0-9A-F]{6}$', 'c')
@@ -116,16 +143,19 @@ CREATE TABLE identidad_marca (
     AND REGEXP_LIKE(color_texto,      '^#[0-9A-F]{6}$', 'c')),
   CONSTRAINT ck_marca_opacidad CHECK (marca_agua_opacidad BETWEEN 10 AND 90),
   CONSTRAINT ck_marca_publicada CHECK (estado <> 'publicada' OR publicado_en IS NOT NULL),
+  CONSTRAINT fk_marca_manual FOREIGN KEY (manual_id) REFERENCES manuales_marca (id),
   CONSTRAINT fk_marca_fuente_titulos FOREIGN KEY (fuente_titulos) REFERENCES fuentes_disponibles (clave),
   CONSTRAINT fk_marca_fuente_texto FOREIGN KEY (fuente_texto) REFERENCES fuentes_disponibles (clave),
   CONSTRAINT fk_marca_creado_por FOREIGN KEY (creado_por) REFERENCES usuarios (id),
   CONSTRAINT fk_marca_publicado_por FOREIGN KEY (publicado_por) REFERENCES usuarios (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Tema por defecto = Manual de Marca de VectixIA (demo, clientes nuevos y respaldo).
-INSERT INTO identidad_marca (version, estado, nombre_comercial, eslogan, color_primario, color_secundario,
+-- Tema por defecto = Manual de Marca de VectixIA (demo, clientes nuevos y respaldo), aplicado.
+INSERT INTO manuales_marca (id, nombre, descripcion, aplicado, aplicado_en)
+VALUES (1, 'VectixIA (por defecto)', 'Manual de Marca de VectixIA. Se usa hasta que la inmobiliaria cargue el suyo.', 1, CURRENT_TIMESTAMP(3));
+INSERT INTO identidad_marca (manual_id, version, estado, nombre_comercial, eslogan, color_primario, color_secundario,
                              color_fondo, color_texto, fuente_titulos, fuente_texto, publicado_en)
-VALUES (1, 'publicada', 'VectixIA Inmora', 'Tu inmobiliaria, conectada y en control.',
+VALUES (1, 1, 'publicada', 'VectixIA Inmora', 'Tu inmobiliaria, conectada y en control.',
         '#142B4A', '#16B8D4', '#F1F5F9', '#334155', 'sora', 'inter', CURRENT_TIMESTAMP(3));
 
 -- Parámetros tipados (días de aviso, radios, umbrales). El código define las claves válidas.

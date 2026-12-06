@@ -6,7 +6,7 @@
 
 Eslóganes alternativos: "Todo tu negocio inmobiliario, en un solo lugar." · "Más organización para cada propiedad y cada oportunidad." · "La gestión inmobiliaria, más simple." · "La plataforma integral para inmobiliarias."
 
-Estado al 06/12/2026. **Fase 0 terminada:** DDL completo (12 migraciones, 129 tablas) validado en MySQL 8 (`fase0/db`); sistema de tokens de marca con pruebas de contraste (`fase0/marca`); investigación de dólar MEP, portales, competencia, marca y dominios (`fase0/investigacion`); **bocetos de 11 pantallas aprobados** por el usuario (`fase0/pantallas`); prueba de IA Gemini vs Claude (`fase0/ia`). Todavía no hay código de la aplicación. Este documento revisa el *Alcance Funcional* (hoy v1.3, ya corregido con las decisiones) y el *Plan de Desarrollo Integral*, toma stack y piezas del **CRM VectixIA v3** (`D:\Agencia_IA\CRM\VectixIA_CRM_v3`), deja asentadas las objeciones y propone el plan completo. Las decisiones tomadas y lo que queda abierto están en la sección 9.
+Estado al 06/12/2026. **Fase 0 terminada:** DDL completo (12 migraciones, 130 tablas) validado en MySQL 8 (`fase0/db`); sistema de tokens de marca con pruebas de contraste (`fase0/marca`); investigación de dólar MEP, portales, competencia, marca y dominios (`fase0/investigacion`); **bocetos de 11 pantallas aprobados** por el usuario (`fase0/pantallas`); prueba de IA Gemini vs Claude (`fase0/ia`). Todavía no hay código de la aplicación. Este documento revisa el *Alcance Funcional* (hoy v1.3, ya corregido con las decisiones) y el *Plan de Desarrollo Integral*, toma stack y piezas del **CRM VectixIA v3** (`D:\Agencia_IA\CRM\VectixIA_CRM_v3`), deja asentadas las objeciones y propone el plan completo. Las decisiones tomadas y lo que queda abierto están en la sección 9.
 
 Convención: **[Alcance]** = está en los documentos fuente. **[Propuesta]** = sumado en esta revisión. **[Aprobado]** = decidido el 05/12/2026. **[Reuso]** = sale del CRM v3 casi tal cual.
 
@@ -91,7 +91,8 @@ El CRM recibe WhatsApp e Instagram por **Zernio** (decisión D5 del CRM). Se reu
 | Mapa | Color de pines y clústeres |
 
 Cómo se implementa:
-- **Tokens de diseño**: la versión publicada de `identidad_marca` genera variables CSS (`--marca-primario`, `--marca-secundario`, `--marca-fondo`, `--marca-texto`, `--marca-radio`, `--marca-fuente-titulos`, `--marca-fuente-texto` y tonos derivados para hover, fondos suaves y bordes). Se inyectan en el servidor en el layout raíz: no hay parpadeo de colores al cargar.
+- **Varios manuales de marca (06/12/2026)**: en Configuración se pueden cargar varios manuales (`manuales_marca`) y se **aplica uno**. Cada manual tiene sus versiones; aplicar otro manual cambia el look & feel de todo el sistema y queda en auditoría.
+- **Tokens de diseño**: la versión publicada del manual aplicado (`identidad_marca`) genera variables CSS (`--marca-primario`, `--marca-secundario`, `--marca-fondo`, `--marca-texto`, `--marca-radio`, `--marca-fuente-titulos`, `--marca-fuente-texto` y tonos derivados para hover, fondos suaves y bordes). Se inyectan en el servidor en el layout raíz: no hay parpadeo de colores al cargar.
 - **Ningún componente usa colores o fuentes fijos**: todo consume los tokens. Una regla de ESLint y una prueba visual (Playwright con dos marcas distintas) lo verifican.
 - **Estados** (activo, vencido, rechazado…): como en el CRM, se distinguen por **forma e ícono** además del color, así funcionan con cualquier paleta.
 - **Tema por defecto = Manual de Marca de VectixIA** (`#142B4A`, `#16B8D4`, `#F1F5F9`, `#334155`, Sora + Inter). Es el tema de la instalación demo, el inicial de cada cliente nuevo y el de respaldo si una marca se publica incompleta.
@@ -249,7 +250,8 @@ La columna **Fase** indica en qué fase de la sección 7 se construye la funcion
 | --- | --- | --- |
 | `configuracion_inmobiliaria` | Fila única: razón social, nombre de fantasía, CUIT, condición IVA, domicilio, teléfonos, WhatsApp, redes, dominio, textos legales | MVP |
 | `matriculados` | Corredores/martilleros responsables: nombre, matrícula, colegio, jurisdicción | MVP |
-| `identidad_marca` | Versiones de marca (`estado` borrador/publicada/archivada): colores, fuentes, bordes, cabecera, banner, logos, favicon, marca de agua (archivo, posición, opacidad), pie "Desarrollado por". La versión publicada genera los tokens de diseño de todo el sistema | MVP |
+| `manuales_marca` | Manuales de marca de la inmobiliaria (varios; p. ej. marca principal, campaña o una propuesta para comparar). **Uno solo aplicado** a la vez; el que no se usa se puede archivar. Decisión del 06/12/2026 | MVP |
+| `identidad_marca` | Versiones de cada manual (`estado` borrador/publicada/archivada; una publicada por manual): colores, fuentes, bordes, cabecera, banner, logos, favicon, marca de agua (archivo, posición, opacidad), pie "Desarrollado por". La versión publicada **del manual aplicado** genera los tokens de diseño de todo el sistema | MVP |
 | `fuentes_disponibles` | Catálogo curado OFL + fuentes subidas (archivos TTF, licencia) | MVP |
 | `parametros` | Clave/valor tipado (días de aviso, radio de aproximación, umbrales del termómetro…) | MVP |
 | `configuracion_smtp` / `configuracion_zernio` / `canales_zernio` / `identidades_canal` | [Reuso] | MVP |

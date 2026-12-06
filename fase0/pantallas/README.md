@@ -17,7 +17,7 @@ Prototipo navegable en un solo archivo: [pantallas.html](pantallas.html). Se abr
 | 7 | Backoffice · embudo de captación | Contacto → Tasación agendada → Tasada (**ACM**) → Autorización → Publicada |
 | 8 | Backoffice · agenda | Semana con visitas, tasaciones y firmas por color y leyenda; vista día / semana / mes |
 | 9 | Backoffice · personas | Interesados, propietarios y colegas; **consentimiento** (Ley 25.326); ficha con historial |
-| 10 | Backoffice · identidad de marca | Logos, 4 colores con aviso de contraste, fuentes del catálogo, bordes, cabecera, marca de agua, vista previa |
+| 10 | Backoffice · identidad de marca | **Varios manuales de marca** guardados, uno solo aplicado (botón "Aplicar"); editor del manual: logos, 4 colores con aviso de contraste, fuentes del catálogo, bordes, cabecera, marca de agua, vista previa |
 | 11 | App del agente (celular) | Agenda del día con llave, sacar fotos, cómo llegar; **devolución de la visita** y devolución de la llave |
 
 ## Diseño y accesibilidad

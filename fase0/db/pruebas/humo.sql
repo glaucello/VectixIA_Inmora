@@ -37,5 +37,16 @@ INSERT INTO facturas (id, punto_venta_id, tipo_comprobante_id, numero, fecha_emi
 INSERT INTO factura_iva VALUES (1, 5, 3450, 724.50);
 UPDATE honorarios SET factura_id = 1, estado = 'facturado' WHERE id = 1;
 
+-- 6. Segundo manual de marca: se publica su versión 1 y se aplica en lugar del de VectixIA
+INSERT INTO manuales_marca (id, nombre, descripcion) VALUES (2, 'Marca propia', 'Manual de la inmobiliaria');
+INSERT INTO identidad_marca (manual_id, version, estado, nombre_comercial, color_primario, color_secundario, color_texto, fuente_titulos, fuente_texto, publicado_en)
+ VALUES (2, 1, 'publicada', 'Inmobiliaria Demo', '#1F5130', '#E0A526', '#2B2B2B', 'montserrat', 'lato', NOW(3)),
+        (2, 2, 'borrador',  'Inmobiliaria Demo', '#1F5130', '#C9B79C', '#2B2B2B', 'montserrat', 'lato', NULL);
+START TRANSACTION;
+UPDATE manuales_marca SET aplicado = 0 WHERE aplicado = 1;
+UPDATE manuales_marca SET aplicado = 1, aplicado_en = NOW(3) WHERE id = 2;
+COMMIT;
+SELECT 'manual_aplicado' AS prueba, m.nombre AS resultado FROM manuales_marca m JOIN identidad_marca i ON i.manual_id = m.id AND i.estado = 'publicada' WHERE m.aplicado = 1;
+
 SELECT 'tablas' AS prueba, COUNT(*) AS resultado FROM information_schema.tables WHERE table_schema = DATABASE();
 SELECT 'humo_ok' AS prueba, 1 AS resultado;

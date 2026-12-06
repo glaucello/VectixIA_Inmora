@@ -32,3 +32,9 @@ INSERT INTO contratos_alquiler (propiedad_id, fecha_inicio, fecha_fin, monto_ini
 INSERT INTO configuracion_fiscal (id) VALUES (2);
 -- R14 ck_factura_asociados_distinta: una nota que se asocia a sí misma
 INSERT INTO factura_asociados VALUES (1, 1);
+-- R15 uq_manuales_aplicado: dos manuales de marca aplicados a la vez
+UPDATE manuales_marca SET aplicado = 1, aplicado_en = NOW(3) WHERE id = 1;
+-- R16 uq_marca_publicada: dos versiones publicadas en el mismo manual
+UPDATE identidad_marca SET estado = 'publicada', publicado_en = NOW(3) WHERE manual_id = 2 AND version = 2;
+-- R17 ck_manuales_archivado: archivar el manual aplicado
+UPDATE manuales_marca SET archivado = 1 WHERE id = 2;

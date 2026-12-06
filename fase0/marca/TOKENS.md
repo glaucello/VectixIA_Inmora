@@ -17,7 +17,7 @@ Especificación de la decisión O-14: la marca de cada inmobiliaria da el look &
 
 ## 1. Lo que configura la inmobiliaria
 
-Viene de la versión **publicada** de `identidad_marca`.
+Viene de la versión **publicada** del **manual aplicado**. La inmobiliaria puede tener varios manuales (`manuales_marca`) y aplica uno; cada manual tiene sus versiones en `identidad_marca`.
 
 | Campo | Uso | Regla al guardar |
 |---|---|---|

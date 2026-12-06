@@ -16,7 +16,7 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 | `VectixIA_Inmora_Plan_Detallado_v1.2.docx` | Plan en Word, versión vigente (v1.0 y v1.1 se conservan como historial) |
 | `Alcance_Funcional_Plataforma_Inmobiliaria-v2.docx` | Alcance funcional v1.3, vigente |
 | `versiones_anteriores/` | Alcance v1.1 original, Alcance v1.2 y el Plan de Desarrollo original |
-| [fase0/db/](fase0/db/README.md) | DDL MySQL 8 completo (12 migraciones, 129 tablas), pruebas y script de validación |
+| [fase0/db/](fase0/db/README.md) | DDL MySQL 8 completo (12 migraciones, 130 tablas), pruebas y script de validación |
 
 ## Stack
 
