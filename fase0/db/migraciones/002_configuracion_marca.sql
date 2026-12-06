@@ -76,7 +76,7 @@ CREATE TABLE identidad_marca (
   -- Paleta (#RRGGBB). El contraste AA se valida en la aplicación al guardar.
   color_primario        CHAR(7)         NOT NULL,
   color_secundario      CHAR(7)         NOT NULL,
-  color_fondo           CHAR(7)         NOT NULL DEFAULT '#FFFFFF',
+  color_fondo           CHAR(7)         NOT NULL DEFAULT '#F1F5F9' COMMENT 'Fondo de página; tarjetas y paneles van en blanco',
   color_texto           CHAR(7)         NOT NULL,
   fuente_titulos        VARCHAR(30)     NOT NULL,
   fuente_texto          VARCHAR(30)     NOT NULL,
@@ -126,7 +126,7 @@ CREATE TABLE identidad_marca (
 INSERT INTO identidad_marca (version, estado, nombre_comercial, eslogan, color_primario, color_secundario,
                              color_fondo, color_texto, fuente_titulos, fuente_texto, publicado_en)
 VALUES (1, 'publicada', 'VectixIA Inmora', 'Tu inmobiliaria, conectada y en control.',
-        '#142B4A', '#16B8D4', '#FFFFFF', '#334155', 'sora', 'inter', CURRENT_TIMESTAMP(3));
+        '#142B4A', '#16B8D4', '#F1F5F9', '#334155', 'sora', 'inter', CURRENT_TIMESTAMP(3));
 
 -- Parámetros tipados (días de aviso, radios, umbrales). El código define las claves válidas.
 CREATE TABLE parametros (
