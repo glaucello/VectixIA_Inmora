@@ -1,7 +1,7 @@
-// node --test fase0/marca/tokens.test.ts   (Node 22.6+ ejecuta TypeScript sin compilar)
-import { test } from 'node:test';
+// Tokens de marca (O-14): contraste AA con tres marcas distintas, rechazos y respaldo.
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { MARCA_VECTIXIA, ESTADOS, contraste, generarTokens, revisarMarca, cssDeTokens, tokensExternos, type MarcaEntrada } from './tokens.ts';
+import { MARCA_VECTIXIA, ESTADOS, contraste, generarTokens, revisarMarca, cssDeTokens, tokensExternos, type MarcaEntrada } from '@/dominio/tokens-marca';
 
 const BLANCO = '#FFFFFF';
 
@@ -10,7 +10,7 @@ const VERDE: MarcaEntrada = { colorPrimario: '#1F5130', colorSecundario: '#E0A52
 const BORDO: MarcaEntrada = { colorPrimario: '#7A1F2B', colorSecundario: '#C9B79C', colorFondo: '#FFFFFF', colorTexto: '#1F2937', fuenteTitulos: 'roboto', fuenteTexto: 'open-sans', radioBordes: 'recto', estiloCabecera: 'color' };
 const MARCAS = { VectixIA: MARCA_VECTIXIA, Verde: VERDE, Bordo: BORDO };
 
-test('la marca de VectixIA pasa la revisión y avisa por el cian (como en el CRM)', () => {
+test('la marca de VectixIA pasa la revisión y avisa por el cian (como en el CRM v3)', () => {
   const r = revisarMarca(MARCA_VECTIXIA);
   assert.deepEqual(r.errores, []);
   assert.equal(r.avisos.length, 1);

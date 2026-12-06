@@ -2,7 +2,7 @@
 // Genera fase0/pantallas/pantallas.html: 8 pantallas clave, con selector de marca (los tokens de fase0/marca).
 // node fase0/pantallas/pantallas.ts
 import { readFileSync, writeFileSync } from 'node:fs';
-import { MARCA_VECTIXIA, generarTokens, cssDeTokens, type MarcaEntrada } from '../marca/tokens.ts';
+import { MARCA_VECTIXIA, generarTokens, cssDeTokens, type MarcaEntrada } from '../../src/dominio/tokens-marca.ts';
 
 const MARCAS: Record<string, [string, MarcaEntrada]> = {
   vectixia: ['VectixIA Inmora', MARCA_VECTIXIA],

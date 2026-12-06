@@ -6,7 +6,19 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 
 ## Estado
 
-**Fase 0 (definición) en curso.** Todavía no hay código de la aplicación.
+- **Fase 0 (definición): terminada** el 06/12/2026. Bocetos aprobados en [fase0/pantallas](fase0/pantallas/README.md).
+- **Fase 1 (fundaciones): en curso.** Base técnica tomada del CRM v3: inicio de sesión con verificación en dos pasos, roles y permisos en tablas, marca aplicada desde el manual de marca, menú del backoffice. Las secciones muestran "En construcción" hasta su fase.
+
+## Arrancar en la PC
+
+1. Bases locales (una sola vez, en PowerShell): `powershell -ExecutionPolicy Bypass -File scripts\crear-bases-locales.ps1`. Crea `inmora_dev`, `inmora_test` y el usuario `inmora_app`, y guarda la conexión en `.env.local`.
+2. `pnpm install`
+3. `pnpm preparar-env`: completa `.env.local` con la dirección local (puerto 3010) y secretos nuevos. No muestra valores.
+4. `pnpm migrate`: aplica las migraciones de `db/migraciones` en `inmora_dev`.
+5. `pnpm crear-admin`: primer usuario con el rol de administrador (pide la contraseña en la terminal).
+6. `pnpm dev` y entrar a http://127.0.0.1:3010. En el primer ingreso se configura la verificación en dos pasos.
+
+Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la vacía y la recrea), `pnpm typecheck`, `pnpm lint`.
 
 ## Contenido
 
@@ -16,7 +28,11 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 | `VectixIA_Inmora_Plan_Detallado_v1.2.docx` | Plan en Word, versión vigente (v1.0 y v1.1 se conservan como historial) |
 | `Alcance_Funcional_Plataforma_Inmobiliaria-v2.docx` | Alcance funcional v1.3, vigente |
 | `versiones_anteriores/` | Alcance v1.1 original, Alcance v1.2 y el Plan de Desarrollo original |
-| [fase0/db/](fase0/db/README.md) | DDL MySQL 8 completo (12 migraciones, 130 tablas), pruebas y script de validación |
+| [db/](db/README.md) | Migraciones MySQL 8 (12 archivos, 130 tablas), pruebas del DDL y script de validación |
+| `src/` | Aplicación Next.js: `app` (pantallas y API), `server` (servicios, repositorios, seguridad), `dominio` (reglas puras: permisos, tokens de marca, tema) |
+| `tests/` | Pruebas unitarias y de integración (Vitest) |
+| `scripts/` | Migraciones, alta del primer administrador, `.env.local` y bases locales |
+| `fase0/` | Entregables de la Fase 0: bocetos, tokens de marca, investigación y prueba de IA |
 
 ## Stack
 

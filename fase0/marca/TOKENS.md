@@ -11,8 +11,8 @@ Especificación de la decisión O-14: la marca de cada inmobiliaria da el look &
 
 | Archivo | Qué es |
 |---|---|
-| [tokens.ts](tokens.ts) | Implementación de referencia, sin dependencias. En la Fase 1 pasa tal cual a `src/dominio/tokens-marca.ts`. |
-| [tokens.test.ts](tokens.test.ts) | 10 pruebas: contraste AA de cada par con tres marcas distintas, rechazos y respaldo. `node --test fase0/marca/tokens.test.ts` |
+| [src/dominio/tokens-marca.ts](../../src/dominio/tokens-marca.ts) | Implementación, sin dependencias. Estuvo acá como `tokens.ts` en la Fase 0 y pasó tal cual a la aplicación en la Fase 1. |
+| [tests/unit/tokens-marca.test.ts](../../tests/unit/tokens-marca.test.ts) | 10 pruebas: contraste AA de cada par con tres marcas distintas, rechazos y respaldo. `pnpm test` |
 | [vista-previa.ts](vista-previa.ts) → `vista-previa.html` | Los mismos componentes (portal, embudo, estados, mapa) con tres marcas. `node fase0/marca/vista-previa.ts` |
 
 ## 1. Lo que configura la inmobiliaria

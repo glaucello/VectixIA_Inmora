@@ -1,0 +1,17 @@
+// Nombres y opciones de cookies (PLAN.md 4.6): httpOnly, Secure, SameSite=Strict.
+// En desarrollo (http://localhost) Secure se apaga porque el navegador no la guardaría por http.
+import { DURACION_ACCESO_S, DURACION_MFA_S, DURACION_REFRESH_S } from './tokens';
+
+export const COOKIE_ACCESO = 'inm_acceso';
+export const COOKIE_REFRESH = 'inm_refresh';
+export const COOKIE_MFA = 'inm_mfa';
+
+const seguro = () => process.env.NODE_ENV === 'production' && process.env.COOKIES_INSEGURAS !== '1';
+
+const base = () => ({ httpOnly: true, secure: seguro(), sameSite: 'strict' as const });
+
+export const opcionesAcceso = () => ({ ...base(), path: '/', maxAge: DURACION_ACCESO_S });
+// El refresh solo viaja a las rutas de auth: no se expone en cada pedido.
+export const opcionesRefresh = () => ({ ...base(), path: '/api/v1/auth', maxAge: DURACION_REFRESH_S });
+export const opcionesMfa = () => ({ ...base(), path: '/', maxAge: DURACION_MFA_S });
+export const opcionesBorrar = (path: string) => ({ ...base(), path, maxAge: 0 });

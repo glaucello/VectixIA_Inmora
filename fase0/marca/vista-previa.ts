@@ -1,7 +1,7 @@
 // Genera fase0/marca/vista-previa.html: los mismos componentes con tres marcas distintas.
 // node fase0/marca/vista-previa.ts
 import { writeFileSync } from 'node:fs';
-import { MARCA_VECTIXIA, generarTokens, cssDeTokens, type MarcaEntrada } from './tokens.ts';
+import { MARCA_VECTIXIA, generarTokens, cssDeTokens, type MarcaEntrada } from '../../src/dominio/tokens-marca.ts';
 
 const MARCAS: [string, string, MarcaEntrada][] = [
   ['VectixIA Inmora (tema por defecto)', 'Tu inmobiliaria, conectada y en control.', MARCA_VECTIXIA],
@@ -81,7 +81,7 @@ const COMPONENTES = `
 
 let html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>VectixIA Inmora · Tokens de marca</title>${FUENTES}<style>${CSS}</style></head><body>
 <h1 class="doc">VectixIA Inmora · Tokens de marca (Fase 0)</h1>
-<p class="doc">Los mismos componentes, sin un solo color ni fuente fijos, con tres marcas. Generado desde fase0/marca/tokens.ts.</p>`;
+<p class="doc">Los mismos componentes, sin un solo color ni fuente fijos, con tres marcas. Generado desde src/dominio/tokens-marca.ts.</p>`;
 MARCAS.forEach(([nombre, sub, m], i) => {
   const css = cssDeTokens(generarTokens(m)).replace(':root', `#m${i}`);
   html += `<style>${css}</style><section class="marca" id="m${i}"><header class="cab"><b>${nombre}</b><small>${sub}</small><nav><span>Comprar</span><span>Alquilar</span><span>Tasá tu propiedad</span></nav></header>${COMPONENTES}</section>`;

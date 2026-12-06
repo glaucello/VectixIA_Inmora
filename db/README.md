@@ -39,7 +39,7 @@ Esquema MySQL 8 completo. Las migraciones cubren el MVP y las fases siguientes, 
 ## Validación
 
 ```bash
-bash fase0/db/validar.sh
+bash db/validar.sh
 ```
 
 El script:

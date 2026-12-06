@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { TEMA_INICIAL, cssDelTema, marcaDesdeFila } from '@/dominio/tema';
+
+const FILA = {
+  color_primario: '#1f5130',
+  color_secundario: '#E0A526',
+  color_fondo: '#FAFAF7',
+  color_texto: '#2B2B2B',
+  fuente_titulos: 'montserrat',
+  fuente_texto: 'lato',
+  radio_bordes: 'redondeado',
+  estilo_cabecera: 'oscura',
+};
+
+describe('tema desde la marca aplicada', () => {
+  it('toma la versión publicada tal cual (colores en mayúsculas)', () => {
+    expect(marcaDesdeFila(FILA)).toEqual({
+      colorPrimario: '#1F5130',
+      colorSecundario: '#E0A526',
+      colorFondo: '#FAFAF7',
+      colorTexto: '#2B2B2B',
+      fuenteTitulos: 'montserrat',
+      fuenteTexto: 'lato',
+      radioBordes: 'redondeado',
+      estiloCabecera: 'oscura',
+    });
+  });
+
+  it('lo que no es válido vuelve al valor de VectixIA', () => {
+    const m = marcaDesdeFila({ ...FILA, color_primario: 'rojo', radio_bordes: 'ovalado', estilo_cabecera: 'x' });
+    expect(m.colorPrimario).toBe(TEMA_INICIAL.marca.colorPrimario);
+    expect(m.radioBordes).toBe(TEMA_INICIAL.marca.radioBordes);
+    expect(m.estiloCabecera).toBe(TEMA_INICIAL.marca.estiloCabecera);
+  });
+
+  it('el CSS trae las fuentes autoalojadas y los tokens de la marca', () => {
+    const css = cssDelTema(TEMA_INICIAL);
+    expect(css).toContain("src:url('/fonts/Sora-Regular.ttf')");
+    expect(css).toContain("--fuente-sora:'Marca Sora'");
+    expect(css).toContain('--marca-primario:#142B4A');
+    expect(css).not.toContain('fonts.googleapis');
+  });
+
+  it('no deja pasar nombres de archivo raros al CSS', () => {
+    const css = cssDelTema({ ...TEMA_INICIAL, fuentes: [{ clave: 'x', nombre: 'X', regular: "a.ttf');}body{", semi: 'b.ttf', negrita: 'c.ttf' }] });
+    expect(css).not.toContain('body{');
+  });
+});

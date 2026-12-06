@@ -2,7 +2,7 @@
 # VectixIA Inmora · Valida las migraciones en una instancia MySQL 8 DESCARTABLE.
 # Levanta un mysqld temporal (datadir propio, puerto 3399, root sin clave, solo 127.0.0.1),
 # aplica 001..012, corre las pruebas y lo apaga. No toca ninguna otra instancia ni base.
-# Uso (Git Bash):  bash fase0/db/validar.sh  [carpeta_temporal]
+# Uso (Git Bash):  bash db/validar.sh  [carpeta_temporal]
 set -euo pipefail
 
 BIN="${MYSQL_BIN:-/c/Program Files/MySQL/MySQL Server 8.0/bin}"
