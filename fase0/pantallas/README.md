@@ -8,14 +8,24 @@ Prototipo navegable en un solo archivo: [pantallas.html](pantallas.html). Se abr
 
 | # | Pantalla | Qué valida |
 |---|---|---|
-| 1 | Portal · inicio | Buscador con operación, ubicación, tipo y precio; destacadas; llamado a tasación (alimenta el embudo de captación) |
-| 2 | Portal · resultados | Filtros como chips, lista + mapa sincronizados, pines y clústeres con la marca, "Dibujar zona", crear alerta |
-| 3 | Portal · ficha | Galería, datos clave, ubicación **aproximada** (O-15), cercanías, caja de contacto con WhatsApp / Consultar / Agendar visita, guardar, comparar, PDF |
-| 4 | Backoffice · propiedades | Estados con ícono, **llaves** y **autorización por vencer** en la grilla, **importar Excel/CSV** (O-16) |
-| 5 | Backoffice · embudo de demanda | Kanban con **SLA de primera respuesta** (aviso y vencido), propiedades enviadas y reacción, devolución de visita |
-| 6 | Backoffice · embudo de captación | Contacto → Tasación agendada → Tasada (resultado del **ACM**) → Autorización → Publicada |
-| 7 | Backoffice · identidad de marca | Logos, 4 colores con aviso de contraste, fuentes del catálogo, bordes, cabecera, marca de agua, "Desarrollado por", vista previa |
-| 8 | App del agente (celular) | Agenda del día con llave, sacar fotos, cómo llegar; **devolución de la visita** con texto aparte para el propietario y devolución de la llave |
+| 1 | Portal · inicio | Abre con el **mapa de la zona** (trazado de La Plata) y las propiedades con su precio; buscador al costado; destacadas; llamado a tasación |
+| 2 | Portal · resultados | Filtros como botones, lista + mapa sincronizados, pines con precio y clústeres, "Dibujar zona", crear alerta |
+| 3 | Portal · ficha | Galería, datos clave, ubicación **aproximada** (O-15), cercanías, contacto por WhatsApp / Consultar / Agendar visita, guardar, comparar, PDF |
+| 4 | Backoffice · panel | Lo que hay que resolver hoy (SLA, llaves, autorizaciones), agenda del día, embudo de los últimos 30 días |
+| 5 | Backoffice · propiedades | Estados con ícono, **llaves** y **autorización por vencer** en la grilla, **importar Excel/CSV** (O-16) |
+| 6 | Backoffice · embudo de demanda | Kanban con **SLA de primera respuesta**, propiedades enviadas, devolución de visita; botón "Mover" como alternativa al arrastre |
+| 7 | Backoffice · embudo de captación | Contacto → Tasación agendada → Tasada (**ACM**) → Autorización → Publicada |
+| 8 | Backoffice · agenda | Semana con visitas, tasaciones y firmas por color y leyenda; vista día / semana / mes |
+| 9 | Backoffice · personas | Interesados, propietarios y colegas; **consentimiento** (Ley 25.326); ficha con historial |
+| 10 | Backoffice · identidad de marca | Logos, 4 colores con aviso de contraste, fuentes del catálogo, bordes, cabecera, marca de agua, vista previa |
+| 11 | App del agente (celular) | Agenda del día con llave, sacar fotos, cómo llegar; **devolución de la visita** y devolución de la llave |
+
+## Diseño y accesibilidad
+
+- Íconos SVG de trazo (sin emojis ni símbolos unicode), datos de las fichas en una fila con íconos.
+- Todo se opera con teclado: enlaces, filtros (con estado presionado), segmentos, pines del mapa y tarjetas del kanban.
+- El botón Atrás del navegador vuelve a la pantalla anterior; cada pantalla tiene su dirección (`#agenda`, `?marca=parque`).
+- Sin desborde horizontal en celular (390 px); en el backoffice las tablas se desplazan dentro de su caja.
 
 ## Logos
 
