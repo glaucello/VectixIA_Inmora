@@ -1,0 +1,28 @@
+# Secretos y configuración local (nunca al repo)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+
+# Dependencias y builds
+node_modules/
+.next/
+dist/
+coverage/
+.pnpm-store/
+
+# Archivos temporales de Office y extracciones de texto
+~$*
+*.docx.txt
+*.tmp
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Herramientas locales
+.claude/settings.local.json
