@@ -31,7 +31,10 @@ Prototipo navegable en un solo archivo: [pantallas.html](pantallas.html). Se abr
 
 - Con la marca VectixIA, las cabeceras muestran el **logo del Manual de Marca** (`marca/logo-horizontal-transparente.png`, el mismo del CRM v3). La barra de los bocetos usa la versión blanca (`marca/logo-vectixia-blanco.png`, del sitio web).
 - Los logos van embebidos en el HTML, así el archivo sigue abriendo solo.
-- Las dos marcas de ejemplo no tienen logo cargado: muestran el nombre en texto, que es lo que hará el sistema cuando la inmobiliaria todavía no subió su logo.
+- Las dos marcas de ejemplo tienen logos **inventados** (ficticios), dibujados en SVG dentro de `pantallas.ts`:
+  - **Inmobiliaria del Parque:** techo a dos aguas con la copa de un árbol en dorado. Títulos en Montserrat.
+  - **Bordó Propiedades:** puerta de arco en bordó con la hoja en beige. Títulos en Roboto.
+- Cada logo tiene versión principal, negativa e isotipo, que se ven en *Identidad de marca*. En la cabecera se elige la versión con el token `--marca-cabecera-logo` (cabecera oscura → negativo).
 
 ## Para revisar
 

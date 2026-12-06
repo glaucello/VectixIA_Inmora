@@ -14,6 +14,25 @@ const MARCAS: Record<string, [string, MarcaEntrada]> = {
 const logo = (f: string) => 'data:image/png;base64,' + readFileSync(new URL(`./marca/${f}`, import.meta.url)).toString('base64');
 const LOGO_COLOR = logo('logo-horizontal-transparente.png');
 const LOGO_BLANCO = logo('logo-vectixia-blanco.png');
+const LOGO_ISO = logo('logo-isotipo-transparente.png');
+
+// Logos inventados para las dos marcas de ejemplo (ficticias). SVG con currentColor:
+// toman el color de texto de donde se apoyan (negativo en cabecera oscura, a color en fondo claro).
+// El acento usa el color secundario de la marca.
+const LOGOS_EJEMPLO: Record<string, { simbolo: string; texto: string; ancho: number }> = {
+  parque: {
+    // Techo a dos aguas con la copa de un árbol: un hogar con verde alrededor.
+    simbolo: '<path d="M5 25 24 8l19 17" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30" r="10.5" fill="var(--marca-secundario)"/><rect x="22" y="34" width="4" height="13" rx="2" fill="currentColor"/>',
+    texto: '<text x="56" y="21" font-family="Lato, sans-serif" font-size="15" fill="currentColor" letter-spacing=".3">Inmobiliaria</text><text x="55" y="44" font-family="Montserrat, sans-serif" font-weight="700" font-size="23" fill="currentColor">del Parque</text>',
+    ancho: 198,
+  },
+  bordo: {
+    // Puerta de arco con su hoja en beige: la entrada a la propiedad.
+    simbolo: '<path d="M6 48V21a17 17 0 0 1 34 0v27z" fill="currentColor"/><path d="M14 48V23a9 9 0 0 1 18 0v25z" fill="var(--marca-secundario)"/><circle cx="27" cy="37" r="1.8" fill="currentColor"/>',
+    texto: '<text x="52" y="30" font-family="Roboto, sans-serif" font-weight="700" font-size="26" fill="currentColor" letter-spacing="-.3">Bordó</text><text x="53" y="46" font-family="Open Sans, sans-serif" font-size="11.5" fill="currentColor" letter-spacing="1.2">Propiedades</text>',
+    ancho: 178,
+  },
+};
 
 const tokensCss = Object.entries(MARCAS)
   .map(([k, [, m]]) => cssDeTokens(generarTokens(m)).replace(':root', `body[data-marca="${k}"]`))
@@ -255,7 +274,7 @@ P.push(['marca', 'Backoffice: identidad de marca', `
   <div class="app">${lateral('marca')}<main>
     <div class="fila-tit"><h1>Identidad de marca</h1><div class="fila"><span class="estado inf">i Borrador sin publicar</span><button class="btn s">Ver historial</button><button class="btn p">Publicar</button></div></div>
     <div class="marca-cols"><div class="panel">
-      <h2>Logos</h2><div class="logos"><div class="logo-caja">Logo principal<br><span class="suave">PNG transparente</span></div><div class="logo-caja oscuro">Logo negativo</div><div class="logo-caja">Isotipo</div></div>
+      <h2>Logos</h2><div class="logos"><div class="logo-caja"><div class="logo-vista" data-variante="principal"></div>Logo principal</div><div class="logo-caja oscuro"><div class="logo-vista" data-variante="negativo"></div>Logo negativo</div><div class="logo-caja"><div class="logo-vista" data-variante="isotipo"></div>Isotipo</div></div>
       <h2>Colores</h2><div class="colores">
         <label><span class="muestra" style="background:var(--marca-primario)"></span>Primario<input class="hex" data-hex="--marca-primario"></label>
         <label><span class="muestra" style="background:var(--marca-secundario)"></span>Secundario<input class="hex" data-hex="--marca-secundario"></label>
@@ -312,8 +331,9 @@ label{display:block;font-size:var(--fs-md);font-weight:var(--peso-semi);margin-t
 .foto{background:var(--marca-columna);border-radius:var(--radio-md);position:relative;display:grid;place-items:center;color:var(--marca-texto-suave)}.foto>.ic{width:28px;height:28px;opacity:.55}
 .cnt{position:absolute;right:8px;bottom:8px;padding:1px 8px;border-radius:var(--radio-pildora);background:rgba(0,0,0,.55);color:#fff;font-size:var(--fs-sm)}.sobre-foto{position:absolute;left:10px;top:10px;display:flex;gap:6px}
 .cab{display:flex;align-items:center;gap:var(--esp-6);padding:0 var(--esp-8);min-height:68px;background:var(--marca-cabecera-fondo);color:var(--marca-cabecera-texto);border-bottom:1px solid var(--marca-borde)}
-.cab nav{display:flex;gap:var(--esp-5);font-weight:var(--peso-semi)}.cab a{color:inherit}.cab-der{margin-left:auto;display:flex;gap:var(--esp-4);align-items:center}
-.logo{display:inline-flex;align-items:center}.logo img{height:40px;display:block}.lateral .logo img{height:30px}.tel-cab .logo img,.preview .logo img{height:28px}.logo::before{content:attr(data-texto);font:var(--peso-negrita) var(--fs-2xl) var(--marca-fuente-titulos)}
+.cab nav{display:flex;gap:var(--esp-5);font-weight:var(--peso-semi)}.cab a{color:inherit;text-decoration:none}.cab a:hover{text-decoration:underline}.cab-der{margin-left:auto;display:flex;gap:var(--esp-4);align-items:center}
+.logo{display:inline-flex;align-items:center}.logo img,.logo svg{height:40px;width:auto;display:block}.logo svg{height:46px}.lateral .logo img{height:30px}.lateral .logo svg{height:40px}.tel-cab .logo img,.preview .logo img{height:28px}.tel-cab .logo svg,.preview .logo svg{height:34px}
+.logo-vista{height:64px;display:grid;place-items:center;margin-bottom:var(--esp-2);color:var(--marca-primario)}.logo-vista img,.logo-vista svg{max-height:52px;max-width:100%;width:auto}.logo-caja.oscuro .logo-vista{color:#fff}.logo::before{content:attr(data-texto);font:var(--peso-negrita) var(--fs-2xl) var(--marca-fuente-titulos)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:560px;border-bottom:1px solid var(--marca-borde)}
 .hero-txt{padding:var(--esp-12) var(--esp-8);display:flex;flex-direction:column;justify-content:center;gap:var(--esp-4)}
 .hero h1{font-size:clamp(32px,3.4vw,50px);letter-spacing:-.025em;line-height:1.08;max-width:15ch}.hero p{font-size:var(--fs-lg);max-width:46ch;margin:0;color:var(--marca-texto-suave)}
@@ -389,10 +409,13 @@ main{overflow-x:auto}.barra-filtros .der{margin-left:0;flex-wrap:wrap}.logos,.co
 `;
 
 const JS = `
+const LOGO_BL='${LOGO_BLANCO}',LOGO_IS='${LOGO_ISO}';
+const LOGOS=${JSON.stringify(LOGOS_EJEMPLO)};
+function logoHtml(k,v){if(k==='vectixia')return '<img src="'+(v==='negativo'?LOGO_BL:v==='isotipo'?LOGO_IS:LOGO)+'" alt="VectixIA">';const L=LOGOS[k],c=v==='negativo'?'#fff':'var(--marca-primario)';return v==='isotipo'?'<svg viewBox="0 0 48 52" style="color:'+c+'" role="img" aria-label="'+MARCAS[k]+'">'+L.simbolo+'</svg>':'<svg viewBox="0 0 '+L.ancho+' 52" style="color:'+c+'" role="img" aria-label="'+MARCAS[k]+'">'+L.simbolo+L.texto+'</svg>'}
 const LOGO='${LOGO_COLOR}';
 const MARCAS=${JSON.stringify(Object.fromEntries(Object.entries(MARCAS).map(([k, [n]]) => [k, n])))};
 function ir(id){if(!document.getElementById('p-'+id))id='inicio';document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));document.querySelectorAll('.marco [data-ir]').forEach(b=>b.classList.toggle('on',b.dataset.ir===id));if(location.hash.slice(1)!==id)history.pushState(null,'','#'+id);scrollTo(0,0)}
-function marca(k){document.body.dataset.marca=k;document.getElementById('sel-marca').value=k;document.querySelectorAll('[data-nombre]').forEach(e=>{if(e.classList.contains('logo')){e.dataset.texto=k==='vectixia'?'':MARCAS[k];e.innerHTML=k==='vectixia'?'<img src="'+LOGO+'" alt="VectixIA">':''}else e.textContent=MARCAS[k]});
+function marca(k){document.body.dataset.marca=k;document.getElementById('sel-marca').value=k;document.querySelectorAll('[data-variante]').forEach(e=>e.innerHTML=logoHtml(k,e.dataset.variante));document.querySelectorAll('[data-nombre]').forEach(e=>{if(e.classList.contains('logo')){e.dataset.texto='';e.innerHTML=logoHtml(k,e.closest('.cab,.tel-cab')&&getComputedStyle(document.body).getPropertyValue('--marca-cabecera-logo').trim()==='negativo'?'negativo':'principal')}else e.textContent=MARCAS[k]});
   const cs=getComputedStyle(document.body);document.querySelectorAll('[data-hex]').forEach(i=>i.value=cs.getPropertyValue(i.dataset.hex).trim());
   document.getElementById('aviso-contraste').style.display=k==='vectixia'||k==='bordo'?'inline-flex':'none'}
 addEventListener('popstate',()=>ir(location.hash.slice(1)||'inicio'));
