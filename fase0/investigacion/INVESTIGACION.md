@@ -89,7 +89,7 @@ Buscador público de marcas, búsqueda "contiene INMORA", todas las clases y est
 
 | Dominio | Estado (RDAP, 06/12/2026) |
 |---|---|
-| `inmora.com.ar` | **Registrado** el 07/10/2026 (titular no público); no tiene sitio activo |
+| `inmora.com.ar` | **Registrado por un tercero** el 07/10/2026 (confirmado: no es del usuario); no tiene sitio activo |
 | `inmora.com` | Registrado; **a la venta** en un mercado de dominios |
 | `inmora.app` | Registrado (10/2026): **INMORA**, web de bodas e invitaciones digitales de Suiza (otro rubro) |
 | `inmora.ar` | Sin registro (aparentemente libre) |
@@ -99,13 +99,13 @@ Buscador público de marcas, búsqueda "contiene INMORA", todas las clases y est
 
 ### Lectura y recomendación
 
-- **"Inmora" sola es débil como marca:** hubo una marca INMORA registrada en las clases 35, 36 y 42; `inmora.com.ar` se registró hace dos meses (no sabemos quién la tiene); y hay otro producto INMORA en el exterior.
+- **"Inmora" sola es débil como marca:** hubo una marca INMORA registrada en las clases 35, 36 y 42; `inmora.com.ar` lo registró un tercero hace dos meses; y hay otro producto INMORA en el exterior.
 - **"VectixIA Inmora" como marca compuesta es mucho más defendible**, porque la palabra distintiva es VectixIA. Es el nombre que ya decidimos.
 - Propuesta:
   1. Confirmar con un **agente de la propiedad industrial** si las actas 2981248/49/50 están caducas y si conviene registrar **"VECTIXIA INMORA"** (mixta) en las clases **42** (software), **35** y **36**. Registrar también **"VECTIXIA"** si todavía no lo está.
   2. Registrar ya los dominios libres que sirvan: `vectixia.com.ar` y `vectixiainmora.com.ar` (y `inmora.ar` si se quiere la palabra sola). Lo hace el usuario en NIC Argentina, con su clave fiscal.
   3. Mantener `demo-inmora.vectixia.com` para la demo (no depende de nada de lo anterior).
-  4. Si `inmora.com.ar` lo registró el propio usuario, avisar y se actualiza este punto.
+  4. **No usar "Inmora" sola** como dominio ni como marca comercial: `inmora.com.ar` es de un tercero (confirmado por el usuario el 06/12/2026).
 
 ---
 
