@@ -67,15 +67,23 @@ const cabGemini = () => ({ 'x-goog-api-key': process.env.GEMINI_API_KEY!, 'conte
 
 async function elegirModeloGemini(): Promise<string> {
   if (process.env.GEMINI_MODELO) return process.env.GEMINI_MODELO;
-  const r = await fetch(`${GEMINI}/models?pageSize=200`, { headers: cabGemini() });
+  const r = await fetch(`${GEMINI}/models?pageSize=200`, { headers: cabGemini(), signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`no se pudo listar modelos de Gemini (${r.status})`);
   const { models = [] } = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
-  const aptos = models
-    .filter((x) => x.supportedGenerationMethods?.includes('generateContent'))
-    .map((x) => x.name.replace('models/', ''))
-    .filter((n) => n.includes('flash') && !/(lite|image|tts|live|preview|exp|audio)/.test(n));
-  if (!aptos.length) throw new Error('no hay un modelo "flash" estable; definí GEMINI_MODELO');
-  return aptos.sort().reverse()[0];
+  const nombres = models.filter((x) => x.supportedGenerationMethods?.includes('generateContent')).map((x) => x.name.replace('models/', ''));
+  // Primero los "flash-lite" (incluidos en la capa gratuita), del más nuevo al más viejo.
+  const version = (n: string) => Number(/^gemini-(\d+(?:\.\d+)?)-flash-lite$/.exec(n)?.[1] ?? 0);
+  const candidatos = nombres.filter((n) => version(n) > 0).sort((x, y) => version(y) - version(x));
+  // No todos los modelos tienen cuota en la capa gratuita: se prueba con un pedido mínimo.
+  for (const m of candidatos) {
+    const p = await fetch(`${GEMINI}/models/${m}:generateContent`, {
+      method: 'POST', headers: cabGemini(), signal: AbortSignal.timeout(60000),
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Respondé solo: ok' }] }], generationConfig: { maxOutputTokens: 20 } }),
+    });
+    if (p.ok) return m;
+    console.log(`Gemini ${m}: sin cuota disponible (${p.status}), pruebo otro modelo.`);
+  }
+  throw new Error('ningún modelo "flash" tiene cuota gratuita disponible; definí GEMINI_MODELO');
 }
 
 async function conGemini(modelo: string, m: Muestra): Promise<Resultado> {
@@ -83,7 +91,7 @@ async function conGemini(modelo: string, m: Muestra): Promise<Resultado> {
   const base = { proveedor: 'Gemini', modelo, muestra: m.id };
   try {
     const r = await fetch(`${GEMINI}/models/${modelo}:generateContent`, {
-      method: 'POST', headers: cabGemini(),
+      method: 'POST', headers: cabGemini(), signal: AbortSignal.timeout(60000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SISTEMA }] },
         contents: [{ role: 'user', parts: [{ text: pedido(m) }] }],
@@ -153,7 +161,7 @@ if (!resultados.length) { console.log(`\nNada que comparar. Cargá las claves en
 // ---------- Informe ----------
 const ahora = new Date();
 const sello = ahora.toISOString().slice(0, 16).replace(/[-:T]/g, '');
-let md = `# Prueba de IA · descripciones de propiedades\n\nFecha: ${ahora.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}. Datos ficticios, sin datos personales.\n\n`;
+let md = `# Prueba de IA · descripciones de propiedades\n\nFecha: ${ahora.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour12: false })}. Datos ficticios, sin datos personales.\n\n`;
 md += '| Proveedor | Modelo | Propiedad | ms | Tokens entrada / salida | USD | Controles |\n|---|---|---|---|---|---|---|\n';
 for (const r of resultados) {
   const c = r.error ? `**${r.error}**` : (controles(r.texto).join('; ') || 'ok');

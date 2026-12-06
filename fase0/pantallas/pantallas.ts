@@ -281,8 +281,8 @@ P.push(['marca', 'Backoffice: identidad de marca', `
         <label><span class="muestra" style="background:var(--marca-fondo)"></span>Fondo<input class="hex" data-hex="--marca-fondo"></label>
         <label><span class="muestra" style="background:var(--marca-texto)"></span>Texto<input class="hex" data-hex="--marca-texto"></label></div>
       <p class="estado av" id="aviso-contraste">! Secundario: contraste bajo sobre blanco. Se usa en franjas; para textos el sistema usa una versión más oscura.</p>
-      <h2>Tipografía y estilo</h2><div class="campos2"><label>Títulos<select><option>Sora</option><option>Montserrat</option><option>Roboto</option></select></label><label>Texto<select><option>Inter</option><option>Lato</option><option>Open Sans</option></select></label>
-        <label>Bordes<select><option>Suaves</option><option>Rectos</option><option>Redondeados</option></select></label><label>Cabecera<select><option>Clara</option><option>Oscura</option><option>De color</option></select></label></div>
+      <h2>Tipografía y estilo</h2><div class="campos2"><label>Títulos<select data-campo="fuenteTitulos"><option value="sora">Sora</option><option value="montserrat">Montserrat</option><option value="roboto">Roboto</option></select></label><label>Texto<select data-campo="fuenteTexto"><option value="inter">Inter</option><option value="lato">Lato</option><option value="open-sans">Open Sans</option></select></label>
+        <label>Bordes<select data-campo="radioBordes"><option value="suave">Suaves</option><option value="recto">Rectos</option><option value="redondeado">Redondeados</option></select></label><label>Cabecera<select data-campo="estiloCabecera"><option value="clara">Clara</option><option value="oscura">Oscura</option><option value="color">De color</option></select></label></div>
       <h2>Fotos y documentos</h2><label class="check"><input type="checkbox" checked> Marca de agua en las fotos (abajo a la derecha, 40 %)</label><label class="check"><input type="checkbox" checked> Mostrar "Desarrollado por VectixIA Inmora" en el pie</label>
     </div>
     <div class="panel"><h2>Vista previa</h2><div class="seg"><button class="on" aria-pressed="true">Portal</button><button>Backoffice</button><button>PDF</button></div>
@@ -311,7 +311,7 @@ P.push(['pwa', 'App del agente (celular)', `
 const CSS = `
 *{box-sizing:border-box}body{margin:0;background:#D1D5DB;font-family:Arial,sans-serif}
 .marco{display:flex;flex-direction:column;gap:10px;padding:10px 20px;background:#111827;color:#F9FAFB;position:sticky;top:0;z-index:99;font:14px Arial}
-.marco-fila{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.marco-logo{height:30px;display:block}.marco b{font-size:15px;font-weight:600}.marco-marca{margin:0 0 0 auto!important;color:#F9FAFB;font-weight:400!important;display:flex!important;gap:8px;align-items:center}.marco select,.marco button{font:13px Arial;padding:6px 8px;border-radius:6px;border:0;cursor:pointer}.marco button{padding:4px 7px;font-size:12px}.marco button.on{background:#16B8D4;color:#0B1220;font-weight:700}
+.marco-fila{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}.marco-logo{height:30px;display:block}.marco b{font-size:15px;font-weight:600}.marco-nota{font-size:12px;color:#CBD5E1}.marco-marca{margin:0 0 0 auto!important;color:#F9FAFB;font-weight:400!important;display:flex!important;gap:8px;align-items:center}.marco select,.marco button{font:13px Arial;padding:6px 8px;border-radius:6px;border:0;cursor:pointer}.marco button{padding:4px 7px;font-size:12px}.marco button.on{background:#16B8D4;color:#0B1220;font-weight:700}
 .pantalla{display:none;background:var(--marca-fondo);color:var(--marca-texto);font:var(--peso-normal) var(--fs-base)/var(--lh-texto) var(--marca-fuente-texto);min-height:calc(100vh - 56px)}
 .pantalla.on{display:block}
 h1,h2,h3{font-family:var(--marca-fuente-titulos);color:var(--marca-titulo);margin:0;line-height:var(--lh-titulo)}h1{font-size:var(--fs-3xl)}h2{font-size:var(--fs-xl);margin:var(--esp-6) 0 var(--esp-3)}
@@ -401,7 +401,7 @@ main{padding:var(--esp-6);min-width:0}
 .ficha-persona h3{font-size:var(--fs-md);margin:var(--esp-5) 0 var(--esp-2)}.ficha-persona p{margin:0}.ficha-persona .acciones{margin-top:var(--esp-3)}.avatar.grande{width:48px;height:48px;font-size:var(--fs-lg)}
 .historial li{padding:var(--esp-2) 0 var(--esp-2) var(--esp-4);border-left:2px solid var(--marca-borde);font-size:var(--fs-md)}.historial b{display:block}
 
-@media (max-width:900px){.panel-cols,.personas-cols{grid-template-columns:1fr}.tareas li{grid-template-columns:1fr}.semana{grid-template-columns:48px repeat(6,120px);overflow-x:auto}.hero{grid-template-columns:1fr}.hero-txt{padding:var(--esp-8) var(--esp-5)}.hero-mapa{min-height:320px}.hero-mapa .mapa{border-left:0;border-top:1px solid var(--marca-borde)}
+@media (max-width:900px){.marco-nota{display:none}.panel-cols,.personas-cols{grid-template-columns:1fr}.tareas li{grid-template-columns:1fr}.semana{grid-template-columns:48px repeat(6,120px);overflow-x:auto}.hero{grid-template-columns:1fr}.hero-txt{padding:var(--esp-8) var(--esp-5)}.hero-mapa{min-height:320px}.hero-mapa .mapa{border-left:0;border-top:1px solid var(--marca-borde)}
 .g3,.g2,.lista-mapa,.ficha-cols,.marca-cols{grid-template-columns:1fr}.app{grid-template-columns:1fr}.lateral{display:none}.cab nav{display:none}.cab{padding:0 var(--esp-5)}.datos{grid-template-columns:repeat(3,1fr)}.banda{flex-direction:column;align-items:flex-start}.pwa-escena{flex-wrap:wrap}
 .hero-txt,.buscador{min-width:0;max-width:100%}.cab-der .con-ic{display:none}.campos{grid-template-columns:1fr}.marco-marca{margin-left:0!important}.marco nav{display:none}
 .cab{gap:var(--esp-3)}.cab .logo img{height:30px}.cab-der{gap:var(--esp-2)}.seg{display:flex;width:100%}.seg button{flex:1;padding:8px 6px}
@@ -409,13 +409,14 @@ main{overflow-x:auto}.barra-filtros .der{margin-left:0;flex-wrap:wrap}.logos,.co
 `;
 
 const JS = `
+const CONF=${JSON.stringify(Object.fromEntries(Object.entries(MARCAS).map(([k, [, m]]) => [k, m])))};
 const LOGO_BL='${LOGO_BLANCO}',LOGO_IS='${LOGO_ISO}';
 const LOGOS=${JSON.stringify(LOGOS_EJEMPLO)};
 function logoHtml(k,v){if(k==='vectixia')return '<img src="'+(v==='negativo'?LOGO_BL:v==='isotipo'?LOGO_IS:LOGO)+'" alt="VectixIA">';const L=LOGOS[k],c=v==='negativo'?'#fff':'var(--marca-primario)';return v==='isotipo'?'<svg viewBox="0 0 48 52" style="color:'+c+'" role="img" aria-label="'+MARCAS[k]+'">'+L.simbolo+'</svg>':'<svg viewBox="0 0 '+L.ancho+' 52" style="color:'+c+'" role="img" aria-label="'+MARCAS[k]+'">'+L.simbolo+L.texto+'</svg>'}
 const LOGO='${LOGO_COLOR}';
 const MARCAS=${JSON.stringify(Object.fromEntries(Object.entries(MARCAS).map(([k, [n]]) => [k, n])))};
 function ir(id){if(!document.getElementById('p-'+id))id='inicio';document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));document.querySelectorAll('.marco [data-ir]').forEach(b=>b.classList.toggle('on',b.dataset.ir===id));if(location.hash.slice(1)!==id)history.pushState(null,'','#'+id);scrollTo(0,0)}
-function marca(k){document.body.dataset.marca=k;document.getElementById('sel-marca').value=k;document.querySelectorAll('[data-variante]').forEach(e=>e.innerHTML=logoHtml(k,e.dataset.variante));document.querySelectorAll('[data-nombre]').forEach(e=>{if(e.classList.contains('logo')){e.dataset.texto='';e.innerHTML=logoHtml(k,e.closest('.cab,.tel-cab')&&getComputedStyle(document.body).getPropertyValue('--marca-cabecera-logo').trim()==='negativo'?'negativo':'principal')}else e.textContent=MARCAS[k]});
+function marca(k){document.body.dataset.marca=k;document.getElementById('sel-marca').value=k;document.querySelectorAll('[data-campo]').forEach(e=>e.value=CONF[k][e.dataset.campo]);document.querySelectorAll('[data-variante]').forEach(e=>e.innerHTML=logoHtml(k,e.dataset.variante));document.querySelectorAll('[data-nombre]').forEach(e=>{if(e.classList.contains('logo')){e.dataset.texto='';e.innerHTML=logoHtml(k,e.closest('.cab,.tel-cab')&&getComputedStyle(document.body).getPropertyValue('--marca-cabecera-logo').trim()==='negativo'?'negativo':'principal')}else e.textContent=MARCAS[k]});
   const cs=getComputedStyle(document.body);document.querySelectorAll('[data-hex]').forEach(i=>i.value=cs.getPropertyValue(i.dataset.hex).trim());
   document.getElementById('aviso-contraste').style.display=k==='vectixia'||k==='bordo'?'inline-flex':'none'}
 addEventListener('popstate',()=>ir(location.hash.slice(1)||'inicio'));
@@ -429,7 +430,7 @@ const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta n
 <style>:root{--fuente-inter:'Inter';--fuente-sora:'Sora';--fuente-montserrat:'Montserrat';--fuente-lato:'Lato';--fuente-roboto:'Roboto';--fuente-open-sans:'Open Sans'}
 ${tokensCss}
 ${CSS}</style><script>${JS}</script></head><body>
-<div class="marco"><div class="marco-fila"><img class="marco-logo" src="${LOGO_BLANCO}" alt="VectixIA"><b>Inmora · Bocetos (Fase 0)</b>
+<div class="marco"><div class="marco-fila"><img class="marco-logo" src="${LOGO_BLANCO}" alt="VectixIA"><b>Inmora · Bocetos (Fase 0)</b><span class="marco-nota">Barra fija solo para navegar los bocetos. No es parte del sistema: lo de abajo es lo que ve cada inmobiliaria.</span>
 <label class="marco-marca">Marca <select id="sel-marca" onchange="marca(this.value)">${Object.entries(MARCAS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
 <nav class="marco-fila">${P.map(([id, t], i) => `<button data-ir="${id}" onclick="ir('${id}')">${i + 1} · ${t}</button>`).join('')}</nav></div>
 ${P.map(([id, , c]) => `<div class="pantalla" id="p-${id}">${c}</div>`).join('\n')}
