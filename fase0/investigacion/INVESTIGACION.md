@@ -107,6 +107,8 @@ Buscador público de marcas, búsqueda "contiene INMORA", todas las clases y est
   3. Mantener `demo-inmora.vectixia.com` para la demo (no depende de nada de lo anterior).
   4. **No usar "Inmora" sola** como dominio ni como marca comercial: `inmora.com.ar` es de un tercero (confirmado por el usuario el 06/12/2026).
 
+**Decisión del usuario (06/12/2026):** el producto se publica en el subdominio **`inmora.vectixia.com`** de su dominio `vectixia.com`. No registra dominios nuevos por ahora.
+
 ---
 
 ## Fuentes

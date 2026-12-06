@@ -111,7 +111,11 @@ async function conGemini(modelo: string, m: Muestra): Promise<Resultado> {
 }
 
 // ---------- Controles automáticos (la calidad la juzga una persona) ----------
+// Algunos modelos agregan caracteres invisibles (p. ej. U+2060) que rompen el formato.
+const limpiar = (t = '') => t.replace(/[​-‍⁠﻿]/g, '');
+
 function controles(texto = ''): string[] {
+  texto = limpiar(texto);
   const avisos: string[] = [];
   const titulo = /^T[IÍ]TULO:\s*(.+)$/im.exec(texto)?.[1]?.trim();
   const desc = /DESCRIPCI[OÓ]N:\s*([\s\S]+)$/i.exec(texto)?.[1]?.trim();
