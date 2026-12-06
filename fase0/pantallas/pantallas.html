@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VectixIA Inmora · Bocetos de pantallas (Fase 0)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&family=Montserrat:wght@600;700&family=Lato:wght@400;700&family=Roboto:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap">
+<style>:root{--fuente-inter:'Inter';--fuente-sora:'Sora';--fuente-montserrat:'Montserrat';--fuente-lato:'Lato';--fuente-roboto:'Roboto';--fuente-open-sans:'Open Sans'}
+body[data-marca="vectixia"]{--marca-primario:#142B4A;--marca-secundario:#16B8D4;--marca-fondo:#F1F5F9;--marca-texto:#334155;--marca-fuente-titulos:var(--fuente-sora), Arial, sans-serif;--marca-fuente-texto:var(--fuente-inter), Arial, sans-serif;--marca-superficie:#FFFFFF;--marca-primario-hover:#11253F;--marca-primario-suave:#E8EAED;--marca-sobre-primario:#FFFFFF;--marca-secundario-hover:#13A2BB;--marca-secundario-suave:#E3F6FA;--marca-sobre-secundario:#142B4A;--marca-secundario-texto:#0F8194;--marca-titulo:#142B4A;--marca-enlace:#142B4A;--marca-texto-suave:#667180;--marca-borde:#D5D9DE;--marca-borde-suave:#E3E6E9;--marca-borde-campo:#8A95A5;--marca-columna:#DBE1E8;--marca-foco:#129BB2;--marca-sombra-1:0 8px 24px rgba(20, 43, 74, 0.12);--marca-sombra-2:0 8px 24px rgba(20, 43, 74, 0.18);--marca-sombra-3:0 16px 48px rgba(20, 43, 74, 0.2);--marca-cabecera-fondo:#FFFFFF;--marca-cabecera-texto:#142B4A;--marca-cabecera-logo:normal;--mapa-pin:#142B4A;--mapa-pin-activo:#0F8194;--mapa-cluster:#142B4A;--mapa-cluster-texto:#FFFFFF;--mapa-cluster-anillo:#16B8D4;--radio-sm:4px;--radio-md:8px;--radio-lg:12px;--estado-exito:#15803D;--estado-exito-suave:#F1F7F3;--estado-error:#B91C1C;--estado-error-suave:#FBF1F1;--estado-aviso:#B45309;--estado-aviso-suave:#FBF5F0;--estado-info:#1D4ED8;--estado-info-suave:#F1F4FD;--fs-xs:11px;--fs-sm:12px;--fs-md:13px;--fs-base:14px;--fs-lg:16px;--fs-xl:18px;--fs-2xl:20px;--fs-3xl:24px;--fs-4xl:32px;--fs-5xl:40px;--lh-texto:1.5;--lh-titulo:1.25;--peso-normal:400;--peso-semi:600;--peso-negrita:700;--esp-1:4px;--esp-2:8px;--esp-3:12px;--esp-4:16px;--esp-5:20px;--esp-6:24px;--esp-8:32px;--esp-10:40px;--esp-12:48px;--esp-16:64px;--tactil-min:44px;--radio-pildora:999px;--z-cabecera:10;--z-menu:20;--z-modal:30;--z-aviso:40;--dur-rapida:120ms;--dur-media:200ms;--curva:cubic-bezier(.2, 0, 0, 1)}
+body[data-marca="parque"]{--marca-primario:#1F5130;--marca-secundario:#E0A526;--marca-fondo:#FAFAF7;--marca-texto:#2B2B2B;--marca-fuente-titulos:var(--fuente-montserrat), Arial, sans-serif;--marca-fuente-texto:var(--fuente-lato), Arial, sans-serif;--marca-superficie:#FFFFFF;--marca-primario-hover:#1A4529;--marca-primario-suave:#E9EEEA;--marca-sobre-primario:#FFFFFF;--marca-secundario-hover:#C59121;--marca-secundario-suave:#FBF4E5;--marca-sobre-secundario:#2B2B2B;--marca-secundario-texto:#946D19;--marca-titulo:#1F5130;--marca-enlace:#1F5130;--marca-texto-suave:#606060;--marca-borde:#D7E0DA;--marca-borde-suave:#E4EAE6;--marca-borde-campo:#819789;--marca-columna:#E4E9E3;--marca-foco:#B8871F;--marca-sombra-1:0 8px 24px rgba(31, 81, 48, 0.12);--marca-sombra-2:0 8px 24px rgba(31, 81, 48, 0.18);--marca-sombra-3:0 16px 48px rgba(31, 81, 48, 0.2);--marca-cabecera-fondo:#1F5130;--marca-cabecera-texto:#FFFFFF;--marca-cabecera-logo:negativo;--mapa-pin:#1F5130;--mapa-pin-activo:#946D19;--mapa-cluster:#1F5130;--mapa-cluster-texto:#FFFFFF;--mapa-cluster-anillo:#E0A526;--radio-sm:8px;--radio-md:16px;--radio-lg:24px;--estado-exito:#15803D;--estado-exito-suave:#F1F7F3;--estado-error:#B91C1C;--estado-error-suave:#FBF1F1;--estado-aviso:#B45309;--estado-aviso-suave:#FBF5F0;--estado-info:#1D4ED8;--estado-info-suave:#F1F4FD;--fs-xs:11px;--fs-sm:12px;--fs-md:13px;--fs-base:14px;--fs-lg:16px;--fs-xl:18px;--fs-2xl:20px;--fs-3xl:24px;--fs-4xl:32px;--fs-5xl:40px;--lh-texto:1.5;--lh-titulo:1.25;--peso-normal:400;--peso-semi:600;--peso-negrita:700;--esp-1:4px;--esp-2:8px;--esp-3:12px;--esp-4:16px;--esp-5:20px;--esp-6:24px;--esp-8:32px;--esp-10:40px;--esp-12:48px;--esp-16:64px;--tactil-min:44px;--radio-pildora:999px;--z-cabecera:10;--z-menu:20;--z-modal:30;--z-aviso:40;--dur-rapida:120ms;--dur-media:200ms;--curva:cubic-bezier(.2, 0, 0, 1)}
+body[data-marca="bordo"]{--marca-primario:#7A1F2B;--marca-secundario:#C9B79C;--marca-fondo:#FFFFFF;--marca-texto:#1F2937;--marca-fuente-titulos:var(--fuente-roboto), Arial, sans-serif;--marca-fuente-texto:var(--fuente-open-sans), Arial, sans-serif;--marca-superficie:#FFFFFF;--marca-primario-hover:#681A25;--marca-primario-suave:#F2E9EA;--marca-sobre-primario:#FFFFFF;--marca-secundario-hover:#B1A189;--marca-secundario-suave:#F9F6F3;--marca-sobre-secundario:#1F2937;--marca-secundario-texto:#817564;--marca-titulo:#7A1F2B;--marca-enlace:#7A1F2B;--marca-texto-suave:#575F69;--marca-borde:#E7D7D9;--marca-borde-suave:#EFE4E6;--marca-borde-campo:#B5898F;--marca-columna:#F2E9EA;--marca-foco:#A1927D;--marca-sombra-1:0 8px 24px rgba(122, 31, 43, 0.12);--marca-sombra-2:0 8px 24px rgba(122, 31, 43, 0.18);--marca-sombra-3:0 16px 48px rgba(122, 31, 43, 0.2);--marca-cabecera-fondo:#C9B79C;--marca-cabecera-texto:#1F2937;--marca-cabecera-logo:normal;--mapa-pin:#7A1F2B;--mapa-pin-activo:#817564;--mapa-cluster:#7A1F2B;--mapa-cluster-texto:#FFFFFF;--mapa-cluster-anillo:#C9B79C;--radio-sm:2px;--radio-md:2px;--radio-lg:4px;--estado-exito:#15803D;--estado-exito-suave:#F1F7F3;--estado-error:#B91C1C;--estado-error-suave:#FBF1F1;--estado-aviso:#B45309;--estado-aviso-suave:#FBF5F0;--estado-info:#1D4ED8;--estado-info-suave:#F1F4FD;--fs-xs:11px;--fs-sm:12px;--fs-md:13px;--fs-base:14px;--fs-lg:16px;--fs-xl:18px;--fs-2xl:20px;--fs-3xl:24px;--fs-4xl:32px;--fs-5xl:40px;--lh-texto:1.5;--lh-titulo:1.25;--peso-normal:400;--peso-semi:600;--peso-negrita:700;--esp-1:4px;--esp-2:8px;--esp-3:12px;--esp-4:16px;--esp-5:20px;--esp-6:24px;--esp-8:32px;--esp-10:40px;--esp-12:48px;--esp-16:64px;--tactil-min:44px;--radio-pildora:999px;--z-cabecera:10;--z-menu:20;--z-modal:30;--z-aviso:40;--dur-rapida:120ms;--dur-media:200ms;--curva:cubic-bezier(.2, 0, 0, 1)}
+
+*{box-sizing:border-box}body{margin:0;background:#D1D5DB;font-family:Arial,sans-serif}
+.marco{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:#111827;color:#F9FAFB;position:sticky;top:0;z-index:99;font:14px Arial}
+.marco b{font-size:15px}.marco select,.marco button{font:13px Arial;padding:6px 8px;border-radius:6px;border:0;cursor:pointer}.marco button{padding:4px 7px;font-size:12px}.marco button.on{background:#16B8D4;color:#0B1220;font-weight:700}
+.pantalla{display:none;background:var(--marca-fondo);color:var(--marca-texto);font:var(--peso-normal) var(--fs-base)/var(--lh-texto) var(--marca-fuente-texto);min-height:calc(100vh - 56px)}
+.pantalla.on{display:block}
+h1,h2,h3{font-family:var(--marca-fuente-titulos);color:var(--marca-titulo);margin:0;line-height:var(--lh-titulo)}h1{font-size:var(--fs-3xl)}h2{font-size:var(--fs-xl);margin:var(--esp-6) 0 var(--esp-3)}
+a{color:var(--marca-enlace);cursor:pointer}.suave{color:var(--marca-texto-suave);font-size:var(--fs-md)}
+.fila{display:flex;gap:var(--esp-2);align-items:center;flex-wrap:wrap}.fila-tit{display:flex;justify-content:space-between;align-items:center;gap:var(--esp-4);margin-bottom:var(--esp-4);flex-wrap:wrap}.fila-tit h2{margin:0}
+.btn{min-height:var(--tactil-min);padding:0 var(--esp-4);border-radius:var(--radio-md);font:var(--peso-semi) var(--fs-base) var(--marca-fuente-texto);border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--marca-primario);color:var(--marca-sobre-primario)}.btn.p:hover{background:var(--marca-primario-hover)}
+.btn.s{background:var(--marca-superficie);color:var(--marca-primario);border-color:var(--marca-borde-campo)}.btn.chico{min-height:36px;font-size:var(--fs-md)}.btn.grande{width:100%;min-height:48px;margin-top:var(--esp-2)}
+.btn.wa{background:var(--estado-exito);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--marca-foco);outline-offset:2px}
+input,select,textarea{min-height:var(--tactil-min);padding:0 var(--esp-3);border:1px solid var(--marca-borde-campo);border-radius:var(--radio-sm);font:inherit;color:var(--marca-texto);background:var(--marca-superficie);width:100%}textarea{min-height:80px;padding:var(--esp-2) var(--esp-3)}
+label{display:block;font-size:var(--fs-md);font-weight:var(--peso-semi);margin-top:var(--esp-3)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--radio-pildora);font-size:var(--fs-sm);font-weight:var(--peso-semi);background:var(--marca-secundario);color:var(--marca-sobre-secundario)}
+.chip.alt{background:var(--marca-primario);color:var(--marca-sobre-primario)}.chip.suave-chip{background:var(--marca-primario-suave);color:var(--marca-primario)}
+.estado{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-sm);font-weight:var(--peso-semi);padding:1px 8px;border-radius:var(--radio-sm);margin-top:4px}
+.estado.ok{background:var(--estado-exito-suave);color:var(--estado-exito)}.estado.err{background:var(--estado-error-suave);color:var(--estado-error)}.estado.av{background:var(--estado-aviso-suave);color:var(--estado-aviso)}.estado.inf{background:var(--estado-info-suave);color:var(--estado-info)}
+.foto{background:linear-gradient(calc(var(--v) * 3.6deg),var(--marca-primario-suave),var(--marca-secundario-suave));border-radius:var(--radio-md);position:relative}
+.foto::after{content:"foto";position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--marca-texto-suave)}
+.cab{display:flex;align-items:center;gap:var(--esp-6);padding:0 var(--esp-8);min-height:68px;background:var(--marca-cabecera-fondo);color:var(--marca-cabecera-texto);border-bottom:1px solid var(--marca-borde)}
+.cab nav{display:flex;gap:var(--esp-5);font-weight:var(--peso-semi)}.cab a{color:inherit}.cab-der{margin-left:auto;display:flex;gap:var(--esp-4);align-items:center}
+.logo::before{content:attr(data-texto);font:var(--peso-negrita) var(--fs-2xl) var(--marca-fuente-titulos)}
+.hero{display:grid;grid-template-columns:1fr;gap:var(--esp-6);padding:var(--esp-16) var(--esp-8);background:linear-gradient(120deg,var(--marca-primario),var(--marca-primario-hover));color:var(--marca-sobre-primario)}
+.hero h1{color:inherit;font-size:var(--fs-5xl);max-width:760px}.hero p{font-size:var(--fs-xl);max-width:640px}
+.buscador{background:var(--marca-superficie);color:var(--marca-texto);border-radius:var(--radio-lg);padding:var(--esp-4);box-shadow:var(--marca-sombra-3);max-width:980px}
+.campos{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:var(--esp-3);align-items:end}.campos .btn{margin:0;min-width:140px}
+.seg{display:inline-flex;gap:4px;background:var(--marca-primario-suave);padding:4px;border-radius:var(--radio-md)}.seg button{border:0;background:none;padding:8px 14px;border-radius:var(--radio-sm);font:var(--peso-semi) var(--fs-md) var(--marca-fuente-texto);color:var(--marca-primario);cursor:pointer;min-height:36px}.seg button.on{background:var(--marca-superficie);box-shadow:var(--marca-sombra-1)}
+.seg.vert{display:flex;flex-direction:column;width:100%}.seg.vert button{text-align:left}
+.bloque{padding:var(--esp-8)}.grilla{display:grid;gap:var(--esp-5)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.tarjeta{background:var(--marca-superficie);border:1px solid var(--marca-borde);border-radius:var(--radio-lg);overflow:hidden;box-shadow:var(--marca-sombra-1)}.tarjeta .foto{border-radius:0}
+.info{padding:var(--esp-4);display:flex;flex-direction:column;gap:4px}.precio{font:var(--peso-negrita) var(--fs-2xl) var(--marca-fuente-titulos);color:var(--marca-titulo)}.tit{font-weight:var(--peso-semi)}
+.banda{display:flex;justify-content:space-between;align-items:center;gap:var(--esp-6);background:var(--marca-secundario-suave);margin:0 var(--esp-8) var(--esp-8);border-radius:var(--radio-lg)}.banda h2{margin-top:0}.banda .btn{width:auto;padding:0 var(--esp-8)}
+.pie{display:flex;justify-content:space-between;gap:var(--esp-6);padding:var(--esp-6) var(--esp-8);border-top:1px solid var(--marca-borde);background:var(--marca-superficie);font-size:var(--fs-md)}
+.barra-filtros{display:flex;gap:var(--esp-2);align-items:center;flex-wrap:wrap;padding:var(--esp-3) var(--esp-8);background:var(--marca-superficie);border-bottom:1px solid var(--marca-borde)}
+main .barra-filtros{padding:var(--esp-3);border:1px solid var(--marca-borde);border-radius:var(--radio-md);margin-bottom:var(--esp-4)}main .barra-filtros input{max-width:340px}
+.filtro{border:1px solid var(--marca-borde-campo);border-radius:var(--radio-pildora);padding:6px 12px;font-size:var(--fs-md);cursor:pointer;background:var(--marca-superficie)}.filtro.on{background:var(--marca-primario);color:var(--marca-sobre-primario);border-color:var(--marca-primario)}
+.barra-filtros .der{margin-left:auto;display:flex;gap:var(--esp-2);align-items:center}.barra-filtros select{width:auto;min-height:36px}
+.lista-mapa{display:grid;grid-template-columns:1.15fr 1fr;gap:var(--esp-5);padding:var(--esp-5) var(--esp-8)}.lista-mapa .mapa{position:sticky;top:70px}
+.mapa{position:relative;background:#E9EEF2;border:1px solid var(--marca-borde);border-radius:var(--radio-md);overflow:hidden}.mapa svg{position:absolute;inset:0;width:100%;height:100%}.calle{stroke:#fff;stroke-width:1.6;fill:none}.verde{fill:#D7E8D3}
+.pin{position:absolute;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);background:var(--mapa-pin);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}.pin.act{background:var(--mapa-pin-activo);width:24px;height:24px;z-index:2}
+.cl{position:absolute;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--mapa-cluster);color:var(--mapa-cluster-texto);font-weight:700;box-shadow:0 0 0 5px var(--mapa-cluster-anillo)}
+.mapa-ctrl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.mapa-ctrl button{min-height:36px;border:1px solid var(--marca-borde-campo);background:var(--marca-superficie);color:var(--marca-primario);border-radius:var(--radio-sm);font-weight:700;cursor:pointer;padding:0 10px}
+.ficha{padding:var(--esp-5) var(--esp-8)}.galeria{display:grid;grid-template-columns:2fr 1fr;gap:var(--esp-2);margin:var(--esp-3) 0 var(--esp-5)}.mini{display:grid;gap:var(--esp-2)}
+.ficha-cols{display:grid;grid-template-columns:1fr 340px;gap:var(--esp-8)}.ficha h1{margin:var(--esp-2) 0 4px}
+.datos{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--esp-2);margin:var(--esp-5) 0}.datos div{background:var(--marca-superficie);border:1px solid var(--marca-borde);border-radius:var(--radio-md);padding:var(--esp-3);text-align:center}.datos b{display:block;font-size:var(--fs-xl);color:var(--marca-titulo)}.datos span{font-size:var(--fs-sm)}
+.caja-contacto{background:var(--marca-superficie);border:1px solid var(--marca-borde);border-radius:var(--radio-lg);padding:var(--esp-5);box-shadow:var(--marca-sombra-2);align-self:start;position:sticky;top:76px}.caja-contacto .fila{margin-top:var(--esp-3)}hr{border:0;border-top:1px solid var(--marca-borde);margin:var(--esp-4) 0}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 56px)}
+.lateral{background:var(--marca-superficie);border-right:1px solid var(--marca-borde);padding:var(--esp-5) var(--esp-3);display:flex;flex-direction:column;gap:var(--esp-5)}.lateral .logo{padding-left:var(--esp-2);color:var(--marca-primario)}
+.lateral nav{display:flex;flex-direction:column;gap:4px}.lateral nav a{display:flex;align-items:center;min-height:var(--tactil-min);padding:0 var(--esp-3);border-radius:var(--radio-md);color:var(--marca-primario);text-decoration:none;font-weight:500}.lateral nav a:hover{background:var(--marca-primario-suave)}.lateral nav a.on{background:var(--marca-primario);color:var(--marca-sobre-primario)}.usr{margin-top:auto;padding-left:var(--esp-2)}
+main{padding:var(--esp-6);min-width:0}
+.tabla{width:100%;border-collapse:collapse;background:var(--marca-superficie);border:1px solid var(--marca-borde);border-radius:var(--radio-md);overflow:hidden;font-size:var(--fs-md)}.tabla th{text-align:left;padding:var(--esp-3);background:var(--marca-primario-suave);color:var(--marca-primario);font-weight:var(--peso-semi)}.tabla td{padding:var(--esp-3);border-top:1px solid var(--marca-borde-suave);vertical-align:middle}
+.prop-celda{display:flex;gap:var(--esp-3);align-items:center}.prop-celda .foto{width:56px;flex:none}.prop-celda .foto::after{content:""}
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:var(--esp-3);overflow-x:auto;padding-bottom:var(--esp-2)}
+.col{background:var(--marca-columna);border-radius:var(--radio-lg);padding:var(--esp-3);min-height:420px}.col h3{font-size:var(--fs-md);display:flex;justify-content:space-between;margin-bottom:var(--esp-3)}
+.op{background:var(--marca-superficie);border-radius:var(--radio-md);padding:var(--esp-3);margin-bottom:var(--esp-2);box-shadow:inset 0 3px 0 var(--marca-secundario),var(--marca-sombra-1);font-size:var(--fs-md);cursor:grab}.op.sel{outline:2px solid var(--marca-primario)}
+.marca-cols{display:grid;grid-template-columns:1fr 1.2fr;gap:var(--esp-6)}.panel{background:var(--marca-superficie);border:1px solid var(--marca-borde);border-radius:var(--radio-lg);padding:var(--esp-5)}.panel h2:first-child{margin-top:0}
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--esp-3)}.logo-caja{border:2px dashed var(--marca-borde-campo);border-radius:var(--radio-md);padding:var(--esp-4);text-align:center;font-size:var(--fs-md)}.logo-caja.oscuro{background:var(--marca-primario);color:var(--marca-sobre-primario)}
+.colores{display:grid;grid-template-columns:1fr 1fr;gap:var(--esp-3)}.colores label{display:grid;grid-template-columns:36px 1fr;gap:4px var(--esp-2);align-items:center}.colores input{grid-column:2}.muestra{width:36px;height:36px;border-radius:var(--radio-sm);border:1px solid var(--marca-borde-campo);grid-row:span 2}
+.campos2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--esp-3)}.check{display:flex;gap:var(--esp-2);align-items:center;font-weight:400}.check input{width:20px;min-height:20px}
+.preview{border:1px solid var(--marca-borde);border-radius:var(--radio-md);overflow:hidden;margin-top:var(--esp-3);background:var(--marca-fondo)}.preview .cab{padding:0 var(--esp-4)}.preview .bloque{padding:var(--esp-4)}.preview .cab nav{display:none}
+.pwa-escena{display:flex;gap:var(--esp-12);justify-content:center;padding:var(--esp-8);background:#E5E7EB;min-height:calc(100vh - 56px)}
+.telefono{width:375px;height:780px;border:12px solid #111827;border-radius:40px;background:var(--marca-fondo);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.tel-cab{display:flex;justify-content:space-between;align-items:center;padding:var(--esp-4);background:var(--marca-cabecera-fondo);color:var(--marca-cabecera-texto);border-bottom:1px solid var(--marca-borde);font-weight:var(--peso-semi)}.tel-cab .logo::before{font-size:var(--fs-lg)}
+.tel-cuerpo{flex:1;overflow:auto;padding:var(--esp-4)}.tel-cuerpo h2{margin-top:0}.tel-acciones{margin-top:var(--esp-4)}
+.tel-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--marca-borde);background:var(--marca-superficie)}.tel-nav a{min-height:56px;display:grid;place-items:center;font-size:var(--fs-sm);color:var(--marca-texto-suave);text-decoration:none}.tel-nav a.on{color:var(--marca-primario);font-weight:700;box-shadow:inset 0 3px 0 var(--marca-primario)}
+.desarrollado{opacity:.85}
+</style><script>
+const MARCAS={"vectixia":"VectixIA Inmora","parque":"Inmobiliaria del Parque","bordo":"Bordó Propiedades"};
+function ir(id){document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));document.querySelectorAll('.marco [data-ir]').forEach(b=>b.classList.toggle('on',b.dataset.ir===id));history.replaceState(null,'','#'+id);scrollTo(0,0)}
+function marca(k){document.body.dataset.marca=k;document.getElementById('sel-marca').value=k;document.querySelectorAll('[data-nombre]').forEach(e=>{if(e.classList.contains('logo'))e.dataset.texto=MARCAS[k];else e.textContent=MARCAS[k]});
+  const cs=getComputedStyle(document.body);document.querySelectorAll('[data-hex]').forEach(i=>i.value=cs.getPropertyValue(i.dataset.hex).trim());
+  document.getElementById('aviso-contraste').style.display=k==='vectixia'||k==='bordo'?'inline-flex':'none'}
+addEventListener('DOMContentLoaded',()=>{const q=new URLSearchParams(location.search);marca(q.get('marca')||'vectixia');ir(location.hash.slice(1)||'inicio')});
+</script></head><body>
+<div class="marco"><b>VectixIA Inmora · Bocetos (Fase 0)</b>
+<button data-ir="inicio" onclick="ir('inicio')">1 · Portal: inicio</button><button data-ir="resultados" onclick="ir('resultados')">2 · Portal: resultados con mapa</button><button data-ir="ficha" onclick="ir('ficha')">3 · Portal: ficha de la propiedad</button><button data-ir="inventario" onclick="ir('inventario')">4 · Backoffice: propiedades</button><button data-ir="demanda" onclick="ir('demanda')">5 · Backoffice: embudo de demanda</button><button data-ir="captacion" onclick="ir('captacion')">6 · Backoffice: embudo de captación</button><button data-ir="marca" onclick="ir('marca')">7 · Backoffice: identidad de marca</button><button data-ir="pwa" onclick="ir('pwa')">8 · App del agente (celular)</button>
+<label style="margin:0;color:#F9FAFB;font-weight:400">Marca <select id="sel-marca" onchange="marca(this.value)"><option value="vectixia">VectixIA Inmora</option><option value="parque">Inmobiliaria del Parque</option><option value="bordo">Bordó Propiedades</option></select></label></div>
+<div class="pantalla" id="p-inicio">
+  
+  <header class="cab"><span class="logo" data-nombre></span>
+    <nav><a>Comprar</a><a>Alquilar</a><a>Emprendimientos</a><a>Tasá tu propiedad</a></nav>
+    <div class="cab-der"><a>♡ Favoritos</a><button class="btn s chico">Ingresar</button></div></header>
+  <section class="hero"><div class="hero-txt"><h1>Encontrá tu próximo hogar en La Plata y alrededores</h1>
+    <p>Propiedades verificadas por nuestro equipo, con fotos reales y respuesta en el día.</p></div>
+    <form class="buscador" onsubmit="return false">
+      <div class="seg"><button class="on">Comprar</button><button>Alquilar</button><button>Temporario</button></div>
+      <div class="campos"><label>Ubicación<input value="La Plata, City Bell, Gonnet…"></label>
+      <label>Tipo<select><option>Departamento</option></select></label><label>Precio hasta<input value="USD 150.000"></label>
+      <button class="btn p grande" onclick="ir('resultados')">Buscar</button></div></form></section>
+  <section class="bloque"><div class="fila-tit"><h2>Destacadas</h2><a>Ver todas →</a></div>
+    <div class="grilla g3">
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:0"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span><span class="chip alt">★ Destacada</span></div>
+    <div class="precio">USD 128.000</div><div class="tit">Departamento 3 ambientes con balcón</div><div class="suave">La Plata · Centro</div>
+    <div class="suave">72 m² · 3 amb. · 2 dorm. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:37"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span></div>
+    <div class="precio">USD 245.000</div><div class="tit">Casa con jardín y pileta</div><div class="suave">City Bell</div>
+    <div class="suave">180 m² · 5 amb. · 3 dorm. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:74"></div><div class="info">
+    <div class="fila"><span class="chip">Alquiler</span></div>
+    <div class="precio">$ 420.000 / mes</div><div class="tit">Monoambiente a estrenar</div><div class="suave">La Plata · Plaza Moreno</div>
+    <div class="suave">34 m² · 1 amb.</div>
+  </div></article></div></section>
+  <section class="bloque banda"><div><h2>¿Querés vender o alquilar tu propiedad?</h2><p>Pedí una tasación sin cargo. Te respondemos en 24 horas.</p></div><button class="btn p grande">Pedir tasación</button></section>
+  <footer class="pie"><div><b data-nombre></b><br>Calle 7 n.º 1234, La Plata · (221) 555-0000<br>Mat. CMCPBA 0000 · Responsable: Corredor de ejemplo</div>
+  <div class="suave">Política de privacidad · Términos · <span class="desarrollado">Desarrollado por VectixIA Inmora</span></div></footer></div>
+<div class="pantalla" id="p-resultados">
+  
+  <header class="cab"><span class="logo" data-nombre></span>
+    <nav><a>Comprar</a><a>Alquilar</a><a>Emprendimientos</a><a>Tasá tu propiedad</a></nav>
+    <div class="cab-der"><a>♡ Favoritos</a><button class="btn s chico">Ingresar</button></div></header>
+  <div class="barra-filtros"><span class="filtro on">Venta ✕</span><span class="filtro on">La Plata y alrededores ✕</span><span class="filtro">Tipo</span><span class="filtro">Precio</span><span class="filtro">Ambientes</span><span class="filtro">Más filtros</span>
+    <span class="der"><span class="suave">128 propiedades</span><select><option>Más recientes</option></select><button class="btn s chico">🔔 Crear alerta</button></span></div>
+  <div class="lista-mapa"><div class="grilla g2">
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:0"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span><span class="chip alt">★ Destacada</span></div>
+    <div class="precio">USD 128.000</div><div class="tit">Departamento 3 ambientes con balcón</div><div class="suave">La Plata · Centro</div>
+    <div class="suave">72 m² · 3 amb. · 2 dorm. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:37"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span></div>
+    <div class="precio">USD 245.000</div><div class="tit">Casa con jardín y pileta</div><div class="suave">City Bell</div>
+    <div class="suave">180 m² · 5 amb. · 3 dorm. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:74"></div><div class="info">
+    <div class="fila"><span class="chip">Alquiler</span></div>
+    <div class="precio">$ 420.000 / mes</div><div class="tit">Monoambiente a estrenar</div><div class="suave">La Plata · Plaza Moreno</div>
+    <div class="suave">34 m² · 1 amb.</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:11"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span></div>
+    <div class="precio">USD 159.000</div><div class="tit">PH 4 ambientes reciclado</div><div class="suave">Gonnet</div>
+    <div class="suave">110 m² · 4 amb. · 3 dorm.</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:48"></div><div class="info">
+    <div class="fila"><span class="chip">Alquiler</span></div>
+    <div class="precio">$ 690.000 / mes</div><div class="tit">Oficina con cochera</div><div class="suave">La Plata · Tribunales</div>
+    <div class="suave">58 m² · 2 amb. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:85"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span></div>
+    <div class="precio">USD 62.000</div><div class="tit">Lote 600 m² en barrio cerrado</div><div class="suave">Tolosa</div>
+    <div class="suave">600 m² · lote</div>
+  </div></article></div>
+  <div class="mapa" style="height:620px"><svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 20 L100 35 M0 50 L100 60 M20 0 L35 70 M60 0 L70 70 M0 5 L100 5" class="calle"/><path d="M75 10 Q85 30 95 25 L95 0 L75 0Z" class="verde"/></svg>
+    <span class="pin act" style="left:32%;top:40%" title="LP-0142"></span><span class="pin" style="left:18%;top:18%" title="CB-0087"></span><span class="pin" style="left:46%;top:52%" title="LP-0156"></span><span class="pin" style="left:26%;top:28%" title="GO-0021"></span><span class="pin" style="left:52%;top:44%" title="LP-0160"></span><span class="pin" style="left:40%;top:22%" title="TO-0009"></span>
+    <span class="cl" style="left:72%;top:58%">24</span><span class="cl" style="left:84%;top:40%">9</span>
+    <div class="mapa-ctrl"><button>＋</button><button>－</button><button title="Dibujar zona">✎ Dibujar zona</button></div>
+  </div></div></div>
+<div class="pantalla" id="p-ficha">
+  
+  <header class="cab"><span class="logo" data-nombre></span>
+    <nav><a>Comprar</a><a>Alquilar</a><a>Emprendimientos</a><a>Tasá tu propiedad</a></nav>
+    <div class="cab-der"><a>♡ Favoritos</a><button class="btn s chico">Ingresar</button></div></header>
+  <div class="ficha"><div class="miga suave">Inicio › Venta › La Plata › Centro › LP-0142</div>
+    <div class="galeria"><div class="foto" style="height:330px;--v:37"></div><div class="mini"><div class="foto" style="height:160px;--v:74"></div><div class="foto" style="height:160px;--v:11"></div></div></div>
+    <div class="ficha-cols"><div>
+      <div class="fila"><span class="chip">Venta</span><span class="estado ok">✓ Apto crédito</span><span class="suave">Código LP-0142</span></div>
+      <h1>Departamento 3 ambientes con balcón</h1><div class="suave">La Plata · Centro (ubicación aproximada)</div>
+      <div class="datos"><div><b>72 m²</b><span>totales</span></div><div><b>65 m²</b><span>cubiertos</span></div><div><b>3</b><span>ambientes</span></div><div><b>2</b><span>dormitorios</span></div><div><b>1</b><span>baño</span></div><div><b>1</b><span>cochera</span></div></div>
+      <h2>Descripción</h2><p>Luminoso, al frente, con balcón corrido y vista abierta. Cocina integrada, placares en ambos dormitorios y cochera cubierta. A dos cuadras de Plaza San Martín.</p>
+      <h2>Ubicación</h2>
+  <div class="mapa" style="height:220px"><svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 20 L100 35 M0 50 L100 60 M20 0 L35 70 M60 0 L70 70 M0 5 L100 5" class="calle"/><path d="M75 10 Q85 30 95 25 L95 0 L75 0Z" class="verde"/></svg>
+    <span class="pin act" style="left:32%;top:40%" title="LP-0142"></span><span class="pin" style="left:18%;top:18%" title="CB-0087"></span><span class="pin" style="left:46%;top:52%" title="LP-0156"></span><span class="pin" style="left:26%;top:28%" title="GO-0021"></span><span class="pin" style="left:52%;top:44%" title="LP-0160"></span><span class="pin" style="left:40%;top:22%" title="TO-0009"></span>
+    <span class="cl" style="left:72%;top:58%">24</span><span class="cl" style="left:84%;top:40%">9</span>
+    <div class="mapa-ctrl"><button>＋</button><button>－</button><button title="Dibujar zona">✎ Dibujar zona</button></div>
+  </div><p class="suave">Mostramos un área aproximada para cuidar la privacidad del propietario.</p>
+      <h2>Cerca de la propiedad</h2><div class="fila"><span class="chip suave-chip">🏫 3 escuelas</span><span class="chip suave-chip">🚌 5 líneas de colectivo</span><span class="chip suave-chip">🌳 Plaza a 200 m</span></div>
+    </div>
+    <aside class="caja-contacto"><div class="precio">USD 128.000</div><div class="suave">Expensas $ 95.000</div>
+      <button class="btn wa grande">WhatsApp</button><button class="btn p grande">Consultar</button><button class="btn s grande">Agendar visita</button>
+      <div class="fila"><button class="btn s chico">♡ Guardar</button><button class="btn s chico">⇄ Comparar</button><button class="btn s chico">⬇ Ficha PDF</button></div>
+      <hr><div class="suave">Te atiende <b>María G.</b>, agente de la propiedad. Suele responder en menos de 1 hora.</div></aside></div></div>
+  <footer class="pie"><div><b data-nombre></b><br>Calle 7 n.º 1234, La Plata · (221) 555-0000<br>Mat. CMCPBA 0000 · Responsable: Corredor de ejemplo</div>
+  <div class="suave">Política de privacidad · Términos · <span class="desarrollado">Desarrollado por VectixIA Inmora</span></div></footer></div>
+<div class="pantalla" id="p-inventario">
+  <div class="app">
+  <aside class="lateral"><span class="logo" data-nombre></span>
+    <nav><a class="" onclick="ir('panel')">▦ Panel</a><a class="on" onclick="ir('inventario')">⌂ Propiedades</a><a class="" onclick="ir('demanda')">◧ Embudo de demanda</a><a class="" onclick="ir('captacion')">◨ Embudo de captación</a><a class="" onclick="ir('agenda')">◷ Agenda</a><a class="" onclick="ir('personas')">☺ Personas</a><a class="" onclick="ir('marca')">◐ Identidad de marca</a></nav>
+    <div class="usr suave">María G. · Agente<br><a>Salir</a></div></aside><main>
+    <div class="fila-tit"><h1>Propiedades</h1><div class="fila"><button class="btn s">⇪ Importar Excel/CSV</button><button class="btn p">＋ Nueva propiedad</button></div></div>
+    <div class="barra-filtros"><input placeholder="Buscar por código, dirección o propietario"><span class="filtro">Estado</span><span class="filtro">Operación</span><span class="filtro">Agente</span><span class="filtro on">Autorización por vencer ✕</span></div>
+    <table class="tabla"><thead><tr><th>Propiedad</th><th>Operación</th><th>Precio</th><th>Estado</th><th>Llave</th><th>Autorización</th><th>Consultas 30 d</th></tr></thead><tbody>
+    <tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:0"></div><div><b>LP-0142</b><br><span class="suave">Departamento 3 ambientes con balcón</span></div></div></td><td>Venta</td><td>USD 128.000</td><td><span class="estado ok">✓ Activa</span></td>
+      <td><span class="suave">En oficina</span></td>
+      <td><span class="estado av">! Vence en 12 días</span></td><td>14</td></tr><tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:37"></div><div><b>CB-0087</b><br><span class="suave">Casa con jardín y pileta</span></div></div></td><td>Venta</td><td>USD 245.000</td><td><span class="estado inf">i Reservada</span></td>
+      <td><span class="estado err">✕ Retirada hace 3 días</span></td>
+      <td><span class="suave">15/04/2027</span></td><td>6</td></tr><tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:74"></div><div><b>LP-0156</b><br><span class="suave">Monoambiente a estrenar</span></div></div></td><td>Alquiler</td><td>$ 420.000 / mes</td><td><span class="estado ok">✓ Activa</span></td>
+      <td><span class="suave">En oficina</span></td>
+      <td><span class="suave">15/04/2027</span></td><td>22</td></tr><tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:11"></div><div><b>GO-0021</b><br><span class="suave">PH 4 ambientes reciclado</span></div></div></td><td>Venta</td><td>USD 159.000</td><td><span class="estado ok">✓ Activa</span></td>
+      <td><span class="suave">Juan P. (vuelve 18 h)</span></td>
+      <td><span class="suave">15/04/2027</span></td><td>9</td></tr><tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:48"></div><div><b>LP-0160</b><br><span class="suave">Oficina con cochera</span></div></div></td><td>Alquiler</td><td>$ 690.000 / mes</td><td><span class="estado av">! Pendiente de revisión</span></td>
+      <td><span class="suave">En oficina</span></td>
+      <td><span class="suave">15/04/2027</span></td><td>0</td></tr><tr><td><div class="prop-celda"><div class="foto" style="height:40px;--v:85"></div><div><b>TO-0009</b><br><span class="suave">Lote 600 m² en barrio cerrado</span></div></div></td><td>Venta</td><td>USD 62.000</td><td><span class="estado ok">✓ Activa</span></td>
+      <td><span class="suave">En oficina</span></td>
+      <td><span class="suave">15/04/2027</span></td><td>3</td></tr>
+    </tbody></table></main></div></div>
+<div class="pantalla" id="p-demanda">
+  <div class="app">
+  <aside class="lateral"><span class="logo" data-nombre></span>
+    <nav><a class="" onclick="ir('panel')">▦ Panel</a><a class="" onclick="ir('inventario')">⌂ Propiedades</a><a class="on" onclick="ir('demanda')">◧ Embudo de demanda</a><a class="" onclick="ir('captacion')">◨ Embudo de captación</a><a class="" onclick="ir('agenda')">◷ Agenda</a><a class="" onclick="ir('personas')">☺ Personas</a><a class="" onclick="ir('marca')">◐ Identidad de marca</a></nav>
+    <div class="usr suave">María G. · Agente<br><a>Salir</a></div></aside><main>
+    <div class="fila-tit"><h1>Embudo de demanda</h1><div class="fila"><span class="filtro">Mis oportunidades</span><span class="filtro">Venta y alquiler</span><button class="btn p">＋ Oportunidad</button></div></div>
+    <div class="kanban"><section class="col"><h3>Nuevo<span>2</span></h3><div class="op sel"><b>Diego R.</b><div class="suave">Alquiler · 2 amb. · hasta $ 450.000</div><span class="estado av">! SLA: responder en 15 min</span></div><div class="op"><b>Sofía L.</b><div class="suave">Compra · consulta por LP-0142</div><span class="estado err">✕ SLA vencido hace 20 min</span></div></section><section class="col"><h3>Contactado<span>1</span></h3><div class="op"><b>Laura M.</b><div class="suave">Compra · 3 amb. · USD 130k</div><span class="suave">WhatsApp · hace 2 h</span></div></section><section class="col"><h3>Calificado<span>1</span></h3><div class="op"><b>Pablo T.</b><div class="suave">Compra · casa · City Bell</div><span class="estado inf">i 4 propiedades enviadas · 2 le interesan</span></div></section><section class="col"><h3>Visita programada<span>1</span></h3><div class="op"><b>Ana P.</b><div class="suave">LP-0142 · mañana 10:00</div><span class="estado ok">✓ Confirmada</span></div></section><section class="col"><h3>Visita realizada<span>1</span></h3><div class="op"><b>Carlos V.</b><div class="suave">GO-0021 · ayer</div><span class="suave">Devolución: le gustó, consulta financiación</span></div></section><section class="col"><h3>Oferta / reserva<span>1</span></h3><div class="op"><b>Familia Q.</b><div class="suave">CB-0087 · ofertó USD 235k</div><span class="estado inf">i Esperando al propietario</span></div></section></div></main></div></div>
+<div class="pantalla" id="p-captacion">
+  <div class="app">
+  <aside class="lateral"><span class="logo" data-nombre></span>
+    <nav><a class="" onclick="ir('panel')">▦ Panel</a><a class="" onclick="ir('inventario')">⌂ Propiedades</a><a class="" onclick="ir('demanda')">◧ Embudo de demanda</a><a class="on" onclick="ir('captacion')">◨ Embudo de captación</a><a class="" onclick="ir('agenda')">◷ Agenda</a><a class="" onclick="ir('personas')">☺ Personas</a><a class="" onclick="ir('marca')">◐ Identidad de marca</a></nav>
+    <div class="usr suave">María G. · Agente<br><a>Salir</a></div></aside><main>
+    <div class="fila-tit"><h1>Embudo de captación</h1><div class="fila"><span class="filtro">Todas las sucursales</span><button class="btn p">＋ Propietario</button></div></div>
+    <div class="kanban"><section class="col"><h3>Contacto<span>1</span></h3><div class="op"><b>Roberto S.</b><div class="suave">Casa · Villa Elisa · quiere vender</div><span class="suave">Formulario "Tasá tu propiedad"</span></div></section><section class="col"><h3>Tasación agendada<span>1</span></h3><div class="op"><b>Marta F.</b><div class="suave">Depto · La Plata · jueves 16:00</div><span class="estado ok">✓ Confirmada</span></div></section><section class="col"><h3>Tasada<span>1</span></h3><div class="op sel"><b>Hugo D.</b><div class="suave">PH · Gonnet</div><span class="estado inf">i ACM: USD 150–162k · sugerido 158k</span></div></section><section class="col"><h3>Autorización firmada<span>1</span></h3><div class="op"><b>Elena B.</b><div class="suave">Lote · Tolosa · exclusiva 180 días</div><span class="estado av">! Faltan fotos para publicar</span></div></section><section class="col"><h3>Publicada<span>1</span></h3><div class="op"><b>Jorge N.</b><div class="suave">LP-0156 · publicada hace 5 días</div><span class="suave">320 vistas · 6 consultas</span></div></section></div></main></div></div>
+<div class="pantalla" id="p-marca">
+  <div class="app">
+  <aside class="lateral"><span class="logo" data-nombre></span>
+    <nav><a class="" onclick="ir('panel')">▦ Panel</a><a class="" onclick="ir('inventario')">⌂ Propiedades</a><a class="" onclick="ir('demanda')">◧ Embudo de demanda</a><a class="" onclick="ir('captacion')">◨ Embudo de captación</a><a class="" onclick="ir('agenda')">◷ Agenda</a><a class="" onclick="ir('personas')">☺ Personas</a><a class="on" onclick="ir('marca')">◐ Identidad de marca</a></nav>
+    <div class="usr suave">María G. · Agente<br><a>Salir</a></div></aside><main>
+    <div class="fila-tit"><h1>Identidad de marca</h1><div class="fila"><span class="estado inf">i Borrador sin publicar</span><button class="btn s">Ver historial</button><button class="btn p">Publicar</button></div></div>
+    <div class="marca-cols"><div class="panel">
+      <h2>Logos</h2><div class="logos"><div class="logo-caja">Logo principal<br><span class="suave">PNG transparente</span></div><div class="logo-caja oscuro">Logo negativo</div><div class="logo-caja">Isotipo</div></div>
+      <h2>Colores</h2><div class="colores">
+        <label><span class="muestra" style="background:var(--marca-primario)"></span>Primario<input class="hex" data-hex="--marca-primario"></label>
+        <label><span class="muestra" style="background:var(--marca-secundario)"></span>Secundario<input class="hex" data-hex="--marca-secundario"></label>
+        <label><span class="muestra" style="background:var(--marca-fondo)"></span>Fondo<input class="hex" data-hex="--marca-fondo"></label>
+        <label><span class="muestra" style="background:var(--marca-texto)"></span>Texto<input class="hex" data-hex="--marca-texto"></label></div>
+      <p class="estado av" id="aviso-contraste">! Secundario: contraste bajo sobre blanco. Se usa en franjas; para textos el sistema usa una versión más oscura.</p>
+      <h2>Tipografía y estilo</h2><div class="campos2"><label>Títulos<select><option>Sora</option><option>Montserrat</option><option>Roboto</option></select></label><label>Texto<select><option>Inter</option><option>Lato</option><option>Open Sans</option></select></label>
+        <label>Bordes<select><option>Suaves</option><option>Rectos</option><option>Redondeados</option></select></label><label>Cabecera<select><option>Clara</option><option>Oscura</option><option>De color</option></select></label></div>
+      <h2>Fotos y documentos</h2><label class="check"><input type="checkbox" checked> Marca de agua en las fotos (abajo a la derecha, 40 %)</label><label class="check"><input type="checkbox" checked> Mostrar "Desarrollado por VectixIA Inmora" en el pie</label>
+    </div>
+    <div class="panel"><h2>Vista previa</h2><div class="seg"><button class="on">Portal</button><button>Backoffice</button><button>PDF</button></div>
+      <div class="preview">
+  <header class="cab"><span class="logo" data-nombre></span>
+    <nav><a>Comprar</a><a>Alquilar</a><a>Emprendimientos</a><a>Tasá tu propiedad</a></nav>
+    <div class="cab-der"><a>♡ Favoritos</a><button class="btn s chico">Ingresar</button></div></header><div class="bloque"><div class="grilla g2">
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:0"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span><span class="chip alt">★ Destacada</span></div>
+    <div class="precio">USD 128.000</div><div class="tit">Departamento 3 ambientes con balcón</div><div class="suave">La Plata · Centro</div>
+    <div class="suave">72 m² · 3 amb. · 2 dorm. · cochera</div>
+  </div></article>
+  <article class="tarjeta"><div class="foto" style="height:140px;--v:37"></div><div class="info">
+    <div class="fila"><span class="chip">Venta</span></div>
+    <div class="precio">USD 245.000</div><div class="tit">Casa con jardín y pileta</div><div class="suave">City Bell</div>
+    <div class="suave">180 m² · 5 amb. · 3 dorm. · cochera</div>
+  </div></article></div></div></div></div></div>
+  </main></div></div>
+<div class="pantalla" id="p-pwa">
+  <div class="pwa-escena">
+    <div class="telefono"><div class="tel-cab"><span class="logo" data-nombre></span><span>☰</span></div>
+      <div class="tel-cuerpo"><h2>Hoy · sábado 6</h2>
+        <div class="op sel"><b>10:00 · Visita LP-0142</b><div class="suave">Ana P. · Calle 7 n.º 1234, 4.º B</div><div class="fila"><span class="estado ok">✓ Confirmada</span><span class="suave">🔑 Llave retirada</span></div></div>
+        <div class="op"><b>12:30 · Tasación</b><div class="suave">Marta F. · Depto en La Plata</div></div>
+        <div class="op"><b>16:00 · Visita GO-0021</b><div class="suave">Carlos V.</div></div>
+        <div class="tel-acciones"><button class="btn p grande">📷 Sacar fotos</button><button class="btn s grande">Cómo llegar</button></div></div>
+      <nav class="tel-nav"><a class="on">Agenda</a><a>Propiedades</a><a>Leads</a><a>Más</a></nav></div>
+    <div class="telefono"><div class="tel-cab"><span>← Devolución de la visita</span></div>
+      <div class="tel-cuerpo"><h2>LP-0142 · Ana P.</h2><label>¿Cómo le fue?</label>
+        <div class="seg vert"><button>😀 Le encantó</button><button class="on">🙂 Le gustó, tiene dudas</button><button>😐 No es lo que busca</button></div>
+        <label>Comentario para el equipo</label><textarea>Le preocupa el ruido de la avenida. Quiere ver otra opción al contrafrente.</textarea>
+        <label>Texto para el propietario (opcional)</label><textarea>La visita fue positiva; la interesada evalúa la propuesta.</textarea>
+        <label class="check"><input type="checkbox" checked> Devolver la llave a la oficina</label>
+        <button class="btn p grande">Guardar devolución</button></div></div>
+  </div></div>
+</body></html>

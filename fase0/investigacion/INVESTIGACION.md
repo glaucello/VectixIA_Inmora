@@ -95,7 +95,7 @@ Buscador público de marcas, búsqueda "contiene INMORA", todas las clases y est
 | `inmora.ar` | Sin registro (aparentemente libre) |
 | `vectixiainmora.com.ar` / `vectixiainmora.com` | Sin registro (aparentemente libres) |
 | `vectixia.com.ar` | Sin registro (aparentemente libre) |
-| `vectixia.com` | Registrado (dominio de VectixIA: `demo-inmora.vectixia.com` funciona como subdominio) |
+| `vectixia.com` | **Del usuario** (confirmado 06/12/2026; sitio https://www.vectixia.com/). `demo-inmora.vectixia.com` es un subdominio propio |
 
 ### Lectura y recomendación
 
