@@ -392,3 +392,20 @@ dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
   .permisos { grid-template-columns: minmax(0, 1fr); }
   td .acciones { flex-wrap: wrap; }
 }
+
+/* Portal: cuenta de la persona (registro, ingreso, recuperación) */
+.portal .logo-enlace { align-self: center; display: block; border-radius: 8px; }
+.portal .fila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .portal .fila-2 { grid-template-columns: 1fr; } }
+.portal .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; cursor: pointer; }
+.portal .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--azul); }
+.portal .error-campo { color: var(--azul); font-size: 13px; font-weight: 600; }
+.portal .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 14px; }
+.portal .pie a, .portal .enlace { color: var(--azul); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.portal .enlace { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.portal .datos { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.portal .datos dt { font-weight: 600; }
+.portal .datos dd { margin: 0; overflow-wrap: anywhere; }
+.portal .btn { text-align: center; text-decoration: none; }
+.portal .fila-2 > .fld { min-width: 0; }
+.portal .fld input { width: 100%; min-width: 0; box-sizing: border-box; }

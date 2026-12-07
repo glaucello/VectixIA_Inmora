@@ -7,8 +7,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE_ACCESO } from '@/server/seguridad/cookies';
 import { verificarAcceso } from '@/server/seguridad/tokens';
 
-// Por ahora solo el login es público. El portal (sin sesión) se suma en la Fase 2.
-const PUBLICAS = ['/login'];
+// El login del backoffice y el portal público (sus cuentas tienen sesión propia, cookie inm_portal).
+const PUBLICAS = ['/login', '/portal'];
 
 function politicaCsp(nonce: string, https: boolean): string {
   const dev = process.env.NODE_ENV !== 'production';
