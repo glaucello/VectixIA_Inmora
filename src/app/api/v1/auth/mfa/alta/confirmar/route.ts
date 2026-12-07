@@ -13,7 +13,7 @@ export const POST = ruta(async (req) => {
   const r = await confirmarAltaMfa(req.cookies.get(COOKIE_MFA)?.value, codigo, contexto(req));
   const u = await sesionDesdeToken(r.acceso);
   // Los códigos de recuperación se muestran UNA sola vez; en la base quedan solo sus hashes.
-  const res = NextResponse.json({ ok: true, codigosRecuperacion: r.codigosRecuperacion, destino: u ? inicioPara(u) : '/' });
+  const res = NextResponse.json({ ok: true, codigosRecuperacion: r.codigosRecuperacion, destino: u ? inicioPara(u) : '/panel' });
   fijarCookiesSesion(res, r);
   return res;
 });

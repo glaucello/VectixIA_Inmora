@@ -6,7 +6,7 @@ import { noAutenticado } from '@/server/servicios/errores';
 
 /** Solo rutas internas: evita usar este endpoint como redirección abierta. */
 function destinoSeguro(valor: string | null): string {
-  if (!valor || !valor.startsWith('/') || valor.startsWith('//') || valor.startsWith('/\\')) return '/';
+  if (!valor || !valor.startsWith('/') || valor.startsWith('//') || valor.startsWith('/\\')) return '/panel';
   return valor;
 }
 

@@ -8,7 +8,7 @@ export default async function LayoutPortal({ children }: { children: React.React
   return (
     <div className="acceso portal">
       <section className="card">
-        <Link href="/portal" className="logo-enlace">
+        <Link href="/" className="logo-enlace">
           <img className="logo" src={urlLogo(tema, 'horizontal')} alt={tema.nombreComercial} />
         </Link>
         {children}

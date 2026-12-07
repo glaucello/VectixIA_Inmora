@@ -4,11 +4,13 @@
 // NUNCA es el control de permisos (PLAN.md 4.6): cada página, Route Handler y servicio
 // vuelve a verificar la sesión y el rol en el servidor.
 import { NextResponse, type NextRequest } from 'next/server';
+import { HOSTS_EMBEBIDOS } from '@/dominio/portal-busqueda';
 import { COOKIE_ACCESO } from '@/server/seguridad/cookies';
 import { verificarAcceso } from '@/server/seguridad/tokens';
 
-// El login del backoffice y el portal público (sus cuentas tienen sesión propia, cookie inm_portal).
-const PUBLICAS = ['/login', '/portal'];
+// El login del backoffice y el portal público, que vive en la raíz: inicio, resultados, fichas y las
+// cuentas de los visitantes (sesión propia, cookie inm_portal). El backoffice sigue en /panel, etc.
+const PUBLICAS = ['/login', '/portal', '/buscar', '/propiedad', '/sitemap.xml', '/robots.txt'];
 
 function politicaCsp(nonce: string, https: boolean): string {
   const dev = process.env.NODE_ENV !== 'production';
@@ -19,9 +21,14 @@ function politicaCsp(nonce: string, https: boolean): string {
     dev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     // Atributos style="" (anchos de barras de progreso): riesgo bajo, no ejecutan código.
     "style-src-attr 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // MapTiler: estilos, teselas y glifos del mapa del portal. El mapa usa un worker creado desde blob:.
+    "img-src 'self' data: blob: https://api.maptiler.com",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://api.maptiler.com",
+    "worker-src 'self' blob:",
+    "child-src blob:",
+    // Video y recorridos 360° embebidos en la ficha (solo estos proveedores; ver videoEmbebido).
+    `frame-src ${HOSTS_EMBEBIDOS.join(' ')}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -33,7 +40,7 @@ function politicaCsp(nonce: string, https: boolean): string {
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  const esPublica = PUBLICAS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const esPublica = pathname === '/' || PUBLICAS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (!esPublica) {
     const secreto = process.env.JWT_ACCESS_SECRET;
@@ -61,7 +68,7 @@ export async function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: '/((?!api|_next/static|_next/image|favicon.ico|icon.png|fonts|marca/).*)',
+      source: '/((?!api|_next/static|_next/image|favicon.ico|icon.png|fonts|marca/|vendor/).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

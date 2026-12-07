@@ -21,3 +21,8 @@ export const opcionesBorrar = (path: string) => ({ ...base(), path, maxAge: 0 })
 // Portal: SameSite=Lax para que, al volver desde un enlace de un correo, la persona siga con su sesión.
 // Las mutaciones igual exigen el origen propio (verificarOrigen), así que no abre la puerta al CSRF.
 export const opcionesPortal = () => ({ ...base(), sameSite: 'lax' as const, path: '/', maxAge: DIAS_SESION_PORTAL * 86400 });
+
+/** Estado del ingreso con Google (state, nonce y PKCE) mientras la persona está en Google: 10 minutos. */
+export const COOKIE_GOOGLE = 'inm_google';
+// Lax: Google vuelve con una navegación de primer nivel (GET) y la cookie tiene que viajar. Solo a la vuelta.
+export const opcionesGoogle = () => ({ ...base(), sameSite: 'lax' as const, path: '/api/v1/portal/google', maxAge: 600 });

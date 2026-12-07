@@ -15,6 +15,11 @@ const esquema = z.object({
   DB_PASSWORD: z.string(),
   JWT_ACCESS_SECRET: secreto,
   JWT_REFRESH_SECRET: secreto,
+  /** Clave pública de MapTiler para el mapa del portal (restringida por dominio). Sin ella, el portal no muestra mapa. */
+  MAPTILER_KEY: z.string().regex(/^[A-Za-z0-9_-]{10,100}$/, 'formato de clave inválido').optional().or(z.literal('').transform(() => undefined)),
+  /** OAuth de Google para "Ingresar con Google" en el portal. Sin las dos, el botón no aparece. */
+  GOOGLE_CLIENT_ID: z.string().regex(/\.apps\.googleusercontent\.com$/, 'no parece un client ID de Google').optional().or(z.literal('').transform(() => undefined)),
+  GOOGLE_CLIENT_SECRET: z.string().min(10).optional().or(z.literal('').transform(() => undefined)),
   MFA_ENCRYPTION_KEY: z
     .string()
     .refine((v) => Buffer.from(v, 'base64').length === 32, 'debe ser una clave de 32 bytes en base64'),

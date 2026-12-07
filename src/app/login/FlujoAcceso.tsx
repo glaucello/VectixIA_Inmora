@@ -30,7 +30,7 @@ export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
   const [enviando, setEnviando] = useState(false);
   const [alta, setAlta] = useState<Alta | null>(null);
   const [codigos, setCodigos] = useState<string[]>([]);
-  const [destino, setDestino] = useState('/');
+  const [destino, setDestino] = useState('/panel');
   const [usarRecuperacion, setUsarRecuperacion] = useState(false);
   const idError = useId();
   const titulo = useRef<HTMLHeadingElement>(null);

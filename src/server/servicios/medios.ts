@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ESTADOS_PORTAL } from '@/dominio/portal-busqueda';
 import { MAX_MEDIOS, TAMANOS, type Medio, type Tamano, type TipoMedio } from '@/dominio/medios';
 import { rutaSegura } from '../archivos';
 import { enTransaccion, pool } from '../db';
@@ -175,9 +176,9 @@ export async function archivo(u: Usuario, medioId: number, tamano: Tamano | 'ori
   return { contenido: await leer(m.variantes[tamano]), mime: 'image/webp' };
 }
 
-/** Variante para el portal, sin sesión: solo de propiedades publicadas (las demás no existen para afuera). */
+/** Variante para el portal, sin sesión: solo de propiedades visibles en el portal (las demás no existen para afuera). */
 export async function archivoPublico(medioId: number, tamano: Tamano): Promise<{ contenido: Buffer; mime: string }> {
   const m = await repo.paraServir(pool(), medioId);
-  if (!m || m.estadoPropiedad !== 'activa') throw noExiste();
+  if (!m || !(ESTADOS_PORTAL as readonly string[]).includes(m.estadoPropiedad)) throw noExiste();
   return { contenido: await leer(m.variantes[tamano]), mime: 'image/webp' };
 }

@@ -15,7 +15,7 @@ export const POST = ruta(async (req) => {
   const datos = await leerJson(req, Esquema);
   const tokens = await verificarSegundoFactor(req.cookies.get(COOKIE_MFA)?.value, datos, contexto(req));
   const u = await sesionDesdeToken(tokens.acceso);
-  const res = NextResponse.json({ ok: true, destino: u ? inicioPara(u) : '/' });
+  const res = NextResponse.json({ ok: true, destino: u ? inicioPara(u) : '/panel' });
   fijarCookiesSesion(res, tokens);
   return res;
 });

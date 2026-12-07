@@ -148,6 +148,46 @@ export async function ingresar(emailIngresado: string, clave: string, ctx: Conte
   return enTransaccion((cx) => nuevaSesion(cx, c.id, ctx));
 }
 
+export interface DatosGoogle {
+  /** Identificador estable de la cuenta de Google (claim "sub"). */
+  sub: string;
+  email: string;
+  nombre: string;
+  apellido: string | null;
+}
+
+/**
+ * "Ingresar con Google" (P-9). Con el identificador de Google se encuentra la cuenta; si no hay,
+ * se vincula la del mismo correo (Google ya verificó que es suyo) o se crea una nueva, verificada y
+ * sin contraseña. Al continuar con Google la persona acepta la política de privacidad (se registra);
+ * las comunicaciones comerciales quedan sin aceptar hasta que las pida.
+ */
+export async function ingresarConGoogle(g: DatosGoogle, ctx: Contexto): Promise<string> {
+  const email = normalizarEmail(g.email);
+  return enTransaccion(async (cx) => {
+    let c = await repo.cuentaPorGoogle(cx, g.sub, true);
+    if (!c) {
+      const porEmail = await repo.cuentaPorEmail(cx, email, true);
+      if (porEmail) {
+        // Ya vinculada a otra cuenta de Google con el mismo correo: no se pisa.
+        if (porEmail.google_sub && porEmail.google_sub !== g.sub) throw new ErrorApp(409, 'google_otra_cuenta', 'Tu correo ya está vinculado a otra cuenta de Google. Ingresá con tu contraseña.');
+        await repo.vincularGoogle(cx, porEmail.id, g.sub);
+        await auditoria.registrar(cx, { usuarioId: null, accion: 'portal.google_vinculada', entidad: 'cuenta_portal', entidadId: porEmail.id, ip: ctx.ip });
+        c = porEmail;
+      } else {
+        const personaId = (await repo.personaSinCuentaPorEmail(cx, email)) ?? (await repo.crearPersona(cx, { nombre: g.nombre.trim().slice(0, 80) || email.split('@')[0]!, apellido: g.apellido?.trim().slice(0, 80) || null, email }));
+        const id = await repo.crearCuentaGoogle(cx, { personaId, email, sub: g.sub });
+        await repo.registrarConsentimiento(cx, { personaId, finalidad: 'tratamiento_datos', otorgado: true, version: VERSION_POLITICA, ip: ctx.ip, agente: ctx.agente });
+        await repo.registrarConsentimiento(cx, { personaId, finalidad: 'comunicaciones_comerciales', otorgado: false, version: VERSION_POLITICA, ip: ctx.ip, agente: ctx.agente });
+        await auditoria.registrar(cx, { usuarioId: null, accion: 'portal.registro_google', entidad: 'cuenta_portal', entidadId: id, ip: ctx.ip });
+        return nuevaSesion(cx, id, ctx);
+      }
+    }
+    if (!c.activa || c.eliminado_en) throw new ErrorApp(403, 'cuenta_inactiva', 'Esta cuenta está desactivada. Escribinos si necesitás ayuda.');
+    return nuevaSesion(cx, c.id, ctx);
+  });
+}
+
 /** Vuelve a mandar el enlace de verificación. Responde siempre lo mismo. */
 export async function reenviarVerificacion(emailIngresado: string): Promise<void> {
   await enTransaccion(async (cx) => {

@@ -23,6 +23,9 @@ function appUrl() {
   return null;
 }
 
+// El worker del mapa del portal se sirve desde public/vendor (ver copiar-worker-mapa.mjs).
+await import('./copiar-worker-mapa.mjs');
+
 const extra = process.argv.slice(3);
 const args = [modo, ...extra];
 if (!extra.some((a) => a === '-p' || a === '--port' || a.startsWith('--port='))) {

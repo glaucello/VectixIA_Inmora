@@ -10,6 +10,7 @@ export interface CuentaFila {
   email: string;
   nombre: string;
   password_hash: string | null;
+  google_sub: string | null;
   email_verificado_en: Date | null;
   activa: number;
   intentos_fallidos: number;
@@ -17,7 +18,7 @@ export interface CuentaFila {
   eliminado_en: Date | null;
 }
 
-const SELECT_CUENTA = `SELECT c.id, c.persona_id, c.email, p.nombre, c.password_hash, c.email_verificado_en, c.activa,
+const SELECT_CUENTA = `SELECT c.id, c.persona_id, c.email, p.nombre, c.password_hash, c.google_sub, c.email_verificado_en, c.activa,
     c.intentos_fallidos, c.bloqueada_hasta, c.eliminado_en
   FROM cuentas_portal c JOIN personas p ON p.id = c.persona_id`;
 
@@ -55,6 +56,21 @@ export async function crearPersona(ex: Ejecutor, d: { nombre: string; apellido: 
 export async function crearCuenta(ex: Ejecutor, d: { personaId: number; email: string; passwordHash: string }): Promise<number> {
   const r = await ejecutar(ex, 'INSERT INTO cuentas_portal (persona_id, email, password_hash) VALUES (?, ?, ?)', [d.personaId, d.email, d.passwordHash]);
   return Number(r.insertId);
+}
+
+export async function cuentaPorGoogle(ex: Ejecutor, sub: string, paraActualizar = false): Promise<CuentaFila | null> {
+  return normalizar(await fila<CuentaFila>(ex, `${SELECT_CUENTA} WHERE c.google_sub = ?${paraActualizar ? ' FOR UPDATE' : ''}`, [sub]));
+}
+
+/** Alta desde Google: sin contraseña y con el correo ya verificado (lo verificó Google). */
+export async function crearCuentaGoogle(ex: Ejecutor, d: { personaId: number; email: string; sub: string }): Promise<number> {
+  const r = await ejecutar(ex, 'INSERT INTO cuentas_portal (persona_id, email, google_sub, email_verificado_en) VALUES (?, ?, ?, NOW(3))', [d.personaId, d.email, d.sub]);
+  return Number(r.insertId);
+}
+
+/** Vincula Google a una cuenta existente con el mismo correo (y lo da por verificado). */
+export async function vincularGoogle(ex: Ejecutor, id: number, sub: string): Promise<void> {
+  await ejecutar(ex, 'UPDATE cuentas_portal SET google_sub = ?, email_verificado_en = COALESCE(email_verificado_en, NOW(3)) WHERE id = ?', [sub, id]);
 }
 
 export async function registrarConsentimiento(
