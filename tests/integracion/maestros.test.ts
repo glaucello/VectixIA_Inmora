@@ -19,7 +19,8 @@ let admin: Sesion;
 let agente: Sesion;
 
 beforeAll(async () => {
-  [admin, agente] = await Promise.all([sesionCon('admin'), sesionCon('agente')]);
+  admin = await sesionCon('admin');
+  agente = await sesionCon('agente');
 });
 
 afterEach(() => {

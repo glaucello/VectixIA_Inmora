@@ -1,0 +1,128 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { CambiarEstado } from '@/components/propiedades/CambiarEstado';
+import { EstadoPropiedad } from '@/components/propiedades/EstadoPropiedad';
+import { FormPropiedad } from '@/components/propiedades/FormPropiedad';
+import { NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
+import { ErrorApp } from '@/server/servicios/errores';
+import { leer } from '@/server/servicios/maestros';
+import { alcanceDe } from '@/server/servicios/permisos';
+import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
+import { requerirSesionPagina } from '@/server/servicios/sesion';
+
+export const metadata = { title: 'Propiedad' };
+
+const cuando = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+// Ficha de la propiedad en el backoffice: estado, datos editables e historial.
+export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ creada?: string }> }) {
+  const u = await requerirSesionPagina('propiedades.ver');
+  const { id } = await params;
+  if (!/^\d{1,15}$/.test(id)) notFound();
+  let d: Detalle;
+  try {
+    d = await detalle(u, Number(id));
+  } catch (e) {
+    if (e instanceof ErrorApp && e.estado === 404) notFound();
+    throw e;
+  }
+  const [maestros, equipo, { creada }] = await Promise.all([leer(), agentes(u), searchParams]);
+  const x = d.propiedad;
+  const titulo = x.titulo ?? tituloPorDefecto(x);
+
+  return (
+    <>
+      <div className="bar">
+        <div>
+          <p className="crumb">
+            <Link href="/propiedades">Propiedades</Link> › {x.codigo}
+          </p>
+          <div className="ficha-cab">
+            <h1 className="pt">{titulo}</h1>
+            <EstadoPropiedad estado={x.estado} />
+          </div>
+          <p className="note">
+            {x.codigo} · {x.tipo} · {x.ubicacion}
+            {x.operaciones.length > 0 && ` · ${x.operaciones.map((o) => `${NOMBRE_OPERACION[o.operacion]} ${precioTexto(o)}`).join(' · ')}`}
+          </p>
+        </div>
+        {d.puede.editar && <CambiarEstado id={x.id} estado={x.estado} puedePublicar={d.puede.publicar} puedeBaja={d.puede.baja} motivosBaja={maestros.motivos.filter((m) => m.tipo === 'baja_propiedad' && m.activo)} />}
+      </div>
+
+      {creada && x.estado === 'borrador' && (
+        <div className="aviso-ok" role="status">
+          Propiedad {x.codigo} creada como borrador. Revisá los datos y, cuando esté lista, pasala a revisión o publicala.
+        </div>
+      )}
+
+      <div className="g2" style={{ alignItems: 'start' }}>
+        <FormPropiedad
+          key={x.actualizadoEn}
+          propiedad={x}
+          tipos={maestros.tipos}
+          amenities={maestros.amenities}
+          agentes={equipo}
+          eligeCaptador={alcanceDe(u, 'propiedades.editar') !== 'propios' && d.puede.editar}
+          puedePrecio={d.puede.precio}
+          puedePublicar={d.puede.publicar}
+          soloLectura={!d.puede.editar}
+        />
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <section className="card" aria-labelledby="h-estados">
+            <h2 id="h-estados">Historial de estados</h2>
+            <ol className="historial-prop">
+              {d.estados.map((e) => (
+                <li key={e.id}>
+                  <b>{e.anterior ? `${NOMBRE_ESTADO[e.anterior]} → ${NOMBRE_ESTADO[e.nuevo]}` : `Creada (${NOMBRE_ESTADO[e.nuevo].toLowerCase()})`}</b>
+                  {e.motivo && <div>Motivo: {e.motivo}</div>}
+                  {e.comentario && <div>“{e.comentario}”</div>}
+                  <div className="note">
+                    {cuando(e.fecha)}
+                    {e.usuario && ` · ${e.usuario}`}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="card" aria-labelledby="h-precios">
+            <h2 id="h-precios">Historial de precios</h2>
+            {d.precios.length === 0 ? (
+              <p className="note">Sin precios cargados.</p>
+            ) : (
+              <ol className="historial-prop">
+                {d.precios.map((c) => (
+                  <li key={c.id}>
+                    <b>{NOMBRE_OPERACION[c.operacion]}:</b>{' '}
+                    {c.anterior === null ? 'precio inicial ' : `${precioTexto({ precio: c.anterior, moneda: c.monedaAnterior ?? c.monedaNueva, periodo: 'total', precioVisible: true })} → `}
+                    {precioTexto({ precio: c.nuevo, moneda: c.monedaNueva, periodo: 'total', precioVisible: true })}
+                    <div className="note">
+                      {cuando(c.fecha)}
+                      {c.usuario && ` · ${c.usuario}`}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          <section className="card" aria-labelledby="h-datos">
+            <h2 id="h-datos">Datos de gestión</h2>
+            <p className="note">
+              Captador: {x.captador ?? 'sin captador'}
+              {x.responsable && ` · Responsable: ${x.responsable}`}
+              <br />
+              Cargada el {cuando(x.creadoEn)} · Última modificación {cuando(x.actualizadoEn)}
+              {x.publicadaEn && (
+                <>
+                  <br />
+                  Publicada por primera vez el {cuando(x.publicadaEn)}
+                </>
+              )}
+              <br />
+              Mapa: {x.coordenadasConfirmadas ? 'posición exacta confirmada' : 'centro de la zona (el pin exacto se fija con el mapa, más adelante)'}
+            </p>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}

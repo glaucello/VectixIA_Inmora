@@ -409,3 +409,26 @@ dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
 .portal .btn { text-align: center; text-decoration: none; }
 .portal .fila-2 > .fld { min-width: 0; }
 .portal .fld input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ---------- Propiedades ---------- */
+.combo { position: relative; }
+.combo-lista { position: absolute; z-index: 20; top: 70px; left: 0; right: 0; margin: 0; padding: 4px; list-style: none; background: var(--blanco); border: 1px solid var(--borde); border-radius: 8px; box-shadow: 0 8px 24px color-mix(in srgb, var(--azul) 15%, transparent); max-height: 320px; overflow-y: auto; }
+.combo-lista li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 6px; cursor: pointer; min-height: 44px; justify-content: center; color: var(--azul); }
+.combo-lista li.on, .combo-lista li:hover { background: var(--gris-claro); }
+.combo-lista .note { margin: 0; font-weight: 400; }
+.form-prop { display: flex; flex-direction: column; gap: 14px; }
+.form-prop .card h2 { margin: 0 0 4px; }
+.form-prop .card > .note { margin-bottom: 12px; }
+.campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.campos .ancho { grid-column: 1 / -1; }
+.campos .doble { grid-column: span 2; }
+.fld textarea { min-height: 140px; padding: 10px 12px; resize: vertical; }
+.operacion { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.operacion.on { border: 2px solid var(--azul); padding: 11px; }
+.amenities { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; }
+.pie-form { position: sticky; bottom: 0; background: var(--gris-claro); padding: 12px 0; display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--borde); }
+.ficha-cab { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.historial-prop { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.historial-prop li { border-left: 3px solid var(--cian); padding-left: 10px; }
+.paginas { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 767px) { .campos .doble { grid-column: 1 / -1; } }
