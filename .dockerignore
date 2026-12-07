@@ -1,0 +1,17 @@
+# Lo que no entra al build de la imagen
+.git
+node_modules
+.next
+dist
+coverage
+uploads
+tests
+fase0
+versiones_anteriores
+*.docx
+*.tsbuildinfo
+.env
+.env.*
+.claude
+Dockerfile
+docker-compose.yml

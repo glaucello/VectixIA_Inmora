@@ -10,10 +10,11 @@ import mysql from 'mysql2/promise';
 // MySQL 8 autentica con caching_sha2_password. Sin TLS, el primer ingreso pide la clave pública del
 // servidor, y mysql2 solo la acepta si se lo permitimos. Se permite SOLO con la base en la misma
 // máquina (127.0.0.1 / localhost): ahí no hay red de por medio donde alguien pueda cambiar la clave.
-// Con la base en otra máquina hace falta TLS (DB_SSL=1).
+// Con la base en otra máquina hace falta TLS (DB_SSL=1). Excepción: DB_RED_INTERNA=1 (Docker Compose),
+// donde la base está en una red interna de Docker sin salida ni puertos publicados, solo con la app.
 /** @param {string} host */
 export function seguridadConexion(host) {
-  const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
+  const local = ['127.0.0.1', 'localhost', '::1'].includes(host) || process.env.DB_RED_INTERNA === '1';
   return process.env.DB_SSL === '1' ? { ssl: {} } : { allowPublicKeyRetrieval: local };
 }
 
@@ -31,6 +32,12 @@ export async function migrar(o) {
     multipleStatements: true, // solo en el runner, nunca en la app
     timezone: 'Z',
   });
+  // Bloqueo: si arrancan dos procesos a la vez (app y otra réplica), uno espera al otro.
+  const [[{ ok }]] = /** @type {any} */ (await cx.query("SELECT GET_LOCK('inmora_migraciones', 120) AS ok"));
+  if (ok !== 1) {
+    await cx.end();
+    throw new Error('Otro proceso está aplicando las migraciones y no terminó en 2 minutos.');
+  }
   try {
     await cx.query("SET time_zone = '+00:00'"); // fechas en UTC (PLAN.md 4.8)
     await cx.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -63,6 +70,7 @@ export async function migrar(o) {
     log(nuevas.length ? `Listo: ${nuevas.length} migración(es) aplicada(s).` : 'La base ya estaba al día.');
     return nuevas;
   } finally {
+    await cx.query("SELECT RELEASE_LOCK('inmora_migraciones')").catch(() => {});
     await cx.end();
   }
 }

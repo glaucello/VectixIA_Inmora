@@ -20,7 +20,9 @@
     "migrate": "tsx scripts/migrate.ts",
     "crear-admin": "tsx --conditions=react-server scripts/crear-admin.ts",
     "worker": "tsx --conditions=react-server scripts/worker.ts",
+    "empaquetar": "node scripts/empaquetar-scripts.mjs",
     "preparar-env": "node scripts/preparar-env-local.mjs",
+    "preparar-docker": "node scripts/preparar-docker.mjs",
     "validar-ddl": "bash db/validar.sh"
   },
   "pnpm": {
@@ -50,6 +52,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "esbuild": "0.28.2",
     "eslint": "^10.14.0",
     "eslint-config-next": "^16.4.6",
     "jsdom": "^31.0.1",

@@ -1,0 +1,73 @@
+# Una instalación completa de VectixIA Inmora: base MySQL, app y worker.
+#   pnpm preparar-docker            → crea .env.docker con secretos nuevos (una sola vez)
+#   docker compose up -d --build    → construye y levanta todo
+#   docker compose exec app node dist/crear-admin.mjs   → primer administrador
+# Detalle en README.md, sección Docker.
+name: inmora
+
+x-app: &app
+  image: vectixia/inmora:${INMORA_VERSION:-local}
+  # Misma imagen para la app y el worker (el segundo build sale entero de la caché).
+  build: .
+  restart: unless-stopped
+  env_file: .env.docker
+  environment:
+    DB_HOST: mysql
+    DB_PORT: '3306'
+    # La base vive en una red interna de Docker, sin puertos publicados (ver src/server/db.ts).
+    DB_RED_INTERNA: '1'
+  volumes:
+    - uploads:/app/uploads
+  networks: [base, salida]
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - mysql:/var/lib/mysql
+    networks: [base]
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u root --password="$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    <<: *app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # Solo en esta máquina: en el VPS entra por Caddy (HTTPS); acá, http://localhost:PUERTO.
+    ports:
+      - '127.0.0.1:${PUERTO:-3000}:3000'
+
+  worker:
+    <<: *app
+    command: ['node', 'dist/worker.mjs']
+    # Arranca cuando la app ya migró la base y responde.
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    stop_grace_period: 30s
+
+volumes:
+  mysql:
+  uploads:
+
+networks:
+  # Solo la base y los contenedores de la app: sin salida a internet.
+  base:
+    internal: true
+  # Salida para la app y el worker (SMTP, WhatsApp, etc.).
+  salida:

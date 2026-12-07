@@ -20,6 +20,25 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 
 Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la vacía y la recrea), `pnpm typecheck`, `pnpm lint`.
 
+Correos y cola: `pnpm worker` procesa la cola de trabajos. Sin SMTP configurado, en la PC cada correo queda como archivo `.eml` en `uploads/correos-locales`.
+
+## Docker
+
+Una instalación completa (MySQL 8.4, app y worker) con la misma imagen para todas las inmobiliarias; cambia solo `.env.docker`. Requiere Docker Desktop (Windows) o Docker Engine con Compose (VPS).
+
+1. `pnpm preparar-docker` (o `pnpm preparar-docker https://dominio.com` en el servidor): crea `.env.docker` con secretos nuevos. Nunca se sube al repo ni se regenera: si se pierde, las sesiones y los segundos factores dejan de servir.
+2. `docker compose up -d --build`: construye la imagen y levanta todo. La app aplica las migraciones al arrancar (con bloqueo) y el worker arranca cuando la app ya responde.
+3. `docker compose exec app node dist/crear-admin.mjs`: primer administrador.
+4. Entrar a http://localhost:3000 (otro puerto: `PUERTO=3050 docker compose up -d` y `APP_URL` acorde en `.env.docker`).
+
+| Qué | Cómo |
+|---|---|
+| Estado y registros | `docker compose ps`, `docker compose logs -f app worker` |
+| Actualizar | `git pull` y `docker compose up -d --build` |
+| Datos | Volúmenes `inmora_mysql` (base) e `inmora_uploads` (logos y archivos). `docker compose down` los conserva; `down -v` los borra |
+
+La base no publica puertos y vive en una red interna de Docker sin salida a internet; la app solo escucha en 127.0.0.1 (en el VPS entra por Caddy con HTTPS). En producción sin SMTP los correos no se mandan: quedan con error en `correos_enviados`.
+
 ## Contenido
 
 | Ruta | Qué es |
@@ -31,7 +50,8 @@ Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la
 | [db/](db/README.md) | Migraciones MySQL 8 (12 archivos, 130 tablas), pruebas del DDL y script de validación |
 | `src/` | Aplicación Next.js: `app` (pantallas y API), `server` (servicios, repositorios, seguridad), `dominio` (reglas puras: permisos, tokens de marca, tema) |
 | `tests/` | Pruebas unitarias y de integración (Vitest) |
-| `scripts/` | Migraciones, alta del primer administrador, `.env.local` y bases locales |
+| `scripts/` | Migraciones, alta del primer administrador, worker de la cola, `.env.local`, `.env.docker` y bases locales |
+| `Dockerfile`, `docker-compose.yml` | Imagen de la app y una instalación completa con Docker Compose |
 | `fase0/` | Entregables de la Fase 0: bocetos, tokens de marca, investigación y prueba de IA |
 
 ## Stack

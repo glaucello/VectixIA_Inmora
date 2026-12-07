@@ -35,9 +35,10 @@ export function pool(): Pool {
 // MySQL 8 autentica con caching_sha2_password. Sin TLS, el primer ingreso pide la clave pública del
 // servidor, y mysql2 solo la acepta si se lo permitimos. Se permite SOLO con la base en la misma
 // máquina (127.0.0.1 / localhost): ahí no hay red de por medio donde alguien pueda cambiar la clave.
-// Con la base en otra máquina hace falta TLS (DB_SSL=1).
+// Con la base en otra máquina hace falta TLS (DB_SSL=1). Excepción: DB_RED_INTERNA=1 (Docker Compose),
+// donde la base está en una red interna de Docker sin salida ni puertos publicados, solo con la app.
 function seguridadConexion(host: string) {
-  const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
+  const local = ['127.0.0.1', 'localhost', '::1'].includes(host) || process.env.DB_RED_INTERNA === '1';
   return process.env.DB_SSL === '1' ? { ssl: {} } : { allowPublicKeyRetrieval: local };
 }
 
