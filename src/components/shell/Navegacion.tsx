@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconoAgenda, IconoCasa, IconoEmbudo, IconoLlave, IconoPaleta, IconoPanel, IconoPersonas } from '../Iconos';
+import { IconoAgenda, IconoCasa, IconoEmbudo, IconoEscudo, IconoLlave, IconoPaleta, IconoPanel, IconoPersonas } from '../Iconos';
 
-export type ClaveIcono = 'panel' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'personas' | 'marca';
+export type ClaveIcono = 'panel' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'personas' | 'marca' | 'usuarios';
 
 export interface ItemMenu {
   href: string;
@@ -12,6 +12,8 @@ export interface ItemMenu {
   /** Texto de la barra inferior del teléfono (p. ej. "Demanda" en lugar de "Embudo de demanda"). */
   corta: string;
   icono: ClaveIcono;
+  /** Pantallas de configuración: no van en la barra inferior del teléfono (siguen en el menú del escritorio y la tablet). */
+  soloEscritorio?: boolean;
 }
 
 const ICONOS = {
@@ -22,6 +24,7 @@ const ICONOS = {
   agenda: IconoAgenda,
   personas: IconoPersonas,
   marca: IconoPaleta,
+  usuarios: IconoEscudo,
 } satisfies Record<ClaveIcono, unknown>;
 
 function useActivo() {
@@ -49,8 +52,9 @@ export function NavLateral({ items }: { items: ItemMenu[] }) {
 }
 
 /** Barra inferior del teléfono. */
-export function NavInferior({ items }: { items: ItemMenu[] }) {
+export function NavInferior({ items: todos }: { items: ItemMenu[] }) {
   const activo = useActivo();
+  const items = todos.filter((it) => !it.soloEscritorio);
   return (
     <nav className={`tabbar${items.length > 6 ? ' apretada' : ''}`} aria-label="Principal (teléfono)" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map((it) => {

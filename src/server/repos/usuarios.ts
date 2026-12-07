@@ -157,3 +157,67 @@ export async function contarAdminsActivos(ex: Ejecutor): Promise<number> {
   );
   return Number(r?.n ?? 0);
 }
+
+export interface UsuarioListado {
+  id: number;
+  email: string;
+  nombre: string;
+  telefono: string | null;
+  matricula: string | null;
+  sucursal_id: number;
+  sucursal: string;
+  es_soporte: number;
+  activo: number;
+  debe_cambiar_clave: number;
+  mfa_activo: number;
+  ultimo_acceso: Date | null;
+  roles: string | null;
+}
+
+/** Equipo para la pantalla de gestión: datos, sucursal y claves de sus roles (separadas por coma). */
+export async function listarParaGestion(ex: Ejecutor): Promise<UsuarioListado[]> {
+  const r = await filas<UsuarioListado>(
+    ex,
+    `SELECT u.id, u.email, u.nombre, u.telefono, u.matricula, u.sucursal_id, s.nombre AS sucursal, u.es_soporte, u.activo,
+            u.debe_cambiar_clave, u.mfa_activo, u.ultimo_acceso,
+            (SELECT GROUP_CONCAT(r.clave ORDER BY r.id) FROM usuario_roles ur JOIN roles r ON r.id = ur.rol_id WHERE ur.usuario_id = u.id) AS roles
+       FROM usuarios u JOIN sucursales s ON s.id = u.sucursal_id
+      ORDER BY u.activo DESC, u.nombre`,
+  );
+  return r.map((u) => ({ ...u, id: Number(u.id), sucursal_id: Number(u.sucursal_id) }));
+}
+
+export interface DatosPersonales {
+  email: string;
+  nombre: string;
+  telefono: string | null;
+  matricula: string | null;
+  sucursalId: number;
+}
+
+/** Alta desde "Invitar usuario": contraseña temporal que debe cambiar en el primer ingreso. */
+export async function crearInvitado(ex: Ejecutor, d: DatosPersonales & { passwordHash: string; invitadoPor: number }): Promise<number> {
+  const r = await ejecutar(
+    ex,
+    `INSERT INTO usuarios (email, nombre, telefono, matricula, sucursal_id, password_hash, debe_cambiar_clave, invitado_por)
+     VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+    [d.email, d.nombre, d.telefono, d.matricula, d.sucursalId, d.passwordHash, d.invitadoPor],
+  );
+  return Number(r.insertId);
+}
+
+export async function editarDatos(ex: Ejecutor, id: number, d: DatosPersonales): Promise<void> {
+  await ejecutar(ex, 'UPDATE usuarios SET email = ?, nombre = ?, telefono = ?, matricula = ?, sucursal_id = ? WHERE id = ?', [
+    d.email,
+    d.nombre,
+    d.telefono,
+    d.matricula,
+    d.sucursalId,
+    id,
+  ]);
+}
+
+export async function sucursales(ex: Ejecutor): Promise<{ id: number; nombre: string }[]> {
+  const r = await filas<{ id: number; nombre: string }>(ex, 'SELECT id, nombre FROM sucursales WHERE activa = 1 ORDER BY nombre');
+  return r.map((s) => ({ ...s, id: Number(s.id) }));
+}

@@ -369,3 +369,26 @@ fieldset.grupo legend { font-size: 13px; font-weight: 500; color: var(--azul); p
 @media (max-width: 767px) {
   .logos { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Usuarios y roles ---------- */
+.tabs button { padding: 0 16px; min-height: 44px; display: flex; align-items: center; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--pizarra); font: 600 14px var(--texto); cursor: pointer; white-space: nowrap; }
+.tabs button.on { color: var(--azul); border-bottom-color: var(--cian); }
+.acciones.fin { justify-content: flex-end; }
+td .acciones { flex-wrap: nowrap; }
+td .persona { color: var(--azul); }
+td .note { margin: 0; }
+.roles { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.roles li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+.rol-desc { display: block; margin: 0; font-size: 12px; }
+dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
+.permisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.permisos .ck li { gap: 8px; }
+.permisos .ck label { font-size: 13px; color: var(--pizarra); }
+.permisos select { min-height: 36px; border: 1px solid var(--borde-campo); border-radius: 8px; padding: 0 8px; font: 400 13px var(--texto); color: var(--pizarra); background: var(--blanco); max-width: 140px; }
+.clave-temporal { margin: 0; padding: 14px; border: 2px dashed var(--azul); border-radius: 8px; font: 700 22px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 1px; color: var(--azul); text-align: center; user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .roles li { grid-template-columns: minmax(0, 1fr); }
+  .roles li .acciones { justify-content: flex-start; }
+  .permisos { grid-template-columns: minmax(0, 1fr); }
+  td .acciones { flex-wrap: wrap; }
+}

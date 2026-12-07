@@ -10,11 +10,14 @@ export function Dialogo({
   abierto,
   titulo,
   onCerrar,
+  ancho,
   children,
 }: {
   abierto: boolean;
   titulo: string;
   onCerrar: () => void;
+  /** Diálogo más ancho (p. ej. una tabla de permisos). */
+  ancho?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -36,7 +39,7 @@ export function Dialogo({
   return (
     <dialog
       ref={ref}
-      className="dlg"
+      className={ancho ? 'dlg ancho' : 'dlg'}
       aria-labelledby={idTitulo}
       onClose={() => {
         if (cierrePorCodigo.current) cierrePorCodigo.current = false;
