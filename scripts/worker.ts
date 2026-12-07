@@ -1,4 +1,5 @@
-// pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, imágenes, PDF y matching).
+// pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, PDF y matching) y avisa
+// las llaves que no volvieron a tiempo.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
 import { existsSync } from 'node:fs';
@@ -13,6 +14,7 @@ async function main() {
   const { procesarUno, rescatarVencidos } = await import('../src/server/servicios/cola');
   const { MANEJADORES } = await import('../src/server/servicios/manejadores');
   const { programarMep } = await import('../src/server/servicios/cotizaciones');
+  const { avisarVencidas } = await import('../src/server/servicios/llaves');
   const { cerrarPool } = await import('../src/server/db');
 
   let seguir = true;
@@ -39,6 +41,9 @@ async function main() {
       if (Date.now() - ultimaProgramacion > PROGRAMAR_CADA_MS) {
         ultimaProgramacion = Date.now();
         await programarMep();
+        // Llaves que no volvieron en el plazo: un aviso por retiro (la marca en la base evita repetirlo).
+        const llaves = await avisarVencidas();
+        if (llaves) console.log(`[worker] ${llaves} aviso(s) de llave vencida`);
       }
       const r = await procesarUno(MANEJADORES);
       if (r) {

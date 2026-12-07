@@ -3,9 +3,13 @@ import { notFound } from 'next/navigation';
 import { CambiarEstado } from '@/components/propiedades/CambiarEstado';
 import { EstadoPropiedad } from '@/components/propiedades/EstadoPropiedad';
 import { FormPropiedad } from '@/components/propiedades/FormPropiedad';
+import { FotosPropiedad } from '@/components/propiedades/FotosPropiedad';
+import { LlavesPropiedad } from '@/components/propiedades/LlavesPropiedad';
 import { NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
 import { ErrorApp } from '@/server/servicios/errores';
+import { deLaPropiedad as llavesDe } from '@/server/servicios/llaves';
 import { leer } from '@/server/servicios/maestros';
+import { listar as mediosDe } from '@/server/servicios/medios';
 import { alcanceDe } from '@/server/servicios/permisos';
 import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
@@ -26,7 +30,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     if (e instanceof ErrorApp && e.estado === 404) notFound();
     throw e;
   }
-  const [maestros, equipo, { creada }] = await Promise.all([leer(), agentes(u), searchParams]);
+  const [maestros, equipo, { creada }, medios, llaves] = await Promise.all([leer(), agentes(u), searchParams, mediosDe(u, Number(id)), llavesDe(u, Number(id))]);
   const x = d.propiedad;
   const titulo = x.titulo ?? tituloPorDefecto(x);
 
@@ -55,6 +59,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </div>
       )}
 
+      <FotosPropiedad propiedadId={x.id} medios={medios} puedeEditar={d.puede.editar} titulo={titulo} />
+
       <div className="g2" style={{ alignItems: 'start' }}>
         <FormPropiedad
           key={x.actualizadoEn}
@@ -68,6 +74,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           soloLectura={!d.puede.editar}
         />
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <LlavesPropiedad propiedadId={x.id} llaves={llaves.llaves} puedeGestionar={llaves.puedeGestionar} equipo={equipo} />
           <section className="card" aria-labelledby="h-estados">
             <h2 id="h-estados">Historial de estados</h2>
             <ol className="historial-prop">

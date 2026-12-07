@@ -9,12 +9,13 @@ interface Props {
   agentes: { id: number; nombre: string }[];
   puedeCrear: boolean;
   puedeImportar: boolean;
+  puedeLlaves: boolean;
 }
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Listado de la cartera. Los filtros son un formulario GET: la dirección se puede guardar o compartir. */
-export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImportar }: Props) {
+export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImportar, puedeLlaves }: Props) {
   const pagina = filtros.pagina ?? 1;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const conPagina = (n: number) => {
@@ -34,6 +35,11 @@ export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImpor
           </p>
         </div>
         <div className="acciones">
+          {puedeLlaves && (
+            <Link href="/propiedades/llaves" className="btn">
+              Llaves
+            </Link>
+          )}
           {puedeImportar && (
             <Link href="/propiedades/importar" className="btn">
               Importar Excel o CSV

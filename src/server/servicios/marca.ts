@@ -319,3 +319,15 @@ export async function logoDelSitio(variante: VarianteLogo): Promise<{ contenido:
   const f = await repo.marcaAplicada(pool());
   return leerLogo(f ? logosDe(f)[variante] : null);
 }
+
+/**
+ * Marca de agua vigente para las fotos (versión publicada del manual aplicado), o null si está apagada.
+ * Usa el logo negativo (pensado para fondos oscuros); si la marca no subió uno, el de VectixIA.
+ */
+export async function marcaDeAgua(): Promise<{ logo: Buffer; posicion: PosicionMarcaAgua; opacidad: number } | null> {
+  const f = await repo.marcaAplicada(pool());
+  if (!f || f.marca_agua_activa !== 1) return null;
+  const propio = f.logo_negativo_archivo ? await readFile(rutaSegura(SUBCARPETA, f.logo_negativo_archivo)).catch(() => null) : null;
+  const logo = propio ?? (await readFile(path.join(/* turbopackIgnore: true */ process.cwd(), 'public', 'marca', 'logo-vectixia-blanco.png')));
+  return { logo, posicion: f.marca_agua_posicion, opacidad: Number(f.marca_agua_opacidad) };
+}

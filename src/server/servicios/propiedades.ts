@@ -28,7 +28,8 @@ import type { Usuario } from './sesion';
 
 const noExiste = () => new ErrorApp(404, 'no_encontrado', 'No encontramos esa propiedad.');
 
-async function alcance(ex: Ejecutor, u: Usuario, permiso: Permiso): Promise<repo.Alcance> {
+/** Alcance de la persona para un permiso sobre la cartera (lo usan también llaves y fotos). */
+export async function alcance(ex: Ejecutor, u: Usuario, permiso: Permiso): Promise<repo.Alcance> {
   const a = alcanceDe(u, permiso);
   if (!a) throw prohibido();
   if (a === 'todos') return { tipo: 'todos' };
@@ -43,6 +44,11 @@ function cubre(a: repo.Alcance, d: { captadorId: number | null; responsableId: n
 }
 
 /** Verifica que la persona pueda ver (404 si no) y, si se pide, hacer la acción sobre esa propiedad (403). */
+/** La propiedad existe y entra en el alcance de la persona (ver y, si se pide, el permiso indicado). La usan fotos y llaves. */
+export async function exigirAcceso(ex: Ejecutor, u: Usuario, id: number, permiso?: Permiso): Promise<void> {
+  return acceso(ex, u, id, permiso);
+}
+
 async function acceso(ex: Ejecutor, u: Usuario, id: number, permiso?: Permiso): Promise<void> {
   const d = await repo.duenos(ex, id);
   if (!d || !cubre(await alcance(ex, u, 'propiedades.ver'), d)) throw noExiste();

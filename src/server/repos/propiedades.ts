@@ -18,7 +18,7 @@ import { ejecutar, fila, filas, type Ejecutor } from './tipos';
 /** Qué propiedades puede ver o tocar alguien según el alcance de su permiso. */
 export type Alcance = { tipo: 'todos' } | { tipo: 'sucursal'; sucursalId: number } | { tipo: 'propios'; usuarioId: number };
 
-function condicionAlcance(a: Alcance): { sql: string; params: unknown[] } {
+export function condicionAlcance(a: Alcance): { sql: string; params: unknown[] } {
   if (a.tipo === 'sucursal') return { sql: 'p.sucursal_id = ?', params: [a.sucursalId] };
   if (a.tipo === 'propios') return { sql: '(p.captador_id = ? OR p.responsable_id = ? OR p.creado_por = ?)', params: [a.usuarioId, a.usuarioId, a.usuarioId] };
   return { sql: '1 = 1', params: [] };

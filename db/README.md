@@ -35,6 +35,7 @@ Esquema MySQL 8 completo. Las migraciones cubren el MVP y las fases siguientes, 
 | 010_facturacion | catálogos ARCA, configuración fiscal, puntos de venta, certificados, facturas A/B/C (M y FCE catalogadas), IVA, tributos, Mercado Pago, cobros | Fase 4 |
 | 011_alquileres | índices (ICL, IPC, CVS, Casa Propia), contratos, partes, garantías, ajustes, cuotas, cobranzas, gastos, liquidación al propietario | Fase 6 |
 | 012_difusion_reportes | portales externos, publicaciones, reportes programados | Fase 5 |
+| 013_llaves_avisos | aviso único de llave vencida y comentario en cada movimiento | MVP |
 
 ## Validación
 

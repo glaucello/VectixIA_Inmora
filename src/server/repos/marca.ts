@@ -18,6 +18,9 @@ export interface MarcaAplicadaFila {
   logo_archivo: string | null;
   logo_negativo_archivo: string | null;
   isotipo_archivo: string | null;
+  marca_agua_activa: number;
+  marca_agua_posicion: 'inferior_derecha' | 'inferior_izquierda' | 'centro';
+  marca_agua_opacidad: number;
   publicado_en: Date;
 }
 
@@ -27,7 +30,8 @@ export async function marcaAplicada(ex: Ejecutor): Promise<MarcaAplicadaFila | n
     ex,
     `SELECT m.id AS manual_id, m.nombre AS manual_nombre, im.version, im.nombre_comercial, im.eslogan,
             im.color_primario, im.color_secundario, im.color_fondo, im.color_texto, im.fuente_titulos, im.fuente_texto,
-            im.radio_bordes, im.estilo_cabecera, im.logo_archivo, im.logo_negativo_archivo, im.isotipo_archivo, im.publicado_en
+            im.radio_bordes, im.estilo_cabecera, im.logo_archivo, im.logo_negativo_archivo, im.isotipo_archivo,
+            im.marca_agua_activa, im.marca_agua_posicion, im.marca_agua_opacidad, im.publicado_en
        FROM manuales_marca m
        JOIN identidad_marca im ON im.manual_id = m.id AND im.estado = 'publicada'
       WHERE m.aplicado = 1`,

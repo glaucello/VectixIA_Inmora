@@ -65,7 +65,11 @@ export type ConId = { params: Promise<{ id: string }> };
 
 /** Id numérico de la URL; cualquier otra cosa responde 404. */
 export async function idDe(ctx: ConId): Promise<number> {
-  const { id } = await ctx.params;
+  return numeroDeUrl((await ctx.params).id);
+}
+
+/** Número de un segmento de la URL (otros parámetros además de [id]); cualquier otra cosa responde 404. */
+export function numeroDeUrl(id: string): number {
   const n = Number(id);
   if (!/^\d{1,15}$/.test(id) || !Number.isSafeInteger(n) || n <= 0) {
     throw new ErrorApp(404, 'no_encontrado', 'No encontramos lo que buscás.');
@@ -111,7 +115,8 @@ export function ruta<C = unknown>(fn: Manejador<C>): Manejador<C> {
     try {
       verificarOrigen(req);
       const r = await fn(req, ctx);
-      r.headers.set('Cache-Control', 'no-store');
+      // Sin caché por defecto; un handler puede fijar la suya a propósito (imágenes que no cambian).
+      if (!r.headers.has('Cache-Control')) r.headers.set('Cache-Control', 'no-store');
       return r;
     } catch (e) {
       const r = respuestaError(e);
