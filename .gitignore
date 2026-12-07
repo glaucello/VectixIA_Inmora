@@ -31,3 +31,7 @@ desktop.ini
 
 # Archivos subidos en la PC (logos, fotos)
 uploads/
+
+# Respaldos locales (cifrados, pero igual no van al repo)
+respaldos/
+*.inmrsp

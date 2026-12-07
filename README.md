@@ -22,6 +22,16 @@ Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la
 
 Correos y cola: `pnpm worker` procesa la cola de trabajos. Sin SMTP configurado, en la PC cada correo queda como archivo `.eml` en `uploads/correos-locales`.
 
+## Respaldos
+
+Respaldo cifrado (AES-256-GCM) de la base completa y de los archivos subidos, en un solo archivo `.inmrsp`. Cada respaldo se verifica apenas se escribe.
+
+1. `pnpm respaldo:clave` (una sola vez): agrega `RESPALDO_CLAVE` a `.env.local` sin mostrarla. **Guardá una copia fuera de la PC** (gestor de contraseñas): sin esa clave ningún respaldo se puede abrir.
+2. `pnpm respaldar`: deja `inmora-<base>-<fecha UTC>.inmrsp` en `RESPALDO_DIR` (por defecto `./respaldos`) y conserva los últimos `RESPALDO_CONSERVAR` (14). Para tener la copia fuera de la PC, `RESPALDO_DIR` puede ser la carpeta que sincroniza Google Drive.
+3. `pnpm restaurar <archivo>`: solo verifica (clave, integridad y hash de cada parte). Para cargarlo: `--base NOMBRE` (base existente; nunca se usa la de la app por omisión), `--archivos CARPETA` y `--reemplazar` si el destino ya tiene datos.
+
+Usa `mysqldump` y `mysql` de la instalación de MySQL (o la carpeta de `MYSQL_BIN_DIR`). Los correos guardados en `uploads/correos-locales` no se respaldan.
+
 ## Docker
 
 Una instalación completa (MySQL 8.4, app y worker) con la misma imagen para todas las inmobiliarias; cambia solo `.env.docker`. Requiere Docker Desktop (Windows) o Docker Engine con Compose (VPS).

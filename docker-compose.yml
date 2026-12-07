@@ -18,7 +18,11 @@ x-app: &app
     DB_RED_INTERNA: '1'
   volumes:
     - uploads:/app/uploads
-  networks: [base, salida]
+  networks:
+    base: {}
+    # Puerta de enlace por la red con salida (la red base es interna y no la tiene).
+    salida:
+      gw_priority: 1
 
 services:
   mysql:
