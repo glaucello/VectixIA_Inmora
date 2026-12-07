@@ -71,8 +71,8 @@ a { color: var(--azul); }
 .fld input, .fld select, .fld textarea { min-height: 44px; border: 1px solid var(--borde-campo); border-radius: 8px; padding: 0 12px; font: 400 14px var(--texto); color: var(--pizarra); background: var(--blanco); }
 .fld input[aria-invalid='true'] { border: 2px solid var(--azul); }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); overflow-x: auto; }
-.tabs a { padding: 0 16px; min-height: 44px; display: flex; align-items: center; color: var(--pizarra); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
-.tabs a.on { color: var(--azul); border-bottom-color: var(--cian); }
+.tabs a, .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; cursor: pointer; padding: 0 16px; min-height: 44px; display: flex; align-items: center; color: var(--pizarra); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs a.on, .tabs button.on { color: var(--azul); border-bottom-color: var(--cian); }
 
 /* Estados (guion v3.1, regla visual): solo colores de marca, distinguidos por forma e ícono. */
 .st { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -432,3 +432,7 @@ dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
 .historial-prop li { border-left: 3px solid var(--cian); padding-left: 10px; }
 .paginas { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; }
 @media (max-width: 767px) { .campos .doble { grid-column: 1 / -1; } }
+
+/* ---------- Importación ---------- */
+.lista-fila { margin: 0; padding-left: 18px; font-size: 13px; }
+.lista-fila li + li { margin-top: 2px; }

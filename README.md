@@ -8,7 +8,7 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 
 - **Fase 0 (definición): terminada** el 06/12/2026. Bocetos aprobados en [fase0/pantallas](fase0/pantallas/README.md).
 - **Fase 1 (fundaciones): terminada**, salvo la demo en el VPS (todavía no contratado). Inicio de sesión con verificación en dos pasos, roles y permisos en tablas, marca, cola de trabajos y correos, cuentas del portal, Docker y respaldos cifrados.
-- **Fase 2 (inventario y portal): en curso.** Bloque 1 hecho: maestros (tipos de propiedad, características, motivos), ubicaciones oficiales de Georef y dólar MEP automático. Bloque 2 hecho: inventario (listado con filtros según el alcance de cada rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados con historial, historial de precios y ubicación pública aproximada). Las secciones que faltan muestran "En construcción".
+- **Fase 2 (inventario y portal): en curso.** Bloque 1 hecho: maestros (tipos de propiedad, características, motivos), ubicaciones oficiales de Georef y dólar MEP automático. Bloque 2 hecho: inventario (listado con filtros según el alcance de cada rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados con historial, historial de precios y ubicación pública aproximada). Bloque 3 hecho: importación de cartera desde Excel (.xlsx) o CSV con la plantilla propia (se descarga en la pantalla), revisión fila por fila con errores y advertencias (tipos, ubicaciones y captadores desconocidos, direcciones repetidas) y confirmación en un segundo paso; lee los archivos sin librerías externas. Las secciones que faltan muestran "En construcción".
 
 ## Arrancar en la PC
 

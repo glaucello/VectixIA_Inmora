@@ -125,25 +125,45 @@ async function coordenadas(ex: Ejecutor, ubicacionId: number): Promise<{ lat: nu
 
 export async function crear(u: Usuario, datos: DatosPropiedad, ip: string | null): Promise<{ id: number; codigo: string }> {
   exigir(u, 'propiedades.crear');
-  return enTransaccion(async (cx) => {
-    const d = await validar(cx, u, datos, null, 'propiedades.crear');
-    // Sin permiso de publicación, cada operación queda lista para mostrarse cuando alguien la apruebe.
-    if (!tienePermiso(u, 'propiedades.publicar')) d.operaciones = d.operaciones.map((o) => ({ ...o, publicada: true }));
-    const centro = await coordenadas(cx, d.ubicacionId);
-    const id = await repo.crear(cx, d, { ...centro, latPublica: centro.lat, lonPublica: centro.lon, confirmadas: false, sucursalId: await repo.sucursalDe(cx, u.id), creadoPor: u.id });
-    const codigo = codigoPara(id);
-    await repo.fijarCodigo(cx, id, codigo);
-    const pub = puntoPublico(id, centro.lat, centro.lon, d.ubicacionPublica, centro);
-    await repo.fijarCoordenadas(cx, id, { ...centro, latPublica: pub.lat, lonPublica: pub.lon, confirmadas: false });
-    for (const o of d.operaciones) {
-      const opId = await repo.guardarOperacion(cx, id, o);
-      if (o.precio !== null) await repo.registrarPrecio(cx, { operacionId: opId, anterior: null, nuevo: o.precio, monedaAnterior: null, monedaNueva: o.moneda, usuarioId: u.id });
-    }
-    await repo.fijarAmenities(cx, id, d.amenities);
-    await repo.registrarEstado(cx, { propiedadId: id, anterior: null, nuevo: 'borrador', motivoId: null, comentario: null, usuarioId: u.id });
-    await auditoria.registrar(cx, { usuarioId: u.id, accion: 'propiedades.creada', entidad: 'propiedades', entidadId: id, despues: { codigo, ...d }, ip });
-    return { id, codigo };
-  });
+  return enTransaccion((cx) => crearEn(cx, u, datos, ip, 'backoffice'));
+}
+
+/**
+ * Alta dentro de una transacción ya abierta (la usa también la importación, una fila por transacción).
+ * Valida igual que el alta manual; la importación puede dejarla activa de entrada.
+ */
+export async function crearEn(
+  cx: Ejecutor,
+  u: Usuario,
+  datos: DatosPropiedad,
+  ip: string | null,
+  origen: 'backoffice' | 'importacion',
+  estado: 'borrador' | 'activa' = 'borrador',
+): Promise<{ id: number; codigo: string }> {
+  const d = await validar(cx, u, datos, null, 'propiedades.crear');
+  // Sin permiso de publicación, cada operación queda lista para mostrarse cuando alguien la apruebe.
+  if (!tienePermiso(u, 'propiedades.publicar')) {
+    if (estado === 'activa') throw prohibido();
+    d.operaciones = d.operaciones.map((o) => ({ ...o, publicada: true }));
+  }
+  const centro = await coordenadas(cx, d.ubicacionId);
+  const id = await repo.crear(cx, d, { ...centro, latPublica: centro.lat, lonPublica: centro.lon, confirmadas: false, sucursalId: await repo.sucursalDe(cx, u.id), creadoPor: u.id, origen });
+  const codigo = codigoPara(id);
+  await repo.fijarCodigo(cx, id, codigo);
+  const pub = puntoPublico(id, centro.lat, centro.lon, d.ubicacionPublica, centro);
+  await repo.fijarCoordenadas(cx, id, { ...centro, latPublica: pub.lat, lonPublica: pub.lon, confirmadas: false });
+  for (const o of d.operaciones) {
+    const opId = await repo.guardarOperacion(cx, id, o);
+    if (o.precio !== null) await repo.registrarPrecio(cx, { operacionId: opId, anterior: null, nuevo: o.precio, monedaAnterior: null, monedaNueva: o.moneda, usuarioId: u.id });
+  }
+  await repo.fijarAmenities(cx, id, d.amenities);
+  await repo.registrarEstado(cx, { propiedadId: id, anterior: null, nuevo: 'borrador', motivoId: null, comentario: origen === 'importacion' ? 'Importada' : null, usuarioId: u.id });
+  if (estado === 'activa') {
+    await repo.cambiarEstado(cx, id, 'activa', true);
+    await repo.registrarEstado(cx, { propiedadId: id, anterior: 'borrador', nuevo: 'activa', motivoId: null, comentario: 'Publicada al importar', usuarioId: u.id });
+  }
+  await auditoria.registrar(cx, { usuarioId: u.id, accion: origen === 'importacion' ? 'propiedades.importada' : 'propiedades.creada', entidad: 'propiedades', entidadId: id, despues: { codigo, estado, ...d }, ip });
+  return { id, codigo };
 }
 
 // ── Edición ───────────────────────────────────────────────────────────────────

@@ -8,12 +8,13 @@ interface Props {
   filtros: FiltrosPropiedades;
   agentes: { id: number; nombre: string }[];
   puedeCrear: boolean;
+  puedeImportar: boolean;
 }
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Listado de la cartera. Los filtros son un formulario GET: la dirección se puede guardar o compartir. */
-export function Listado({ filas, total, filtros, agentes, puedeCrear }: Props) {
+export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImportar }: Props) {
   const pagina = filtros.pagina ?? 1;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const conPagina = (n: number) => {
@@ -32,11 +33,18 @@ export function Listado({ filas, total, filtros, agentes, puedeCrear }: Props) {
             {hayFiltros ? ' con estos filtros' : ''}. Las dadas de baja se ven filtrando por estado.
           </p>
         </div>
-        {puedeCrear && (
-          <Link href="/propiedades/nueva" className="btn p">
-            + Nueva propiedad
-          </Link>
-        )}
+        <div className="acciones">
+          {puedeImportar && (
+            <Link href="/propiedades/importar" className="btn">
+              Importar Excel o CSV
+            </Link>
+          )}
+          {puedeCrear && (
+            <Link href="/propiedades/nueva" className="btn p">
+              + Nueva propiedad
+            </Link>
+          )}
+        </div>
       </div>
 
       <form method="get" action="/propiedades" className="card row" role="search" aria-label="Filtrar propiedades" style={{ alignItems: 'flex-end' }}>

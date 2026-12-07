@@ -14,5 +14,5 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
   const r = FiltrosPropiedades.safeParse(crudos);
   const filtros = r.success ? r.data : {};
   const [lista, equipo] = await Promise.all([listar(u, filtros), agentes(u)]);
-  return <Listado filas={lista.filas} total={lista.total} filtros={filtros} agentes={equipo} puedeCrear={tienePermiso(u, 'propiedades.crear')} />;
+  return <Listado filas={lista.filas} total={lista.total} filtros={filtros} agentes={equipo} puedeCrear={tienePermiso(u, 'propiedades.crear')} puedeImportar={tienePermiso(u, 'propiedades.importar')} />;
 }
