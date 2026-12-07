@@ -2,6 +2,7 @@
 #   pnpm preparar-docker            → crea .env.docker con secretos nuevos (una sola vez)
 #   docker compose up -d --build    → construye y levanta todo
 #   docker compose exec app node dist/crear-admin.mjs   → primer administrador
+#   docker compose exec respaldo node dist/respaldar.mjs → respaldo en el momento (además del diario)
 # Detalle en README.md, sección Docker.
 name: inmora
 
@@ -64,6 +65,29 @@ services:
     healthcheck:
       disable: true
     stop_grace_period: 30s
+
+  # Respaldo diario cifrado (RESPALDO_HORA, por defecto 03:00 hora argentina) en la carpeta
+  # RESPALDO_CARPETA de esta máquina (por defecto ./respaldos). Necesita RESPALDO_CLAVE en .env.docker.
+  respaldo:
+    image: vectixia/inmora-respaldo:${INMORA_VERSION:-local}
+    build:
+      context: .
+      target: respaldo
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      DB_HOST: mysql
+      DB_PORT: '3306'
+      DB_RED_INTERNA: '1'
+    volumes:
+      - uploads:/app/uploads
+      - ${RESPALDO_CARPETA:-./respaldos}:/respaldos
+    # Solo la red interna: no necesita internet.
+    networks: [base]
+    depends_on:
+      app:
+        condition: service_healthy
+    stop_grace_period: 2m
 
 volumes:
   mysql:

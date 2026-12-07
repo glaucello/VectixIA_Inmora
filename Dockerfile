@@ -19,7 +19,18 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build && pnpm empaquetar
 
-# 3) Imagen final: solo lo necesario para correr, sin código fuente ni herramientas de desarrollo
+# 3) Respaldos (docker compose: servicio "respaldo"). Parte de la imagen oficial de MySQL, que trae
+#    mysqldump y mysql de la misma versión que la base, y le suma Node para el cifrado y la retención.
+FROM mysql:8.4 AS respaldo
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY package.json ./
+ENV NODE_ENV=production TZ=America/Argentina/Buenos_Aires UPLOADS_DIR=/app/uploads RESPALDO_DIR=/respaldos
+ENTRYPOINT []
+CMD ["node", "dist/respaldo-programado.mjs"]
+
+# 4) Imagen final (la de la app; es la última para que sea la que se arma por defecto): solo lo necesario para correr, sin código fuente ni herramientas de desarrollo
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 UPLOADS_DIR=/app/uploads

@@ -3,35 +3,24 @@
 // RESPALDO_DIR puede ser la carpeta que sincroniza Google Drive: así la copia queda fuera de la PC.
 // Clave: RESPALDO_CLAVE (pnpm respaldo:clave). Sin esa clave el respaldo no se puede abrir.
 import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { leerClave } from './respaldo/formato';
+import { opcionesDesdeEntorno } from './respaldo/entorno';
 import { respaldar } from './respaldo/operaciones';
 
 for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f); // .env.local manda
 
-const req = (k: string) => {
-  const v = process.env[k];
-  if (v === undefined) throw new Error(`Falta la variable ${k}`);
-  return v;
-};
-
-async function main() {
+export async function respaldarYContar(): Promise<void> {
   const inicio = Date.now();
-  const r = await respaldar({
-    conexion: { host: req('DB_HOST'), port: Number(req('DB_PORT')), user: req('DB_USER'), password: req('DB_PASSWORD') },
-    base: req('DB_NAME'),
-    carpetaArchivos: path.resolve(process.env.UPLOADS_DIR || 'uploads'),
-    destino: path.resolve(process.env.RESPALDO_DIR || 'respaldos'),
-    clave: leerClave(process.env.RESPALDO_CLAVE),
-    conservar: Number(process.env.RESPALDO_CONSERVAR || 14),
-  });
+  const r = await respaldar(opcionesDesdeEntorno());
   const archivos = r.manifiesto.entradas.length - 1;
   console.log(`[respaldo] Listo: ${r.archivo}`);
   console.log(`[respaldo] Base ${r.manifiesto.base} (esquema ${r.manifiesto.esquema}), ${archivos} archivo(s) subido(s). Verificado. ${((Date.now() - inicio) / 1000).toFixed(1)} s.`);
   if (r.borrados.length) console.log(`[respaldo] Borré ${r.borrados.length} respaldo(s) viejo(s) por la retención.`);
 }
 
-main().catch((e) => {
-  console.error('[respaldo] Error:', e instanceof Error ? e.message : e);
-  process.exit(1);
-});
+// Solo si se ejecuta directo (no cuando lo importa el respaldo programado).
+if (process.argv[1] && /respaldar\.(ts|mjs)$/.test(process.argv[1])) {
+  respaldarYContar().catch((e) => {
+    console.error('[respaldo] Error:', e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

@@ -32,18 +32,24 @@ Respaldo cifrado (AES-256-GCM) de la base completa y de los archivos subidos, en
 
 Usa `mysqldump` y `mysql` de la instalación de MySQL (o la carpeta de `MYSQL_BIN_DIR`). Los correos guardados en `uploads/correos-locales` no se respaldan.
 
+**Respaldo diario en la PC:** `powershell -ExecutionPolicy Bypass -File scripts\programar-respaldo.ps1` crea la tarea "VectixIA Inmora - respaldo diario" en el Programador de tareas (03:00; otra hora con `-Hora 13:30`; quitarla con `-Quitar`). Corre con tu usuario y la sesión iniciada; si la PC estaba apagada, corre apenas se pueda. Registro en `respaldos/respaldo-pc.log`.
+
+**Respaldo diario en Docker:** lo hace el contenedor `respaldo` (ver abajo).
+
 ## Docker
 
-Una instalación completa (MySQL 8.4, app y worker) con la misma imagen para todas las inmobiliarias; cambia solo `.env.docker`. Requiere Docker Desktop (Windows) o Docker Engine con Compose (VPS).
+Una instalación completa (MySQL 8.4, app, worker y respaldo diario) con la misma imagen para todas las inmobiliarias; cambia solo `.env.docker`. Requiere Docker Desktop (Windows) o Docker Engine con Compose (VPS).
 
 1. `pnpm preparar-docker` (o `pnpm preparar-docker https://dominio.com` en el servidor): crea `.env.docker` con secretos nuevos. Nunca se sube al repo ni se regenera: si se pierde, las sesiones y los segundos factores dejan de servir.
 2. `docker compose up -d --build`: construye la imagen y levanta todo. La app aplica las migraciones al arrancar (con bloqueo) y el worker arranca cuando la app ya responde.
 3. `docker compose exec app node dist/crear-admin.mjs`: primer administrador.
 4. Entrar a http://localhost:3000 (otro puerto: `PUERTO=3050 docker compose up -d` y `APP_URL` acorde en `.env.docker`).
 
+Respaldos: el contenedor `respaldo` hace uno por día a `RESPALDO_HORA` (03:00, hora argentina) en la carpeta `RESPALDO_CARPETA` de la máquina (por defecto `./respaldos`), con la `RESPALDO_CLAVE` de `.env.docker` (guardá una copia fuera del servidor). En el momento: `docker compose exec respaldo node dist/respaldar.mjs`. Verificar o restaurar: `docker compose exec respaldo node dist/restaurar.mjs /respaldos/<archivo> [--base NOMBRE] [--archivos /app/uploads] [--reemplazar]`.
+
 | Qué | Cómo |
 |---|---|
-| Estado y registros | `docker compose ps`, `docker compose logs -f app worker` |
+| Estado y registros | `docker compose ps`, `docker compose logs -f app worker respaldo` |
 | Actualizar | `git pull` y `docker compose up -d --build` |
 | Datos | Volúmenes `inmora_mysql` (base) e `inmora_uploads` (logos y archivos). `docker compose down` los conserva; `down -v` los borra |
 

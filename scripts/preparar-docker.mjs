@@ -38,6 +38,11 @@ MYSQL_ROOT_PASSWORD=${azar(24)}
 JWT_ACCESS_SECRET=${azar(48)}
 JWT_REFRESH_SECRET=${azar(48)}
 MFA_ENCRYPTION_KEY=${randomBytes(32).toString('base64')}
+
+# Respaldos diarios cifrados. Guardá una copia de RESPALDO_CLAVE fuera del servidor: sin ella no se abren.
+RESPALDO_CLAVE=${randomBytes(32).toString('base64')}
+RESPALDO_HORA=03:00
+RESPALDO_CONSERVAR=14
 `;
 writeFileSync(ARCHIVO, texto, { mode: 0o600 });
 console.log(`Creé ${ARCHIVO} para ${url} (los valores no se muestran).`);

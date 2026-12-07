@@ -2,6 +2,7 @@
 //   dist/worker.mjs       cola de trabajos (pnpm worker en la PC)
 //   dist/crear-admin.mjs  alta del primer administrador
 //   dist/migrar.mjs       migraciones al arrancar
+//   dist/respaldar.mjs, dist/restaurar.mjs, dist/respaldo-programado.mjs   respaldos (contenedor respaldo)
 // Cada uno es un solo archivo con sus dependencias adentro; así la imagen no necesita tsx ni el
 // código fuente. Solo queda afuera argon2 (binario nativo), que ya trae la salida standalone de Next.
 import { build } from 'esbuild';
@@ -11,6 +12,9 @@ await build({
     worker: 'scripts/worker.ts',
     'crear-admin': 'scripts/crear-admin.ts',
     migrar: 'scripts/migrar-al-arrancar.mjs',
+    respaldar: 'scripts/respaldar.ts',
+    restaurar: 'scripts/restaurar.ts',
+    'respaldo-programado': 'scripts/respaldo-programado.ts',
   },
   outdir: 'dist',
   outExtension: { '.js': '.mjs' },

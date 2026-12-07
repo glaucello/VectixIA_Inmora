@@ -72,3 +72,16 @@ describe('formato de respaldo', () => {
     await expect(armarManifiesto({ creadoEn: '', base: 'b', esquema: null, version: '' }, [{ nombre: '../fuera', ruta: path.join(d, 'a') }])).rejects.toThrow(/inválido/);
   });
 });
+
+describe('respaldo programado', async () => {
+  const { proximaEjecucion } = await import('../../scripts/respaldo/entorno');
+  it('elige hoy si la hora no pasó y mañana si ya pasó', () => {
+    const base = new Date(2026, 11, 7, 2, 30);
+    expect(proximaEjecucion('03:00', base)).toEqual(new Date(2026, 11, 7, 3, 0));
+    expect(proximaEjecucion('02:30', base)).toEqual(new Date(2026, 11, 8, 2, 30));
+    expect(proximaEjecucion('23:59', new Date(2026, 11, 31, 23, 59, 30))).toEqual(new Date(2027, 0, 1, 23, 59));
+  });
+  it('rechaza horas mal escritas', () => {
+    for (const h of ['3:00', '24:00', '03:60', 'mañana']) expect(() => proximaEjecucion(h)).toThrow(/RESPALDO_HORA/);
+  });
+});

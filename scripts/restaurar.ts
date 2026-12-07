@@ -5,6 +5,7 @@
 //   --reemplazar            permite vaciar una base o carpeta que ya tiene datos
 // Nunca restaura sobre la base de la app por omisión: la base de destino se escribe a mano.
 import { existsSync } from 'node:fs';
+import { conexionDesdeEntorno } from './respaldo/entorno';
 import { leerClave } from './respaldo/formato';
 import { restaurar } from './respaldo/operaciones';
 
@@ -27,15 +28,10 @@ function argumentos() {
 
 async function main() {
   const o = argumentos();
-  const env = (k: string) => {
-    const v = process.env[k];
-    if (v === undefined) throw new Error(`Falta la variable ${k}`);
-    return v;
-  };
   const r = await restaurar({
     archivo: o.archivo!,
     clave: leerClave(process.env.RESPALDO_CLAVE),
-    conexion: o.base ? { host: env('DB_HOST'), port: Number(env('DB_PORT')), user: env('DB_USER'), password: env('DB_PASSWORD') } : undefined,
+    conexion: o.base ? conexionDesdeEntorno() : undefined,
     base: o.base,
     carpetaArchivos: o.archivos,
     reemplazar: o.reemplazar,
