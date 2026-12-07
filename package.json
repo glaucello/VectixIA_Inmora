@@ -20,6 +20,7 @@
     "migrate": "tsx scripts/migrate.ts",
     "crear-admin": "tsx --conditions=react-server scripts/crear-admin.ts",
     "worker": "tsx --conditions=react-server scripts/worker.ts",
+    "georef:actualizar": "node scripts/actualizar-georef.mjs",
     "respaldar": "tsx scripts/respaldar.ts",
     "restaurar": "tsx scripts/restaurar.ts",
     "respaldo:clave": "node scripts/respaldo-clave.mjs",

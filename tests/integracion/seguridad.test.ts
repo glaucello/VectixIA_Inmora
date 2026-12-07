@@ -22,6 +22,9 @@ const PUBLICAS = /\/api\/v1\/(auth\/|salud\/|marca\/logo\/|portal\/)/;
 /** Rutas que piden sesión sin permiso en el handler; el servicio aplica el permiso indicado. */
 const PERMISO_EN_SERVICIO: Record<string, Permiso | 'sesion'> = {
   'cuenta/clave POST': 'sesion',
+  'cotizaciones GET': 'sesion',
+  'maestros GET': 'sesion',
+  'ubicaciones GET': 'sesion',
   'yo GET': 'sesion',
 };
 

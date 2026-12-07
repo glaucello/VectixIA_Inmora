@@ -7,7 +7,8 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 ## Estado
 
 - **Fase 0 (definición): terminada** el 06/12/2026. Bocetos aprobados en [fase0/pantallas](fase0/pantallas/README.md).
-- **Fase 1 (fundaciones): en curso.** Base técnica tomada del CRM v3: inicio de sesión con verificación en dos pasos, roles y permisos en tablas, marca aplicada desde el manual de marca, menú del backoffice. Las secciones muestran "En construcción" hasta su fase.
+- **Fase 1 (fundaciones): terminada**, salvo la demo en el VPS (todavía no contratado). Inicio de sesión con verificación en dos pasos, roles y permisos en tablas, marca, cola de trabajos y correos, cuentas del portal, Docker y respaldos cifrados.
+- **Fase 2 (inventario y portal): en curso.** Bloque 1 hecho: maestros (tipos de propiedad, características, motivos), ubicaciones oficiales de Georef y dólar MEP automático. Las secciones que faltan muestran "En construcción".
 
 ## Arrancar en la PC
 
@@ -21,6 +22,10 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la vacía y la recrea), `pnpm typecheck`, `pnpm lint`.
 
 Correos y cola: `pnpm worker` procesa la cola de trabajos. Sin SMTP configurado, en la PC cada correo queda como archivo `.eml` en `uploads/correos-locales`.
+
+Ubicaciones: `pnpm migrate` carga además provincias, partidos y localidades de Georef (datos oficiales, en `db/datos/georef.json`; en CABA, los barrios). Para refrescar el archivo con los datos vigentes: `pnpm georef:actualizar` y volver a migrar (solo agrega lo que falte).
+
+Dólar MEP: el worker lo actualiza en días hábiles después de las 18:30 (hora argentina) desde DolarAPI; si falla, ArgentinaDatos y después CriptoYa. La primera vez carga el histórico desde 2018. Si fallan las tres, rige la última cotización y avisa a quien edita los maestros. Corrección manual en **Maestros y dólar › Dólar MEP**.
 
 ## Respaldos
 

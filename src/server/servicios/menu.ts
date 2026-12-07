@@ -12,6 +12,7 @@ export function menuPara(u: { permisos: PermisosEfectivos }): ItemMenu[] {
     { href: '/agenda', etiqueta: 'Agenda', corta: 'Agenda', icono: 'agenda', visible: tienePermiso(u, 'visitas.gestionar') },
     { href: '/personas', etiqueta: 'Personas', corta: 'Personas', icono: 'personas', visible: tienePermiso(u, 'personas.ver') },
     { href: '/marca', etiqueta: 'Identidad de marca', corta: 'Marca', icono: 'marca', soloEscritorio: true, visible: tienePermiso(u, 'marca.editar') },
+    { href: '/maestros', etiqueta: 'Maestros y dólar', corta: 'Maestros', icono: 'maestros', soloEscritorio: true, visible: tienePermiso(u, 'maestros.editar') },
     { href: '/usuarios', etiqueta: 'Usuarios y roles', corta: 'Usuarios', icono: 'usuarios', soloEscritorio: true, visible: tienePermiso(u, 'usuarios.gestionar') },
   ];
   return items.filter((i) => i.visible).map(({ visible: _v, ...i }) => i);

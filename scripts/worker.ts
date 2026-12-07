@@ -1,4 +1,4 @@
-// pnpm worker → procesa la cola de trabajos (correos y, más adelante, imágenes, PDF y matching).
+// pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, imágenes, PDF y matching).
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
 import { existsSync } from 'node:fs';
@@ -7,10 +7,12 @@ for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f
 
 const ESPERA_SIN_TRABAJO_MS = 2000;
 const RESCATE_CADA_MS = 60_000;
+const PROGRAMAR_CADA_MS = 60_000;
 
 async function main() {
   const { procesarUno, rescatarVencidos } = await import('../src/server/servicios/cola');
   const { MANEJADORES } = await import('../src/server/servicios/manejadores');
+  const { programarMep } = await import('../src/server/servicios/cotizaciones');
   const { cerrarPool } = await import('../src/server/db');
 
   let seguir = true;
@@ -24,12 +26,19 @@ async function main() {
 
   console.log(`[worker] en marcha. Tipos: ${Object.keys(MANEJADORES).join(', ')}`);
   let ultimoRescate = 0;
+  let ultimaProgramacion = 0;
   while (seguir) {
     try {
       if (Date.now() - ultimoRescate > RESCATE_CADA_MS) {
         const n = await rescatarVencidos();
         if (n) console.log(`[worker] ${n} trabajo(s) interrumpido(s) vuelven a la cola`);
         ultimoRescate = Date.now();
+      }
+      // Tareas por horario (dólar MEP en días hábiles después de las 18:30). Cada una se encola con
+      // una clave por día, así que con varios workers o reinicios no se duplica.
+      if (Date.now() - ultimaProgramacion > PROGRAMAR_CADA_MS) {
+        ultimaProgramacion = Date.now();
+        await programarMep();
       }
       const r = await procesarUno(MANEJADORES);
       if (r) {

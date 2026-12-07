@@ -25,7 +25,7 @@ Esquema MySQL 8 completo. Las migraciones cubren el MVP y las fases siguientes, 
 |---|---|---|
 | 001_seguridad | sucursales, usuarios, roles, permisos (alcance propios/sucursal/todos), sesiones, MFA, auditoría | MVP |
 | 002_configuracion_marca | configuración, matriculados, identidad de marca versionada (tema VectixIA por defecto), parámetros, tipos de cambio, SMTP, mapas | MVP |
-| 003_geografia_maestros | ubicaciones jerárquicas, tipos de propiedad, amenities, motivos | MVP |
+| 003_geografia_maestros | ubicaciones jerárquicas, tipos de propiedad, amenities, motivos (las ubicaciones oficiales se cargan después de migrar desde `db/datos/georef.json`) | MVP |
 | 004_personas_portal_cuentas | personas únicas, etiquetas, fusiones, cuentas del portal, enlaces de acceso, consentimientos (Ley 25.326) | MVP |
 | 005_inventario | emprendimientos, propiedades, operaciones y precios, fotos, titulares, autorizaciones, llaves, tasaciones, importaciones | MVP |
 | 006_portal | favoritos, búsquedas guardadas, eventos y estadísticas diarias, demanda insatisfecha | MVP |

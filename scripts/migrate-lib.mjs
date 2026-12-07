@@ -3,9 +3,10 @@
 // En JavaScript plano (sin TypeScript) para que también corra dentro del build (Docker)
 // con `node`, sin depender de herramientas de desarrollo. Tipos en migrate-lib.d.mts.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import mysql from 'mysql2/promise';
+import { cargarGeografia } from './geografia-lib.mjs';
 
 // MySQL 8 autentica con caching_sha2_password. Sin TLS, el primer ingreso pide la clave pública del
 // servidor, y mysql2 solo la acepta si se lo permitimos. Se permite SOLO con la base en la misma
@@ -68,6 +69,10 @@ export async function migrar(o) {
       nuevas.push(archivo);
     }
     log(nuevas.length ? `Listo: ${nuevas.length} migración(es) aplicada(s).` : 'La base ya estaba al día.');
+    // Datos base que no entran en una migración por su tamaño (geografía de Georef). Idempotente.
+    if (o.datosBase !== false && existsSync(o.archivoGeografia ?? path.resolve(process.cwd(), 'db/datos/georef.json'))) {
+      await cargarGeografia(cx, { archivo: o.archivoGeografia, log });
+    }
     return nuevas;
   } finally {
     await cx.query("SELECT RELEASE_LOCK('inmora_migraciones')").catch(() => {});

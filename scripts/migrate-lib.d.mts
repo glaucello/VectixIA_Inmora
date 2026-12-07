@@ -6,6 +6,9 @@ export interface OpcionesMigracion {
   database: string;
   carpeta?: string;
   log?: (m: string) => void;
+  /** Carga también los datos base (geografía). Por defecto, sí. */
+  datosBase?: boolean;
+  archivoGeografia?: string;
 }
 
 export function seguridadConexion(host: string): { ssl: object } | { allowPublicKeyRetrieval: boolean };
