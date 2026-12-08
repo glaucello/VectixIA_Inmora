@@ -18,6 +18,7 @@ import type { Moneda, Operacion } from '@/dominio/propiedades';
 import { enTransaccion, pool } from '../db';
 import * as auditoria from '../repos/auditoria';
 import * as repo from '../repos/crm';
+import * as tasacionesRepo from '../repos/tasaciones';
 import * as propiedades from '../repos/propiedades';
 import { filas as filasSql, type Ejecutor } from '../repos/tipos';
 import { exigir } from './acceso';
@@ -118,6 +119,13 @@ export async function mover(u: Usuario, id: number, d: { etapaId: number; motivo
     const nueva = await repo.etapa(cx, d.etapaId);
     if (!nueva || nueva.embudoId !== o.embudoId) throw new ErrorApp(400, 'etapa_invalida', 'Esa etapa no es de este embudo.');
     if (nueva.id === o.etapaId) return;
+    // En captación, "Tasación agendada" y "Tasada" se apoyan en la tasación (bloque 8).
+    if (nueva.clave === 'tasacion_agendada' && !(await tasacionesRepo.abiertaDe(cx, id)) && !(await tasacionesRepo.conValores(cx, id))) {
+      throw new ErrorApp(409, 'falta_tasacion', 'Para pasar a "Tasación agendada", agendá la tasación desde la ficha de la persona: hacen falta el tipo y la dirección.');
+    }
+    if (nueva.clave === 'tasada' && !(await tasacionesRepo.conValores(cx, id))) {
+      throw new ErrorApp(409, 'faltan_valores', 'Para pasar a "Tasada", cargá los valores de la tasación.');
+    }
     if (nueva.resultado === 'perdida') {
       if (!d.motivoId || !(await motivosPerdida(cx)).some((m) => m.id === d.motivoId)) throw new ErrorApp(400, 'motivo_requerido', 'Elegí el motivo por el que se perdió.');
     }

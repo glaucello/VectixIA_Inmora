@@ -126,6 +126,7 @@ export const IconoCasa = (p: P) => <Trazo {...p} d="M3 10.5 12 3l9 7.5M5 9v11h14
 export const IconoEmbudo = (p: P) => <Trazo {...p} d="M3 4h18l-7 8.5V18l-4 2v-7.5z" />;
 export const IconoLlave = (p: P) => <Trazo {...p} d="M10.6 13.4 4 20m3-3 2 2m4.5-6.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z" />;
 export const IconoAgenda = (p: P) => <Trazo {...p} d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />;
+export const IconoEtiqueta = (p: P) => <Trazo {...p} d="M3 12V3h9l9 9-9 9zM7.5 7.5h.01" />;
 export const IconoPersonas = (p: P) => (
   <Trazo {...p} d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3" />
 );

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.2';
+const VERSION = '0.3';
 const FECHA = '8 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -198,12 +198,28 @@ const MODULOS: Modulo[] = [
     ],
   },
   {
-    clave: 'FUT', nombre: 'Tasación y app del agente', bloque: 'Fase 2 · bloques 8 y 9',
-    resumen: 'Se completan al construir cada bloque. Quedan listados para tener el alcance a la vista.',
+    clave: 'TAS', nombre: 'Tasación con ACM e informe PDF', bloque: 'Fase 2 · bloque 8',
+    resumen: 'Tasación agendada desde la oportunidad de captación (crea la propiedad en borrador si hace falta), comparables de la cartera y externos con ajuste, cálculo por m² con mediana y cuartiles, valores corregibles e informe PDF versionado con la marca.',
+    archivos: 'tests/integracion/tasaciones.test.ts · tests/unit/tasaciones.test.ts',
     casos: [
-      c('FUT-01', 'Tasación con ACM e informe PDF', 'Tasador', ['Cargar comparables propios y externos.', 'Generar el informe.'], 'Valores mínimo/sugerido/máximo y PDF con la marca; la oportunidad pasa a "Tasada".', 'Alta', 'ambas', 'futuro'),
-      c('FUT-02', 'Tasación agendada crea la propiedad en borrador', 'Agente', ['Mover una oportunidad de Captación a "Tasación agendada".'], 'Se crea la propiedad en borrador a nombre del captador, con la dirección.', 'Alta', 'ambas', 'futuro'),
-      c('FUT-03', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
+      c('TAS-01', 'Agendar tasación crea la propiedad en borrador', 'Agente / Tasador', ['Ficha del propietario › oportunidad de Captación sin propiedad.', '"Agendar tasación" › tipo, barrio, calle y altura, día y hora, tasador › Agendar.'], 'Se crea la propiedad en borrador a nombre de quien atiende la captación, con la dirección; la oportunidad pasa a "Tasación agendada", queda la nota en la línea de tiempo y se avisa al tasador si es otro.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026 (se creó P-0002).'),
+      c('TAS-02', 'Validaciones al agendar', 'Agente', ['Agendar sin tipo, sin barrio o sin calle.', 'Agendar una segunda tasación en la misma oportunidad.', 'Agendar desde una oportunidad de Demanda.'], 'Marca cada campo que falta; no deja dos tasaciones abiertas ni tasar desde Demanda.', 'Alta', 'ambas', 'ok', 'Errores por campo revisados en el navegador.'),
+      c('TAS-03', 'Conflicto de horario del tasador', 'Tasador', ['Agendar una tasación que se pisa con otra tasación o con una visita del mismo tasador.'], 'Se rechaza indicando con qué se pisa; las visitas también chequean contra las tasaciones.', 'Alta', 'auto', 'ok'),
+      c('TAS-04', 'El tablero exige la tasación', 'Agente', ['Mover a mano una oportunidad a "Tasación agendada" o a "Tasada" sin tasación.'], 'No deja: pide agendar la tasación o cargar los valores.', 'Alta', 'auto', 'ok'),
+      c('TAS-05', 'Comparables de la cartera y externos', 'Tasador', ['Abrir la tasación › "Sugeridos de la cartera" › Agregar.', '"+ Comparable externo" con fuente, superficie, precio y moneda.'], 'Sugiere propiedades del mismo tipo y operación en la zona o alrededores, con precio y superficie; de la cartera se guarda solo la zona (no la dirección exacta). Hasta 20 comparables.', 'Alta', 'ambas', 'ok', 'Externos verificados en el navegador; la cartera de prueba no tenía propiedades con superficie (cubierto por la prueba automática).'),
+      c('TAS-06', 'Cálculo por m² en vivo', 'Tasador', ['Cambiar el ajuste % de un comparable.', 'Cargar uno en pesos.'], 'El m² ajustado, la mediana, los cuartiles y la propuesta se recalculan al instante; el de pesos se convierte con el dólar MEP del día (o el que se cargue). Con menos de 3 comparables avisa.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('TAS-07', 'Valores y conclusiones', 'Tasador', ['"Usar los valores del cálculo", corregir si hace falta, conclusiones › Guardar valores.'], 'Exige los tres valores (o ninguno) con mínimo ≤ sugerido ≤ máximo; muestra cuánto se aparta lo que pretende el propietario. La tasación pasa a "Con valores".', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('TAS-08', 'Informe PDF con la marca', 'Tasador', ['"Generar el informe PDF".', 'Abrir el enlace de la versión.', 'Generarlo otra vez.'], 'PDF A4 con logo y colores de la marca, valores, datos de la propiedad, comparables, método, conclusiones y aviso legal. Cada versión se conserva; la oportunidad pasa a "Tasada".', 'Alta', 'ambas', 'ok', 'Revisado el PDF (v1 y v2) el 08/12/2026.'),
+      c('TAS-09', 'Reprogramar y cancelar', 'Tasador', ['Reprogramar una tasación agendada.', 'Cancelar con motivo.', 'Intentar cancelar una informada.'], 'Reprogramar avisa al tasador; cancelar deja el registro y permite agendar otra; una informada no se cancela ni se reprograma.', 'Media', 'ambas', 'ok', 'Reprogramar y cancelar verificados en el navegador el 08/12/2026; lo de la informada, por la prueba automática.'),
+      c('TAS-10', 'Tasaciones en la agenda y listado', 'Tasador / Admin', ['Abrir /agenda en la semana de la tasación (1280 y 375 px).', 'Abrir /tasaciones y sus pestañas.'], 'La tasación aparece con trama rayada y en la leyenda, y abre su pantalla; el listado separa en curso, informadas y canceladas.', 'Media', 'manual', 'ok', 'Verificado a 1280 y 375 px el 08/12/2026.'),
+      c('TAS-11', 'Alcance de tasaciones', 'Agente', ['Como agente sin permiso de tasaciones, abrir /tasaciones o una tasación por URL.'], 'No tiene el menú y la tasación responde 404; el tasador ve y gestiona las suyas.', 'Alta', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'FUT', nombre: 'App del agente', bloque: 'Fase 2 · bloque 9',
+    resumen: 'Se completa al construir el bloque. Queda listado para tener el alcance a la vista.',
+    casos: [
+      c('FUT-01', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
     ],
   },
 ];
@@ -223,6 +239,12 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-10', caso: 'ENV-01', descripcion: 'En las sugeridas, el código y el título de la propiedad se partían en dos renglones.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-11', caso: 'ENV-03', descripcion: 'Con una sola propiedad, la selección decía "Marcá las que te gustan".', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-12', caso: 'AGE-04', descripcion: 'En la PC, los enlaces de los correos salen con APP_URL (127.0.0.1:3010), donde los botones no funcionan por D-07. Se resuelve poniendo APP_URL=http://localhost:3010 en .env.local. En producción no aplica.', severidad: 'Media', estado: 'Abierto' },
+  { id: 'D-13', caso: 'TAS-02', descripcion: 'Al agendar la tasación sin tipo ni barrio, los mensajes salían en inglés.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-14', caso: 'TAS-05', descripcion: 'En la tabla de comparables, la descripción quedaba en una columna de 100 px y cada fila ocupaba 160 px de alto.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-15', caso: 'TAS-08', descripcion: 'El informe se abría solo en una pestaña nueva y el navegador lo bloqueaba; ahora queda un enlace a la versión generada.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-16', caso: 'TAS-08', descripcion: 'En el PDF, una descripción de comparable de tres renglones se cortaba.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-17', caso: 'TAS-06', descripcion: 'En el celular, la tabla de comparables se desplazaba de costado y el ajuste quedaba fuera de la pantalla; ahora cada comparable es una tarjeta.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-18', caso: 'TAS-10', descripcion: 'En el celular no se veía el título de la ficha (dirección de la tasación, título de la propiedad): solo el nombre de la sección arriba.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———
@@ -360,7 +382,7 @@ const html = `<!DOCTYPE html>
 <p class="bajada">Qué se prueba, cómo y con qué resultado, módulo por módulo. Se actualiza al cerrar cada bloque de desarrollo.</p>
 <dl class="ficha">
 <div><dt>Fecha</dt><dd>${FECHA}</dd></div>
-<div><dt>Alcance</dt><dd>Fase 1 y Fase 2, bloques 1 a 7</dd></div>
+<div><dt>Alcance</dt><dd>Fase 1 y Fase 2, bloques 1 a 8</dd></div>
 <div><dt>Ambiente</dt><dd>PC local</dd></div>
 <div><dt>Pruebas automáticas</dt><dd>379 en verde</dd></div>
 </dl>
@@ -383,7 +405,7 @@ ${MODULOS.map((m, i) => `<li value="${i + 5}"><a href="#${m.clave}">${esc(m.nomb
 
 <section id="objetivo">
 <h2>1. Objetivo y alcance</h2>
-<p>Confirmar que lo construido hasta el bloque 7 de la Fase 2 cumple el Alcance Funcional y el Plan Detallado antes del piloto: que cada rol ve y hace solo lo que le corresponde, que los datos personales quedan protegidos y que el recorrido comercial (publicar → recibir consultas → responder a tiempo → mostrar y visitar) funciona de punta a punta, en escritorio y en el celular.</p>
+<p>Confirmar que lo construido hasta el bloque 8 de la Fase 2 cumple el Alcance Funcional y el Plan Detallado antes del piloto: que cada rol ve y hace solo lo que le corresponde, que los datos personales quedan protegidos y que el recorrido comercial (captar y tasar → publicar → recibir consultas → responder a tiempo → mostrar y visitar) funciona de punta a punta, en escritorio y en el celular.</p>
 <div class="dos">
 <div class="panel"><h3>Entra</h3><ul>
 <li>Ingreso, roles y permisos, marca, cola de correos y respaldos (Fase 1).</li>

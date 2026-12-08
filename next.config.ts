@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Paquetes con binarios nativos o pensados para Node: no se empaquetan.
-  serverExternalPackages: ['@node-rs/argon2', 'mysql2'],
+  serverExternalPackages: ['@node-rs/argon2', 'mysql2', 'pdfkit'],
   async headers() {
     return [
       {

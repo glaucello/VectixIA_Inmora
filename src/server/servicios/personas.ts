@@ -23,6 +23,8 @@ import { aTarjeta, conAcceso, cuentaContacto, motivosPerdida, puedeSobre } from 
 import { minutosSla } from './crm';
 import type { Usuario } from './sesion';
 import * as visitas from './visitas';
+import * as tasacionesRepo from '../repos/tasaciones';
+import { duracionPorDefecto, tasadores } from './tasaciones';
 
 // Personas y ficha 360: datos de contacto, oportunidades de los dos embudos, línea de tiempo,
 // consultas, tareas, propiedades de las que es titular y consentimientos.
@@ -73,7 +75,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
   for (const o of ops) {
     if (await conAcceso(db, u, o.id).then(() => true, () => false)) visibles.push(o);
   }
-  const [busquedas, enviadas, susVisitas] = await Promise.all([
+  const [busquedas, enviadas, susVisitas, susTasaciones] = await Promise.all([
     repo.busquedasDe(
       db,
       visibles.map((o) => o.id),
@@ -83,6 +85,10 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
       visibles.map((o) => o.id),
     ),
     visitas.dePersona(db, u, id),
+    tasacionesRepo.deOportunidades(
+      db,
+      visibles.filter((o) => o.embudo === 'captacion').map((o) => o.id),
+    ),
   ]);
   const conVisitas = tienePermiso(u, 'visitas.gestionar');
   const oportunidades = await Promise.all(
@@ -102,6 +108,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
         puede: await puedeSobre(db, u, b),
         historial: await repo.historial(db, o.id),
         enviadas: enviadas.get(o.id) ?? [],
+        tasacion: susTasaciones.get(o.id) ?? null,
       };
     }),
   );
@@ -127,6 +134,10 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
           duracionMin: await parametros.leer(db, visitas.PARAM.duracion, 45),
         }
       : null,
+    tasacion:
+      tienePermiso(u, 'oportunidades.editar') && visibles.some((o) => o.embudo === 'captacion')
+        ? { tasadores: await tasadores(), duracionMin: await duracionPorDefecto(db), gestiona: tienePermiso(u, 'tasaciones.gestionar') }
+        : null,
     puede: { editar, registrar: editar || oportunidades.some((o) => o.puede.editar), tareaParaOtros: tienePermiso(u, 'oportunidades.asignar'), visitas: conVisitas },
   };
 }

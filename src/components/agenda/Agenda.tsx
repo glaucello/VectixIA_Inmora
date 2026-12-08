@@ -17,17 +17,18 @@ import {
   type DatosAgenda,
   type Visita,
 } from '@/dominio/agenda';
+import { NOMBRE_ESTADO_TASACION, type TasacionAgenda } from '@/dominio/tasaciones';
 import { ChipVisita } from './ChipVisita';
 import { DetalleVisita, DialogoVisita } from './DialogosVisita';
 
 const ALTO_HORA = 64; // px por hora en la grilla (igual que las líneas del CSS de .ag-cuerpo)
 const HORAS = Array.from({ length: HORA_MAX_AGENDA - HORA_MIN_AGENDA }, (_, i) => HORA_MIN_AGENDA + i);
 
-/** Columnas lado a lado para las visitas que se pisan en un mismo día (de distintas personas del equipo). */
-function carriles(lista: Visita[]): Map<number, { carril: number; de: number }> {
-  const r = new Map<number, { carril: number; de: number }>();
+/** Columnas lado a lado para lo que se pisa en un mismo día (visitas y tasaciones de distintas personas). */
+function carriles(lista: { clave: string; inicio: string; fin: string }[]): Map<string, { carril: number; de: number }> {
+  const r = new Map<string, { carril: number; de: number }>();
   const orden = [...lista].sort((a, b) => a.inicio.localeCompare(b.inicio));
-  let grupo: Visita[] = [];
+  let grupo: typeof lista = [];
   let finGrupo = '';
   const cerrar = () => {
     const fines: string[] = [];
@@ -35,9 +36,9 @@ function carriles(lista: Visita[]): Map<number, { carril: number; de: number }> 
       let c = fines.findIndex((f) => f <= v.inicio);
       if (c === -1) c = fines.push(v.fin) - 1;
       else fines[c] = v.fin;
-      return [v.id, c] as const;
+      return [v.clave, c] as const;
     });
-    for (const [id, c] of asignado) r.set(id, { carril: c, de: fines.length });
+    for (const [clave, c] of asignado) r.set(clave, { carril: c, de: fines.length });
     grupo = [];
   };
   for (const v of orden) {
@@ -52,6 +53,13 @@ function carriles(lista: Visita[]): Map<number, { carril: number; de: number }> 
   return r;
 }
 
+/** Ubicación vertical en la grilla (px) de algo entre inicio y fin. */
+function posicion(inicio: string, fin: string): { top: number; height: number } {
+  const desde = Math.max(minutosDelDiaAr(new Date(inicio)), HORA_MIN_AGENDA * 60);
+  const hasta = Math.min(minutosDelDiaAr(new Date(fin)) || 24 * 60, HORA_MAX_AGENDA * 60);
+  return { top: ((desde - HORA_MIN_AGENDA * 60) / 60) * ALTO_HORA, height: Math.max(22, ((hasta - desde) / 60) * ALTO_HORA - 2) };
+}
+
 const claseEstado = (v: Visita, ahora: Date) => (faltaDevolucion(v, ahora) ? 'falta' : v.estado);
 
 export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: number; ahoraIso: string }) {
@@ -64,6 +72,8 @@ export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: 
   const [reprogramar, setReprogramar] = useState<Visita | null>(null);
   const qs = (desde: string, agente = d.agenteId) => `/agenda?desde=${desde}${agente ? `&agente=${agente}` : ''}`;
   const porDia = new Map(dias.map((f) => [f, d.visitas.filter((v) => fechaAr(new Date(v.inicio)) === f)]));
+  const tasacionesDia = new Map(dias.map((f) => [f, d.tasaciones.filter((t) => fechaAr(new Date(t.inicio)) === f)]));
+  const deOtro = (t: TasacionAgenda) => d.puede.verTodos && !d.agenteId && t.tasador.id !== usuarioId;
   const pendientes = d.visitas.filter((v) => faltaDevolucion(v, ahora)).length;
   const titulo = `${fechaLegible(d.desde, hoy)} al ${fechaLegible(d.hasta, hoy)}`;
 
@@ -128,26 +138,49 @@ export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: 
           </div>
           {dias.map((f) => {
             const lista = porDia.get(f) ?? [];
-            const c = carriles(lista);
+            const tas = tasacionesDia.get(f) ?? [];
+            const c = carriles([...lista.map((v) => ({ clave: `v${v.id}`, inicio: v.inicio, fin: v.fin })), ...tas.map((t) => ({ clave: `t${t.id}`, inicio: t.inicio, fin: t.fin }))]);
+            const total = lista.length + tas.length;
             return (
               <div key={f} className={`ag-dia${f === hoy ? ' hoy' : ''}`}>
                 <h2 className="sr-only">
-                  {diaCorto(f)}: {lista.length ? `${lista.length} ${lista.length === 1 ? 'visita' : 'visitas'}` : 'sin visitas'}
+                  {diaCorto(f)}: {total ? [lista.length && `${lista.length} ${lista.length === 1 ? 'visita' : 'visitas'}`, tas.length && `${tas.length} ${tas.length === 1 ? 'tasación' : 'tasaciones'}`].filter(Boolean).join(' y ') : 'sin visitas'}
                 </h2>
                 <button type="button" className="ag-hueco" aria-label={`Agendar el ${diaCorto(f)}`} onClick={() => setNueva({ fecha: f })} tabIndex={-1} />
+                {tas.map((t) => {
+                  const { carril, de } = c.get(`t${t.id}`) ?? { carril: 0, de: 1 };
+                  const estilo = { ...posicion(t.inicio, t.fin), left: `calc(${(carril / de) * 100}% + 2px)`, width: `calc(${100 / de}% - 4px)` };
+                  const contenido = (
+                    <>
+                      <b>
+                        {horaAr(new Date(t.inicio))} Tasación {t.codigo}
+                      </b>
+                      <span>
+                        {t.propietario ?? t.zona}
+                        {deOtro(t) && <span className="quien"> · {t.tasador.nombre.split(' ')[0]}</span>}
+                      </span>
+                    </>
+                  );
+                  return d.puede.tasaciones ? (
+                    <Link key={`t${t.id}`} href={`/tasaciones/${t.id}`} className={`ag-visita tasacion ${t.estado}`} style={estilo}>
+                      {contenido}
+                    </Link>
+                  ) : (
+                    <div key={`t${t.id}`} className={`ag-visita tasacion ${t.estado}`} style={estilo}>
+                      {contenido}
+                    </div>
+                  );
+                })}
                 {lista.map((v) => {
                   const ini = new Date(v.inicio);
-                  const desde = Math.max(minutosDelDiaAr(ini), HORA_MIN_AGENDA * 60);
-                  const hasta = Math.min(minutosDelDiaAr(new Date(v.fin)) || 24 * 60, HORA_MAX_AGENDA * 60);
-                  const { carril, de } = c.get(v.id) ?? { carril: 0, de: 1 };
+                  const { carril, de } = c.get(`v${v.id}`) ?? { carril: 0, de: 1 };
                   return (
                     <button
                       key={v.id}
                       type="button"
                       className={`ag-visita ${claseEstado(v, ahora)}${v.agente.id !== usuarioId ? ' ajena' : ''}`}
                       style={{
-                        top: ((desde - HORA_MIN_AGENDA * 60) / 60) * ALTO_HORA,
-                        height: Math.max(22, ((hasta - desde) / 60) * ALTO_HORA - 2),
+                        ...posicion(v.inicio, v.fin),
                         left: `calc(${(carril / de) * 100}% + 2px)`,
                         width: `calc(${100 / de}% - 4px)`,
                       }}
@@ -173,31 +206,39 @@ export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: 
       <ol className="agenda-lista" aria-label={`Semana del ${titulo}`}>
         {dias.map((f) => {
           const lista = porDia.get(f) ?? [];
+          const tas = tasacionesDia.get(f) ?? [];
+          const items = [...lista.map((v) => ({ inicio: v.inicio, v, t: null })), ...tas.map((t) => ({ inicio: t.inicio, v: null, t }))].sort((a, b) => a.inicio.localeCompare(b.inicio));
           return (
             <li key={f} className={f === hoy ? 'hoy' : undefined}>
               <h2>
                 {diaCorto(f)}
                 {f === hoy && <span className="note"> · hoy</span>}
               </h2>
-              {lista.length === 0 ? (
+              {items.length === 0 ? (
                 <p className="note">Sin visitas.</p>
               ) : (
                 <ul>
-                  {lista.map((v) => (
-                    <li key={v.id}>
-                      <button type="button" className={`ag-item ${claseEstado(v, ahora)}`} onClick={() => setDetalle(v)}>
-                        <span className="h">
-                          {horaAr(new Date(v.inicio))}
-                          <span className="note">{horaAr(new Date(v.fin))}</span>
-                        </span>
-                        <span>
-                          <b>{v.propiedad.codigo}</b> · {v.persona.nombre}
-                          <span className="note">{[v.propiedad.zona, d.puede.verTodos && !d.agenteId ? v.agente.nombre : null].filter(Boolean).join(' · ')}</span>
-                          <ChipVisita v={v} ahora={ahora} />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {items.map(({ v, t }) =>
+                    v ? (
+                      <li key={`v${v.id}`}>
+                        <button type="button" className={`ag-item ${claseEstado(v, ahora)}`} onClick={() => setDetalle(v)}>
+                          <span className="h">
+                            {horaAr(new Date(v.inicio))}
+                            <span className="note">{horaAr(new Date(v.fin))}</span>
+                          </span>
+                          <span>
+                            <b>{v.propiedad.codigo}</b> · {v.persona.nombre}
+                            <span className="note">{[v.propiedad.zona, d.puede.verTodos && !d.agenteId ? v.agente.nombre : null].filter(Boolean).join(' · ')}</span>
+                            <ChipVisita v={v} ahora={ahora} />
+                          </span>
+                        </button>
+                      </li>
+                    ) : t ? (
+                      <li key={`t${t.id}`}>
+                        <ItemTasacion t={t} enlace={d.puede.tasaciones} conTasador={d.puede.verTodos && !d.agenteId} />
+                      </li>
+                    ) : null,
+                  )}
                 </ul>
               )}
             </li>
@@ -211,6 +252,7 @@ export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: 
         <li className="falta">Falta la devolución</li>
         <li className="realizada">Realizada</li>
         <li className="cancelada">Cancelada o no vino</li>
+        {d.tasaciones.length > 0 && <li className="tasacion">Tasación</li>}
       </ul>
 
       {detalle && (
@@ -230,5 +272,29 @@ export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: 
       )}
       {reprogramar && <DialogoVisita abierto onCerrar={() => setReprogramar(null)} visita={reprogramar} equipo={d.equipo} usuarioId={usuarioId} paraOtros={d.puede.paraOtros} duracionMin={d.duracionMin} />}
     </>
+  );
+}
+
+/** Una tasación en la lista del celular. */
+function ItemTasacion({ t, enlace, conTasador }: { t: TasacionAgenda; enlace: boolean; conTasador: boolean }) {
+  const contenido = (
+    <>
+      <span className="h">
+        {horaAr(new Date(t.inicio))}
+        <span className="note">{horaAr(new Date(t.fin))}</span>
+      </span>
+      <span>
+        <b>Tasación {t.codigo}</b>
+        <span className="note">{[t.direccion || t.zona, t.propietario, conTasador ? t.tasador.nombre : null].filter(Boolean).join(' · ')}</span>
+        {t.estado !== 'agendada' && <span className="note">{NOMBRE_ESTADO_TASACION[t.estado]}</span>}
+      </span>
+    </>
+  );
+  return enlace ? (
+    <Link href={`/tasaciones/${t.id}`} className="ag-item tasacion">
+      {contenido}
+    </Link>
+  ) : (
+    <div className="ag-item tasacion">{contenido}</div>
   );
 }

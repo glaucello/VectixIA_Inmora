@@ -11,6 +11,34 @@ import { AvisoError } from '../ui/Formulario';
 import { ChipEtapa, ChipSla, fechaCorta, fechaHora, montoTexto } from './comun';
 import { DialogoBusqueda, DialogoEditarOportunidad } from './DialogosFicha';
 import { DialogoEnviar } from './DialogoEnviar';
+import { plata, type TasacionResumen } from '@/dominio/tasaciones';
+import { ChipTasacion } from '../tasaciones/ChipTasacion';
+import { DialogoAgendarTasacion } from '../tasaciones/DialogosTasacion';
+
+/** La tasación de una oportunidad de captación: cuándo, quién y el valor sugerido. */
+function ResumenTasacion({ t, gestiona }: { t: TasacionResumen; gestiona: boolean }) {
+  return (
+    <div className="tas-resumen">
+      <div>
+        <b>Tasación</b> <ChipTasacion t={t} />
+      </div>
+      <div className="note">
+        {t.fechaVisita ? fechaHora(t.fechaVisita) : 'Sin fecha'}
+        {t.tasador ? ` · ${t.tasador.nombre}` : ''}
+        {t.valorSugerido !== null ? (
+          <>
+            {' · '}valor sugerido <b>{plata(t.valorSugerido, t.moneda)}</b>
+          </>
+        ) : null}
+      </div>
+      {gestiona && (
+        <Link className="ln2" href={`/tasaciones/${t.id}`}>
+          {t.estado === 'cancelada' ? 'Ver la tasación cancelada' : t.estado === 'informada' ? 'Ver la tasación y el informe' : 'Abrir la tasación'}
+        </Link>
+      )}
+    </div>
+  );
+}
 
 function ChipReaccion({ e }: { e: Enviada }) {
   if (e.reaccion === 'pidio_visita') return <EstadoChip tipo="atencion">{NOMBRE_REACCION.pidio_visita}</EstadoChip>;
@@ -30,8 +58,10 @@ export function OportunidadFicha({
   onInteraccion,
   onVisita,
   contacto,
+  tasacion = null,
+  usuarioId = 0,
 }: {
-  o: Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[] };
+  o: Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion?: TasacionResumen | null };
   embudo: Embudo;
   equipo: { id: number; nombre: string }[];
   tipos: { id: number; nombre: string }[];
@@ -41,15 +71,21 @@ export function OportunidadFicha({
   /** Agendar una visita en esta oportunidad (si puede gestionar visitas). */
   onVisita: (() => void) | null;
   contacto: { email: boolean; whatsapp: boolean };
+  /** Para agendar la tasación (solo captación; null si no puede). */
+  tasacion?: { tasadores: { id: number; nombre: string }[]; duracionMin: number; gestiona: boolean } | null;
+  usuarioId?: number;
 }) {
   const router = useRouter();
   const [editar, setEditar] = useState(false);
   const [busqueda, setBusqueda] = useState(false);
   const [enviar, setEnviar] = useState(false);
+  const [tasar, setTasar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const abierta = o.etapa.resultado === 'abierta';
   const monto = montoTexto(o.monto, o.moneda);
+  const tasacionAbierta = o.tasacion != null && ['solicitada', 'agendada', 'realizada'].includes(o.tasacion.estado);
+  const puedeTasar = o.embudo === 'captacion' && abierta && o.puede.editar && tasacion !== null && !tasacionAbierta;
   const accionVencida = o.proximaAccionEn !== null && new Date(o.proximaAccionEn) < ahora;
 
   async function asignar(valor: string) {
@@ -75,7 +111,7 @@ export function OportunidadFicha({
           <p className="note">
             {o.propiedad ? (
               <>
-                Consultó por{' '}
+                {o.embudo === 'captacion' ? 'Su propiedad' : 'Consultó por'}{' '}
                 <Link className="ln2" href={`/propiedades/${o.propiedad.id}`}>
                   {o.propiedad.codigo}
                 </Link>
@@ -156,6 +192,8 @@ export function OportunidadFicha({
         )}
       </dl>
 
+      {o.tasacion && <ResumenTasacion t={o.tasacion} gestiona={tasacion?.gestiona ?? false} />}
+
       {o.puede.editar && (
         <div className="acciones">
           <label className="sl">
@@ -188,6 +226,11 @@ export function OportunidadFicha({
           {o.embudo === 'demanda' && abierta && (
             <button type="button" className="btn sm" onClick={() => setEnviar(true)}>
               Enviar propiedades
+            </button>
+          )}
+          {puedeTasar && (
+            <button type="button" className="btn sm" onClick={() => setTasar(true)}>
+              {o.tasacion?.estado === 'informada' ? 'Volver a tasar' : 'Agendar tasación'}
             </button>
           )}
           {onVisita && abierta && (
@@ -237,6 +280,19 @@ export function OportunidadFicha({
       )}
       {o.puede.editar && <DialogoEditarOportunidad abierto={editar} onCerrar={() => setEditar(false)} o={o} />}
       {o.puede.editar && o.embudo === 'demanda' && <DialogoBusqueda abierto={busqueda} onCerrar={() => setBusqueda(false)} o={o} tipos={tipos} />}
+      {puedeTasar && tasacion && (
+        <DialogoAgendarTasacion
+          abierto={tasar}
+          onCerrar={() => setTasar(false)}
+          oportunidadId={o.id}
+          operacion={o.operacion === 'alquilar_propiedad' ? 'alquiler' : 'venta'}
+          propiedad={o.propiedad ? { codigo: o.propiedad.codigo } : null}
+          tipos={tipos}
+          tasadores={tasacion.tasadores}
+          usuarioId={usuarioId}
+          duracionMin={tasacion.duracionMin}
+        />
+      )}
       {o.puede.editar && o.embudo === 'demanda' && abierta && <DialogoEnviar abierto={enviar} onCerrar={() => setEnviar(false)} oportunidadId={o.id} contacto={contacto} />}
     </article>
   );

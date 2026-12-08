@@ -3,6 +3,7 @@
 // Reglas puras: las usan el servidor, la pantalla y las pruebas.
 import type { Enviada, Visita } from './agenda';
 import type { Moneda, Operacion } from './propiedades';
+import type { TasacionResumen } from './tasaciones';
 
 export const CANALES = ['web', 'whatsapp', 'instagram', 'telefono', 'salon', 'portal_externo', 'email', 'otro'] as const;
 export type Canal = (typeof CANALES)[number];
@@ -394,7 +395,7 @@ export interface ResumenPanel {
 
 export interface Ficha {
   persona: Persona;
-  oportunidades: (Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[] })[];
+  oportunidades: (Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion: TasacionResumen | null })[];
   interacciones: Interaccion[];
   visitas: Visita[];
   consultas: ConsultaFicha[];
@@ -406,6 +407,8 @@ export interface Ficha {
   tipos: { id: number; nombre: string }[];
   /** Para agendar y gestionar visitas desde la ficha. */
   agenda: { equipo: { id: number; nombre: string }[]; motivos: { id: number; nombre: string }[]; duracionMin: number } | null;
+  /** Para agendar tasaciones en las oportunidades de captación (null si no puede editar oportunidades). */
+  tasacion: { tasadores: { id: number; nombre: string }[]; duracionMin: number; gestiona: boolean } | null;
   puede: { editar: boolean; registrar: boolean; tareaParaOtros: boolean; visitas: boolean };
 }
 

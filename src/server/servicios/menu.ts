@@ -10,6 +10,7 @@ export function menuPara(u: { permisos: PermisosEfectivos }): ItemMenu[] {
     { href: '/demanda', etiqueta: 'Embudo de demanda', corta: 'Demanda', icono: 'demanda', visible: tienePermiso(u, 'oportunidades.ver') },
     { href: '/captacion', etiqueta: 'Embudo de captación', corta: 'Captación', icono: 'captacion', visible: tienePermiso(u, 'oportunidades.ver') },
     { href: '/agenda', etiqueta: 'Agenda', corta: 'Agenda', icono: 'agenda', visible: tienePermiso(u, 'visitas.gestionar') },
+    { href: '/tasaciones', etiqueta: 'Tasaciones', corta: 'Tasaciones', icono: 'tasaciones', visible: tienePermiso(u, 'tasaciones.gestionar') },
     { href: '/personas', etiqueta: 'Personas', corta: 'Personas', icono: 'personas', visible: tienePermiso(u, 'personas.ver') },
     { href: '/asignacion', etiqueta: 'Asignación y plazos', corta: 'Asignación', icono: 'asignacion', soloEscritorio: true, visible: tienePermiso(u, 'crm.reglas') },
     { href: '/integraciones', etiqueta: 'Integraciones', corta: 'Integraciones', icono: 'integraciones', soloEscritorio: true, visible: tienePermiso(u, 'integraciones.gestionar') },

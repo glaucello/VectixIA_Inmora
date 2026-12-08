@@ -3,6 +3,7 @@ import { ejecutar, fila, filas, type Ejecutor } from './tipos';
 
 export interface MarcaAplicadaFila {
   manual_id: number;
+  version_id: number;
   manual_nombre: string;
   version: number;
   nombre_comercial: string;
@@ -28,7 +29,7 @@ export interface MarcaAplicadaFila {
 export async function marcaAplicada(ex: Ejecutor): Promise<MarcaAplicadaFila | null> {
   return fila<MarcaAplicadaFila>(
     ex,
-    `SELECT m.id AS manual_id, m.nombre AS manual_nombre, im.version, im.nombre_comercial, im.eslogan,
+    `SELECT m.id AS manual_id, im.id AS version_id, m.nombre AS manual_nombre, im.version, im.nombre_comercial, im.eslogan,
             im.color_primario, im.color_secundario, im.color_fondo, im.color_texto, im.fuente_titulos, im.fuente_texto,
             im.radio_bordes, im.estilo_cabecera, im.logo_archivo, im.logo_negativo_archivo, im.isotipo_archivo,
             im.marca_agua_activa, im.marca_agua_posicion, im.marca_agua_opacidad, im.publicado_en

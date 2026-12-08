@@ -21,6 +21,7 @@ import { alcanceDe, tienePermiso } from '@/dominio/permisos';
 import { config } from '../config';
 import { enTransaccion, pool } from '../db';
 import * as repo from '../repos/agenda';
+import * as tasacionesRepo from '../repos/tasaciones';
 import * as auditoria from '../repos/auditoria';
 import * as crmRepo from '../repos/crm';
 import * as parametros from '../repos/parametros';
@@ -90,6 +91,8 @@ async function sinConflicto(cx: PoolConnection, agenteId: number, inicio: Date, 
   if (otra) {
     throw new ErrorApp(409, 'conflicto_horario', `Se pisa con la visita de ${otra.persona} a ${otra.codigo} (${horaAr(otra.inicio)} a ${horaAr(otra.fin)}). Elegí otro horario.`);
   }
+  const tasacion = await tasacionesRepo.superpuesta(cx, agenteId, inicio, fin, null);
+  if (tasacion) throw new ErrorApp(409, 'conflicto_horario', `Se pisa con la tasación de ${tasacion.codigo} (${horaAr(tasacion.inicio)} a ${horaAr(tasacion.fin)}). Elegí otro horario.`);
 }
 
 /**
@@ -156,8 +159,12 @@ export async function agenda(u: Usuario, f: { desde?: string | null; agenteId?: 
   const domingo = diasDeSemana(lunes)[6]!;
   const verTodos = a.tipo !== 'propios';
   const agenteId = verTodos ? (f.agenteId ?? null) : null;
-  const [visitas, equipo, motivos, duracionMin] = await Promise.all([
-    repo.entre(db, instanteAr(lunes, '00:00'), instanteAr(sumarDias(domingo, 1), '00:00'), a, agenteId),
+  const desde = instanteAr(lunes, '00:00');
+  const hasta = instanteAr(sumarDias(domingo, 1), '00:00');
+  const alcanceTasaciones = a.tipo === 'propios' ? { tipo: 'usuarios' as const, ids: [u.id] } : a;
+  const [visitas, tasaciones, equipo, motivos, duracionMin] = await Promise.all([
+    repo.entre(db, desde, hasta, a, agenteId),
+    tasacionesRepo.entre(db, desde, hasta, alcanceTasaciones, agenteId),
     repo.agentesAgenda(db),
     repo.motivosCancelacion(db),
     parametros.leer(db, PARAM.duracion, 45),
@@ -166,11 +173,12 @@ export async function agenda(u: Usuario, f: { desde?: string | null; agenteId?: 
     desde: lunes,
     hasta: domingo,
     visitas: visitas.map((v) => conPuede(a, v)),
+    tasaciones,
     equipo: equipo.map(({ id, nombre }) => ({ id, nombre })),
     motivos,
     agenteId,
     duracionMin,
-    puede: { verTodos, paraOtros: tienePermiso(u, 'oportunidades.asignar') },
+    puede: { verTodos, paraOtros: tienePermiso(u, 'oportunidades.asignar'), tasaciones: tienePermiso(u, 'tasaciones.gestionar') },
   };
 }
 

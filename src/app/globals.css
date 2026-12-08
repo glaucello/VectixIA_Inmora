@@ -254,6 +254,8 @@ fieldset.grupo legend { font-size: 13px; font-weight: 500; color: var(--azul); p
   .main { padding: 16px 16px 24px; gap: 16px; }
   /* El título se oculta a la vista (ya está en la barra superior) pero sigue siendo el h1 para lectores de pantalla. */
   .bar .pt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* En una ficha (propiedad, tasación) el título es el dato principal: se ve también en el celular. */
+  .bar .ficha-cab .pt { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; font-size: 22px; }
   .seg { display: flex; }
   .seg button, .seg a { flex: 1; justify-content: center; }
   .srch { min-width: 0; flex: 1 1 100%; }
@@ -855,4 +857,74 @@ dialog.dlg .dlg-cuerpo form, dialog.dlg form .dlg-cuerpo { padding: 0; }
   .datos-enlace { grid-template-columns: 1fr; gap: 2px; }
   .datos-enlace dd { margin-bottom: 8px; }
   .pagina-seleccion { padding: 0 12px; margin: 20px auto; }
+}
+
+/* ── Tasaciones (bloque 8) ─────────────────────────────────────────────────── */
+/* En la agenda la tasación se distingue por la trama rayada (no solo por color). */
+.ag-visita.tasacion, .ag-item.tasacion, .ag-leyenda .tasacion::before {
+  border-color: var(--azul); border-style: solid;
+  background: repeating-linear-gradient(135deg, var(--blanco) 0 6px, color-mix(in srgb, var(--azul) 9%, var(--blanco)) 6px 12px);
+}
+.ag-visita.tasacion, .ag-item.tasacion { text-decoration: none; }
+a.ag-visita.tasacion:hover, a.ag-item.tasacion:hover { text-decoration: none; }
+div.ag-visita.tasacion, div.ag-item.tasacion { cursor: default; }
+.ag-visita.tasacion.informada, .ag-item.tasacion.informada { border-left-color: var(--pizarra); }
+
+.tas-resumen { display: flex; flex-direction: column; gap: 4px; border-left: 3px solid var(--cian); padding: 2px 0 2px 10px; font-size: 14px; color: var(--azul); }
+.tas-resumen > div:first-child { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tas-resumen .ln2 { align-self: flex-start; min-height: 32px; display: inline-flex; align-items: center; }
+
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tas-cols { grid-template-columns: minmax(0, 1fr) 300px; }
+.tabla-comp td { vertical-align: top; }
+.tabla-comp td:first-child { min-width: 200px; }
+.tabla-comp td:last-child .linkbtn { min-height: 36px; }
+.tabla-comp tr.excluido td { background: var(--gris-claro); }
+.tabla-comp tr.excluido td.num { color: var(--pizarra); }
+.aviso-fila { font-size: 12px; color: var(--azul); font-weight: 600; margin-top: 2px; }
+.in-ajuste { width: 72px; min-height: 36px; text-align: right; padding: 4px 8px; border: 1px solid var(--borde-campo); border-radius: 6px; font: inherit; font-variant-numeric: tabular-nums; background: var(--blanco); color: var(--azul); }
+.in-ajuste:focus-visible { outline: 3px solid var(--marca-foco, var(--cian)); outline-offset: 1px; }
+
+details.sugeridos { margin-top: 14px; border-top: 1px solid var(--borde-suave); padding-top: 4px; }
+details.sugeridos summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--azul); font-weight: 600; }
+.sugeridos .cand { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--azul); }
+.sugeridos .cand > span { min-width: 0; }
+.sugeridos .cand .btn { flex: none; }
+
+.avisos-acm { margin: 0 0 12px; padding: 10px 12px 10px 28px; border: 1px dashed var(--azul); border-radius: 8px; font-size: 13px; color: var(--azul); display: flex; flex-direction: column; gap: 2px; }
+.acm-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+.acm-stats > div { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.acm-stats dt { font-size: 12px; color: var(--pizarra); }
+.acm-stats dd { margin: 2px 0 0; font-weight: 600; color: var(--azul); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.acm-stats .central { border: 2px solid var(--azul); }
+.propuesta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.propuesta > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borde); }
+.propuesta span { font-size: 12px; color: var(--pizarra); }
+.propuesta b { font: 600 18px var(--titulo); color: var(--azul); font-variant-numeric: tabular-nums; }
+.propuesta .sug { background: var(--azul); border-color: var(--azul); }
+.propuesta .sug span, .propuesta .sug b { color: var(--blanco); }
+
+.form-valores { display: flex; flex-direction: column; gap: 14px; }
+.form-valores fieldset { gap: 14px; min-width: 0; }
+.form-valores .valores input { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.informes li { font-size: 14px; }
+
+@media (max-width: 1023px) { .tas-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .acm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .acm-stats .central { grid-column: 1 / -1; order: -1; }
+  .propuesta { grid-template-columns: minmax(0, 1fr); }
+  .propuesta > div { flex-direction: row; justify-content: space-between; align-items: baseline; }
+  .sugeridos .cand { flex-direction: column; align-items: flex-start; }
+  /* En el celular cada comparable es una tarjeta: sin desplazamiento lateral. */
+  .tabla-comp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabla-comp, .tabla-comp tbody { display: block; }
+  .tabla-comp tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--borde-suave); }
+  .tabla-comp td { display: block; border: 0; padding: 0; min-width: 0; }
+  .tabla-comp td:first-child { grid-column: 1 / -1; min-width: 0; }
+  .tabla-comp td.num { text-align: left; }
+  .tabla-comp td.num::before { content: attr(data-etiqueta); display: block; font-size: 12px; color: var(--pizarra); font-weight: 400; }
+  .tabla-comp td:last-child:not(.num) { grid-column: 1 / -1; }
+  .tabla-comp tr.excluido { background: var(--gris-claro); }
+  .tabla-comp .in-ajuste { min-height: 44px; width: 96px; text-align: left; }
 }

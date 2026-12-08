@@ -137,6 +137,8 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                 onInteraccion={() => setInteraccion({ op: o.id })}
                 onVisita={f.puede.visitas && o.embudo === 'demanda' ? () => setVisita({ op: o.id, propiedad: o.propiedad ? { id: o.propiedad.id, titulo: o.propiedad.codigo, detalle: '' } : null }) : null}
                 contacto={contacto}
+                tasacion={f.tasacion}
+                usuarioId={usuarioId}
               />
             ))}
             {cerradas.length > 0 && (
@@ -154,6 +156,7 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                     onInteraccion={() => setInteraccion({ op: o.id })}
                     onVisita={null}
                     contacto={contacto}
+                    usuarioId={usuarioId}
                   />
                 ))}
               </details>

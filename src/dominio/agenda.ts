@@ -1,6 +1,7 @@
 // Agenda de visitas y propiedades enviadas (M4, Fase 2 bloque 7). Reglas puras: las usan el
 // servidor, las pantallas y las pruebas. Las fechas se muestran y se eligen en hora argentina
 // (UTC−3 todo el año, sin horario de verano) y se guardan en UTC.
+import type { TasacionAgenda } from './tasaciones';
 import type { TarjetaPortal } from './portal-busqueda';
 
 // ── Hora argentina ───────────────────────────────────────────────────────────
@@ -113,11 +114,14 @@ export interface DatosAgenda {
   desde: string;
   hasta: string;
   visitas: Visita[];
+  /** Visitas de tasación del equipo (se gestionan en Tasaciones). */
+  tasaciones: TasacionAgenda[];
   equipo: { id: number; nombre: string }[];
   motivos: { id: number; nombre: string }[];
   agenteId: number | null;
   duracionMin: number;
-  puede: { verTodos: boolean; paraOtros: boolean };
+  /** tasaciones: si puede abrir la tasación (si no, solo ve el horario ocupado). */
+  puede: { verTodos: boolean; paraOtros: boolean; tasaciones: boolean };
 }
 
 // ── Propiedades enviadas ─────────────────────────────────────────────────────
