@@ -8,7 +8,7 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 
 - **Fase 0 (definición): terminada** el 06/12/2026. Bocetos aprobados en [fase0/pantallas](fase0/pantallas/README.md).
 - **Fase 1 (fundaciones): terminada**, salvo la demo en el VPS (todavía no contratado). Inicio de sesión con verificación en dos pasos, roles y permisos en tablas, marca, cola de trabajos y correos, cuentas del portal, Docker y respaldos cifrados.
-- **Fase 2 (inventario y portal): en curso.** Bloque 1 hecho: maestros (tipos de propiedad, características, motivos), ubicaciones oficiales de Georef y dólar MEP automático. Bloque 2 hecho: inventario (listado con filtros según el alcance de cada rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados con historial, historial de precios y ubicación pública aproximada). Bloque 3 hecho: importación de cartera desde Excel (.xlsx) o CSV con la plantilla propia (se descarga en la pantalla), revisión fila por fila con errores y advertencias (tipos, ubicaciones y captadores desconocidos, direcciones repetidas) y confirmación en un segundo paso; lee los archivos sin librerías externas. Bloque 4 hecho: fotos y planos en la ficha (WebP en 3 tamaños con sharp, sin GPS ni datos de la cámara, marca de agua de la identidad de marca, portada, orden y texto alternativo; el portal solo sirve fotos de propiedades publicadas) y control de llaves (llaveros por propiedad, retiro con responsable y devolución prevista, entrega al propietario, extravío, historial, tablero de llaves afuera y aviso único del worker cuando una llave no vuelve a tiempo). Bloque 5 hecho: portal público en la raíz del sitio (inicio, `/buscar` con filtros, lista y mapa sincronizados con clustering, ficha `/propiedad/p-0001-…` con galería, planos, video y 360° embebidos, área aproximada en el mapa, WhatsApp con el código prellenado, SEO con sitemap y robots, y vistas y clics anónimos) e ingreso con Google para las cuentas del portal. El panel del equipo entra por `/login` y sigue en `/panel`. Las secciones que faltan muestran "En construcción".
+- **Fase 2 (inventario y portal): en curso.** Bloque 1 hecho: maestros (tipos de propiedad, características, motivos), ubicaciones oficiales de Georef y dólar MEP automático. Bloque 2 hecho: inventario (listado con filtros según el alcance de cada rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados con historial, historial de precios y ubicación pública aproximada). Bloque 3 hecho: importación de cartera desde Excel (.xlsx) o CSV con la plantilla propia (se descarga en la pantalla), revisión fila por fila con errores y advertencias (tipos, ubicaciones y captadores desconocidos, direcciones repetidas) y confirmación en un segundo paso; lee los archivos sin librerías externas. Bloque 4 hecho: fotos y planos en la ficha (WebP en 3 tamaños con sharp, sin GPS ni datos de la cámara, marca de agua de la identidad de marca, portada, orden y texto alternativo; el portal solo sirve fotos de propiedades publicadas) y control de llaves (llaveros por propiedad, retiro con responsable y devolución prevista, entrega al propietario, extravío, historial, tablero de llaves afuera y aviso único del worker cuando una llave no vuelve a tiempo). Bloque 5 hecho: portal público en la raíz del sitio (inicio, `/buscar` con filtros, lista y mapa sincronizados con clustering, ficha `/propiedad/p-0001-…` con galería, planos, video y 360° embebidos, área aproximada en el mapa, WhatsApp con el código prellenado, SEO con sitemap y robots, y vistas y clics anónimos) e ingreso con Google para las cuentas del portal. Bloque 6 hecho: CRM (consultas del portal, de la API de entrada y cargadas a mano → personas sin duplicar por correo o teléfono → oportunidades en los embudos de Demanda y Captación con tablero Kanban, asignación automática por captador, reglas o rotativa, ficha 360 con línea de tiempo, "qué busca", tareas, plazo de primera respuesta vigilado por el worker, avisos en la campana y panel con lo pendiente y el embudo de 30 días), formularios "Consultar" y "Pedir visita" en la ficha y la página `/tasar`. El panel del equipo entra por `/login` y sigue en `/panel`. Las secciones que faltan muestran "En construcción".
 
 ## Arrancar en la PC
 
@@ -20,6 +20,8 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 6. `pnpm dev` y entrar a http://127.0.0.1:3010. En el primer ingreso se configura la verificación en dos pasos.
 
 Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la vacía y la recrea), `pnpm typecheck`, `pnpm lint`.
+
+Plan de prueba: [pruebas/plan-de-prueba.html](pruebas/plan-de-prueba.html), con la marca VectixIA (abre solo, sin conexión; se imprime a PDF). Casos por módulo, estado y registro de defectos. Los casos están en `pruebas/plan-de-prueba.ts`; después de editarlos: `node pruebas/plan-de-prueba.ts`.
 
 Correos y cola: `pnpm worker` procesa la cola de trabajos. Sin SMTP configurado, en la PC cada correo queda como archivo `.eml` en `uploads/correos-locales`.
 
@@ -67,6 +69,13 @@ Respaldos: el contenedor `respaldo` hace uno por día a `RESPALDO_HORA` (03:00, 
 
 La base no publica puertos y vive en una red interna de Docker sin salida a internet; la app solo escucha en 127.0.0.1 (en el VPS entra por Caddy con HTTPS). En producción sin SMTP los correos no se mandan: quedan con error en `correos_enviados`.
 
+CRM y API de entrada: las consultas llegan del portal (ficha y `/tasar`, con campo trampa contra robots y un máximo de 5 por hora por conexión), de la API de entrada o cargadas a mano. **Asignación y plazos** (permiso `crm.reglas`) define las reglas y el plazo de primera respuesta (60 minutos por defecto); el worker revisa el plazo cada minuto, crea una tarea, avisa y, si se configura, reasigna. **Integraciones** (permiso `integraciones.gestionar`) crea los tokens para n8n o Zernio: el token se muestra una sola vez y en la base queda solo su hash. Uso:
+
+- `POST /api/v1/entrada/consultas`: consulta nueva (crea o reusa persona y oportunidad, asigna y avisa). Responde 201 si la oportunidad es nueva y 200 si se sumó a una abierta.
+- `POST /api/v1/entrada/interacciones`: mensaje en la línea de tiempo de una persona existente (404 si no hay nadie con ese correo o teléfono). Un mensaje saliente cuenta como primera respuesta.
+- Cabeceras: `Authorization: Bearer inm_…` y, para reintentos seguros, `Idempotency-Key` (la misma clave devuelve la misma respuesta sin duplicar). Hasta 60 pedidos por minuto por token. `externo_id` evita duplicar el mismo mensaje.
+- Probada con datos simulados; todavía no se conectó a un WhatsApp real.
+
 ## Contenido
 
 | Ruta | Qué es |
@@ -75,7 +84,7 @@ La base no publica puertos y vive en una red interna de Docker sin salida a inte
 | `VectixIA_Inmora_Plan_Detallado_v1.2.docx` | Plan en Word, versión vigente (v1.0 y v1.1 se conservan como historial) |
 | `Alcance_Funcional_Plataforma_Inmobiliaria-v2.docx` | Alcance funcional v1.3, vigente |
 | `versiones_anteriores/` | Alcance v1.1 original, Alcance v1.2 y el Plan de Desarrollo original |
-| [db/](db/README.md) | Migraciones MySQL 8 (12 archivos, 130 tablas), pruebas del DDL y script de validación |
+| [db/](db/README.md) | Migraciones MySQL 8 (14 archivos, 130 tablas), pruebas del DDL y script de validación |
 | `src/` | Aplicación Next.js: `app` (pantallas y API), `server` (servicios, repositorios, seguridad), `dominio` (reglas puras: permisos, tokens de marca, tema) |
 | `tests/` | Pruebas unitarias y de integración (Vitest) |
 | `scripts/` | Migraciones, alta del primer administrador, worker de la cola, `.env.local`, `.env.docker` y bases locales |

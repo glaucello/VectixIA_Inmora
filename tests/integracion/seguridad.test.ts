@@ -17,13 +17,18 @@ const METODOS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 const ROLES = ['admin', 'gerencia', 'agente', 'tasador', 'administracion', 'soporte'] as const;
 type ClaveRol = (typeof ROLES)[number];
 
-/** Rutas públicas o del flujo de acceso: auth y salud tienen sus pruebas en auth.test.ts; el logo público, en marca.test.ts. */
-const PUBLICAS = /\/api\/v1\/(auth\/|salud\/|marca\/logo\/|portal\/)/;
+/**
+ * Rutas públicas o del flujo de acceso: auth y salud tienen sus pruebas en auth.test.ts; el logo público,
+ * en marca.test.ts; la API de entrada (token Bearer, sin sesión), en crm.test.ts.
+ */
+const PUBLICAS = /\/api\/v1\/(auth\/|salud\/|marca\/logo\/|portal\/|entrada\/)/;
 /** Rutas que piden sesión sin permiso en el handler; el servicio aplica el permiso indicado. */
 const PERMISO_EN_SERVICIO: Record<string, Permiso | 'sesion'> = {
   'cuenta/clave POST': 'sesion',
   'cotizaciones GET': 'sesion',
   'maestros GET': 'sesion',
+  'notificaciones GET': 'sesion',
+  'notificaciones/leidas POST': 'sesion',
   'ubicaciones GET': 'sesion',
   'yo GET': 'sesion',
 };

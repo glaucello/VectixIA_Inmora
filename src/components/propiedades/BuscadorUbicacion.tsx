@@ -9,7 +9,19 @@ import { api } from '@/lib/api';
  * Autocompletar de ubicaciones (combobox accesible): se escribe "Palermo", se elige "Palermo, CABA".
  * Solo ofrece las activas y nunca una provincia sola.
  */
-export function BuscadorUbicacion({ inicial, error, onCambio }: { inicial: { id: number; ruta: string } | null; error?: string; onCambio: (id: number | null) => void }) {
+export function BuscadorUbicacion({
+  inicial,
+  error,
+  onCambio,
+  etiqueta = 'Ubicación',
+  opcional = false,
+}: {
+  inicial: { id: number; ruta: string } | null;
+  error?: string;
+  onCambio: (id: number | null, ruta?: string) => void;
+  etiqueta?: string;
+  opcional?: boolean;
+}) {
   const id = useId();
   const [texto, setTexto] = useState(inicial?.ruta ?? '');
   const [elegida, setElegida] = useState(inicial);
@@ -40,14 +52,14 @@ export function BuscadorUbicacion({ inicial, error, onCambio }: { inicial: { id:
     setElegida({ id: u.id, ruta: u.ruta });
     setTexto(u.ruta);
     setAbierto(false);
-    onCambio(u.id);
+    onCambio(u.id, u.ruta);
   };
   const visible = abierto && texto.trim().length >= 2 && texto !== elegida?.ruta;
   const descr = [`${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(' ');
 
   return (
     <div className="fld combo">
-      <label htmlFor={id}>Ubicación</label>
+      <label htmlFor={id}>{etiqueta}</label>
       <input
         id={id}
         role="combobox"
@@ -58,7 +70,7 @@ export function BuscadorUbicacion({ inicial, error, onCambio }: { inicial: { id:
         aria-invalid={error ? true : undefined}
         aria-describedby={descr}
         autoComplete="off"
-        required
+        required={!opcional}
         value={texto}
         placeholder="Barrio o localidad: Palermo, Pilar, Funes…"
         onChange={(e) => {

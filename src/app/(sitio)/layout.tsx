@@ -34,6 +34,7 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
           <Link href="/buscar?op=venta">Comprar</Link>
           <Link href="/buscar?op=alquiler">Alquilar</Link>
           <Link href="/buscar?op=alquiler_temporario">Temporarios</Link>
+          <Link href="/tasar">Tasá tu propiedad</Link>
         </nav>
         <div className="sitio-cuenta">
           {cuenta ? (
@@ -61,7 +62,7 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
           {datos.textoLegal && <p className="note">{datos.textoLegal}</p>}
         </div>
         <div className="note">
-          © {anio} {tema.nombreComercial} · <Link href="/login">Acceso del equipo</Link> · Desarrollado por VectixIA Inmora
+          © {anio} {tema.nombreComercial} · <Link href="/tasar">Tasá tu propiedad</Link> · <Link href="/login">Acceso del equipo</Link> · Desarrollado por VectixIA Inmora
         </div>
       </footer>
     </div>

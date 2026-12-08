@@ -11,6 +11,8 @@ export function menuPara(u: { permisos: PermisosEfectivos }): ItemMenu[] {
     { href: '/captacion', etiqueta: 'Embudo de captación', corta: 'Captación', icono: 'captacion', visible: tienePermiso(u, 'oportunidades.ver') },
     { href: '/agenda', etiqueta: 'Agenda', corta: 'Agenda', icono: 'agenda', visible: tienePermiso(u, 'visitas.gestionar') },
     { href: '/personas', etiqueta: 'Personas', corta: 'Personas', icono: 'personas', visible: tienePermiso(u, 'personas.ver') },
+    { href: '/asignacion', etiqueta: 'Asignación y plazos', corta: 'Asignación', icono: 'asignacion', soloEscritorio: true, visible: tienePermiso(u, 'crm.reglas') },
+    { href: '/integraciones', etiqueta: 'Integraciones', corta: 'Integraciones', icono: 'integraciones', soloEscritorio: true, visible: tienePermiso(u, 'integraciones.gestionar') },
     { href: '/marca', etiqueta: 'Identidad de marca', corta: 'Marca', icono: 'marca', soloEscritorio: true, visible: tienePermiso(u, 'marca.editar') },
     { href: '/maestros', etiqueta: 'Maestros y dólar', corta: 'Maestros', icono: 'maestros', soloEscritorio: true, visible: tienePermiso(u, 'maestros.editar') },
     { href: '/usuarios', etiqueta: 'Usuarios y roles', corta: 'Usuarios', icono: 'usuarios', soloEscritorio: true, visible: tienePermiso(u, 'usuarios.gestionar') },

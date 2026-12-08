@@ -32,6 +32,19 @@ export const PLANTILLAS = {
     boton: { texto: 'Recuperar mi contraseña', url: '{{enlace}}' },
     variables: ['enlace'],
   },
+  'crm.consulta_nueva': {
+    asunto: 'Nueva consulta de {{persona}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\nTe asignamos una consulta nueva de {{persona}} ({{canal}}): {{detalle}}.\n\n{{mensaje}}\n\nRespondé antes de {{vence}} para cumplir el plazo de primera respuesta.',
+    boton: { texto: 'Abrir la ficha', url: '{{enlace}}' },
+    variables: ['nombre', 'persona', 'canal', 'detalle', 'mensaje', 'vence', 'enlace'],
+  },
+  'crm.sla_vencido': {
+    asunto: 'Sin respuesta: {{persona}} espera desde hace {{minutos}} minutos',
+    cuerpo: 'Hola {{nombre}}:\n\nLa consulta de {{persona}} todavía no tuvo primer contacto y pasó el plazo de {{minutos}} minutos. {{accion}}',
+    boton: { texto: 'Abrir la ficha', url: '{{enlace}}' },
+    variables: ['nombre', 'persona', 'minutos', 'accion', 'enlace'],
+  },
   'sistema.prueba': {
     asunto: 'Correo de prueba de {{marca}}',
     cuerpo: 'Hola:\n\nEste es un correo de prueba. Si lo estás leyendo, el envío de correos de {{marca}} funciona.',

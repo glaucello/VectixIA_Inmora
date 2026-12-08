@@ -1,0 +1,447 @@
+// Genera pruebas/plan-de-prueba.html: el Plan de Prueba de VectixIA Inmora con la marca VectixIA.
+// node pruebas/plan-de-prueba.ts
+// Los casos viven acá abajo (CASOS). Al terminar cada bloque se agregan sus casos y se actualiza el estado.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const RAIZ = join(AQUI, '..');
+
+const VERSION = '0.1';
+const FECHA = '8 de diciembre de 2026';
+
+type Cobertura = 'auto' | 'manual' | 'ambas';
+type Estado = 'ok' | 'pendiente' | 'falla' | 'futuro';
+type Prioridad = 'Alta' | 'Media' | 'Baja';
+
+interface Caso {
+  id: string;
+  titulo: string;
+  rol: string;
+  pasos: string[];
+  esperado: string;
+  prioridad: Prioridad;
+  cobertura: Cobertura;
+  estado: Estado;
+  nota?: string;
+}
+
+interface Modulo {
+  clave: string;
+  nombre: string;
+  bloque: string;
+  resumen: string;
+  archivos?: string;
+  casos: Caso[];
+}
+
+const c = (id: string, titulo: string, rol: string, pasos: string[], esperado: string, prioridad: Prioridad, cobertura: Cobertura, estado: Estado, nota?: string): Caso =>
+  ({ id, titulo, rol, pasos, esperado, prioridad, cobertura, estado, nota });
+
+const MODULOS: Modulo[] = [
+  {
+    clave: 'ACC', nombre: 'Ingreso y seguridad', bloque: 'Fase 1',
+    resumen: 'Inicio de sesión con verificación en dos pasos, bloqueo por intentos, sesiones con renovación rotativa, CSRF y matriz de permisos de todas las rutas.',
+    archivos: 'tests/integracion/auth.test.ts · seguridad.test.ts · tests/unit/totp.test.ts, seguridad.test.ts, permisos.test.ts',
+    casos: [
+      c('ACC-01', 'Primer ingreso con alta del segundo factor', 'Admin', ['Entrar a /login con correo y clave.', 'Escanear el QR con una app de autenticación y cargar el código.', 'Guardar los códigos de recuperación.'], 'Queda la sesión abierta en /panel. Los códigos de recuperación se muestran una sola vez.', 'Alta', 'ambas', 'pendiente'),
+      c('ACC-02', 'Error de ingreso no revela si el correo existe', 'Visitante', ['Probar un correo inexistente.', 'Probar un correo válido con clave mala.'], 'El mensaje es idéntico en los dos casos.', 'Alta', 'auto', 'ok'),
+      c('ACC-03', 'Bloqueo tras 5 intentos fallidos', 'Cualquiera', ['Fallar la clave 5 veces.', 'Cargar la clave correcta.'], 'La cuenta queda bloqueada aunque la clave final sea correcta.', 'Alta', 'auto', 'ok'),
+      c('ACC-04', 'Código de verificación de un solo uso', 'Cualquiera', ['Ingresar con un código válido.', 'Cerrar sesión y repetir el mismo código.'], 'El código repetido se rechaza; uno nuevo se acepta. Un código de recuperación sirve una vez.', 'Alta', 'auto', 'ok'),
+      c('ACC-05', 'Renovación de sesión y robo de refresh', 'Cualquiera', ['Renovar la sesión.', 'Reusar el refresh anterior.'], 'Reusar un refresh ya rotado revoca toda la sesión. Dos pestañas a la vez no se cortan entre sí.', 'Alta', 'auto', 'ok'),
+      c('ACC-06', 'Cerrar sesión corta el acceso al instante', 'Cualquiera', ['Cerrar sesión.', 'Repetir un pedido a la API con la cookie anterior.'], '401.', 'Alta', 'auto', 'ok'),
+      c('ACC-07', 'Pedidos de otro origen (CSRF)', 'Cualquiera', ['Enviar una mutación con Origin ajeno o sin Origin.'], 'Se rechaza aunque la cookie sea válida.', 'Alta', 'auto', 'ok'),
+      c('ACC-08', 'Matriz de permisos de todas las rutas', 'Todos los roles', ['La prueba descubre cada ruta de /api/v1 y la llama sin sesión, con token falso y con cada rol.'], 'Ninguna ruta privada responde sin sesión; cada una exige su permiso.', 'Alta', 'auto', 'ok'),
+      c('ACC-09', 'Los cambios de rol rigen en el próximo pedido', 'Admin', ['Quitarle un permiso a un rol con una sesión abierta.', 'Repetir la acción con esa persona.'], '403 sin volver a iniciar sesión.', 'Media', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'USR', nombre: 'Usuarios y roles', bloque: 'Fase 1',
+    resumen: 'Invitación con contraseña temporal, roles del sistema y propios, desactivación y restablecimiento de acceso.',
+    archivos: 'tests/integracion/usuarios.test.ts · tests/unit/usuarios.test.ts',
+    casos: [
+      c('USR-01', 'Invitar a una persona con dos roles', 'Admin', ['Usuarios › Invitar.', 'Elegir Agente y Tasador.', 'Ingresar con la contraseña temporal.'], 'Obliga a elegir una contraseña propia y suma los permisos de los dos roles.', 'Alta', 'ambas', 'pendiente'),
+      c('USR-02', 'Nadie se quita el rol de admin', 'Admin', ['Editar el propio usuario y quitar Administrador.'], 'Se rechaza. Tampoco se puede desactivar al último admin.', 'Alta', 'auto', 'ok'),
+      c('USR-03', 'Desactivar corta las sesiones', 'Admin', ['Desactivar a un agente con sesión abierta.', 'El agente navega.'], 'El agente pierde el acceso en el siguiente pedido.', 'Alta', 'auto', 'ok'),
+      c('USR-04', 'Rol propio con alcance', 'Admin', ['Crear un rol con permisos de inventario y alcance "sucursal".', 'Asignarlo y probar.'], 'Ve solo lo de su sucursal. Un rol en uso no se borra.', 'Media', 'ambas', 'pendiente'),
+      c('USR-05', 'El agente no ve usuarios ni roles', 'Agente', ['Abrir /usuarios.'], 'No aparece en el menú; la API responde 403.', 'Media', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'MAR', nombre: 'Identidad de marca', bloque: 'Fase 1',
+    resumen: 'Varios manuales de marca, uno aplicado; colores con control de contraste, fuentes del catálogo y logos propios. La marca aplicada viste todo el sistema.',
+    archivos: 'tests/integracion/marca.test.ts · tests/unit/tokens-marca.test.ts, tema.test.ts',
+    casos: [
+      c('MAR-01', 'Contraste malo no se publica', 'Admin', ['Cargar un primario claro (p. ej. #F5D000).', 'Guardar y publicar.'], 'Se guarda el borrador pero publicar se bloquea con el motivo.', 'Alta', 'ambas', 'pendiente'),
+      c('MAR-02', 'Aplicar otro manual cambia todo el sistema', 'Admin', ['Publicar y aplicar un segundo manual.', 'Recorrer backoffice y portal.'], 'Colores, fuentes, bordes y logo cambian en todas las pantallas; solo hay uno aplicado.', 'Alta', 'manual', 'pendiente'),
+      c('MAR-03', 'Logos: tipo y proporción', 'Admin', ['Subir un PDF como logo.', 'Subir un isotipo muy alargado.'], 'Los dos se rechazan con el motivo.', 'Media', 'auto', 'ok'),
+      c('MAR-04', 'El agente no ve la marca', 'Agente', ['Abrir /marca.'], '403 y sin entrada en el menú.', 'Baja', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'OPS', nombre: 'Cola de trabajos, correos y respaldos', bloque: 'Fase 1',
+    resumen: 'Worker con reintentos, correos con la marca (en la PC quedan como .eml) y respaldos cifrados verificables.',
+    archivos: 'tests/integracion/portal.test.ts (cola) · respaldo.test.ts · tests/unit/correos.test.ts, respaldo.test.ts',
+    casos: [
+      c('OPS-01', 'Correo local sin SMTP', 'Sistema', ['Generar un correo (p. ej. consulta nueva).', 'Correr pnpm worker.'], 'Aparece el .eml en uploads/correos-locales con la marca aplicada.', 'Media', 'ambas', 'pendiente'),
+      c('OPS-02', 'Reintentos con espera creciente', 'Sistema', ['Forzar un error transitorio en un trabajo.'], 'Se reintenta con espera creciente; un error definitivo falla de una.', 'Media', 'auto', 'ok'),
+      c('OPS-03', 'Respaldo y restauración', 'Técnico', ['pnpm respaldar.', 'pnpm restaurar <archivo> --base inmora_restaurada.'], 'La base y los archivos quedan idénticos; sin la clave no se abre.', 'Alta', 'ambas', 'pendiente'),
+    ],
+  },
+  {
+    clave: 'MAE', nombre: 'Maestros, ubicaciones y dólar MEP', bloque: 'Fase 2 · bloque 1',
+    resumen: 'Tipos de propiedad, características y motivos; ubicaciones oficiales de Georef; cotización del dólar MEP con tres fuentes.',
+    archivos: 'tests/integracion/maestros.test.ts · tests/unit/maestros.test.ts',
+    casos: [
+      c('MAE-01', 'Nombre repetido sin importar acentos', 'Admin', ['Crear el tipo "Duplex" si existe "Dúplex".'], '409 con el mensaje; todo cambio queda auditado.', 'Media', 'auto', 'ok'),
+      c('MAE-02', 'Agregar barrio y renombrar', 'Admin', ['Agregar un sub-barrio.', 'Renombrar el barrio padre.'], 'Se rehace la ruta de toda la rama.', 'Media', 'auto', 'ok'),
+      c('MAE-03', 'Dólar MEP con fuentes caídas', 'Sistema', ['Simular la caída de DolarAPI, ArgentinaDatos y CriptoYa.'], 'Rige la última cotización y se avisa a quien edita maestros.', 'Media', 'auto', 'ok'),
+      c('MAE-04', 'Corrección manual del día', 'Admin', ['Maestros y dólar › Dólar MEP › corregir.'], 'La manual manda sobre la automática del mismo día y se puede quitar.', 'Baja', 'ambas', 'pendiente'),
+    ],
+  },
+  {
+    clave: 'INV', nombre: 'Inventario de propiedades', bloque: 'Fase 2 · bloque 2',
+    resumen: 'Listado con filtros según el alcance del rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados e historial de precios.',
+    archivos: 'tests/integracion/propiedades.test.ts · tests/unit/propiedades.test.ts',
+    casos: [
+      c('INV-01', 'Alta de una propiedad', 'Agente', ['Propiedades › Nueva.', 'Completar tipo, ubicación, operación y precio.'], 'Queda en borrador con código P-0001, a nombre del agente y con historial.', 'Alta', 'ambas', 'pendiente'),
+      c('INV-02', 'Cada agente ve solo las suyas', 'Agente', ['Ingresar con dos agentes distintos.'], 'Cada uno ve sus propiedades; administración ve todas sin editar.', 'Alta', 'auto', 'ok'),
+      c('INV-03', 'Publicar y dar de baja', 'Admin / Agente', ['Intentar publicar como agente.', 'Publicar como admin.', 'Dar de baja sin motivo.'], 'El agente no puede publicar; la baja exige motivo; todo queda en el historial.', 'Alta', 'auto', 'ok'),
+      c('INV-04', 'Cambio de precio con historial', 'Gerencia', ['Cambiar el precio de venta.'], 'Exige permiso; el historial muestra valor anterior, nuevo y quién.', 'Media', 'auto', 'ok'),
+      c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Marcar el pin exacto.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'pendiente'),
+    ],
+  },
+  {
+    clave: 'IMP', nombre: 'Importación de cartera', bloque: 'Fase 2 · bloque 3',
+    resumen: 'Excel (.xlsx) o CSV con la plantilla propia; revisión fila por fila y confirmación en un segundo paso.',
+    archivos: 'tests/integracion/importaciones.test.ts · tests/unit/importacion.test.ts',
+    casos: [
+      c('IMP-01', 'Importar una cartera real', 'Admin', ['Descargar la plantilla.', 'Completar 20 filas con errores a propósito.', 'Subir y revisar.'], 'Cada fila muestra sus errores y advertencias; no se crea nada hasta confirmar.', 'Alta', 'ambas', 'pendiente'),
+      c('IMP-02', 'Confirmar no se repite', 'Admin', ['Confirmar la importación.', 'Confirmar otra vez.'], 'Crea las filas listas, omite las de revisar y la segunda vez se rechaza.', 'Alta', 'auto', 'ok'),
+      c('IMP-03', 'Archivos inválidos', 'Admin', ['Subir un .xls viejo, un archivo vacío y uno sin columnas obligatorias.'], 'Cada caso se informa con el motivo.', 'Media', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'MED', nombre: 'Fotos, planos y control de llaves', bloque: 'Fase 2 · bloque 4',
+    resumen: 'Fotos en WebP sin GPS, con marca de agua, portada y orden; llaveros con retiro, devolución, extravío y aviso de vencidas.',
+    archivos: 'tests/integracion/medios-llaves.test.ts · tests/unit/imagenes.test.ts',
+    casos: [
+      c('MED-01', 'Subir fotos desde el celular', 'Agente', ['Desde el celular, abrir la ficha y subir 3 fotos.'], 'La primera queda de portada; se guardan sin GPS y con marca de agua.', 'Alta', 'ambas', 'pendiente'),
+      c('MED-02', 'Borrar la portada', 'Agente', ['Borrar la foto de portada.'], 'La siguiente pasa a ser portada y se borran los archivos.', 'Media', 'auto', 'ok'),
+      c('MED-03', 'Retiro y devolución de llave', 'Agente', ['Retirar una llave sin decir quién.', 'Retirarla bien con devolución prevista para ayer.'], 'Sin responsable se rechaza; la vencida aparece primero en el tablero y avisa una sola vez.', 'Alta', 'ambas', 'pendiente'),
+      c('MED-04', 'El portal no sirve fotos de no publicadas', 'Visitante', ['Pedir la URL de una foto de una propiedad en borrador.'], '404.', 'Alta', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'POR', nombre: 'Portal público', bloque: 'Fase 2 · bloque 5',
+    resumen: 'Inicio, búsqueda con filtros, lista y mapa con clustering, ficha con galería, WhatsApp, SEO, cuentas del portal e ingreso con Google.',
+    archivos: 'tests/integracion/portal-busqueda.test.ts · portal.test.ts · google.test.ts · tests/unit/portal-busqueda.test.ts',
+    casos: [
+      c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'pendiente'),
+      c('POR-02', 'Solo lo publicado, sin dirección', 'Visitante', ['Abrir una ficha.', 'Probar la URL de una propiedad en borrador.'], 'Nunca aparece la dirección exacta; la no publicada da 404.', 'Alta', 'auto', 'ok'),
+      c('POR-03', 'Ficha en el celular', 'Visitante', ['Abrir una ficha a 375 px.', 'Tocar WhatsApp.'], 'Galería y datos legibles sin desplazamiento horizontal; WhatsApp abre con el código prellenado.', 'Alta', 'manual', 'pendiente'),
+      c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'pendiente'),
+      c('POR-05', 'Ingreso con Google', 'Visitante', ['Continuar con Google.'], 'La primera vez crea la cuenta verificada; la siguiente entra a la misma.', 'Media', 'ambas', 'pendiente', 'Necesita GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en .env.local.'),
+      c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'pendiente'),
+    ],
+  },
+  {
+    clave: 'CRM', nombre: 'CRM: consultas, personas y oportunidades', bloque: 'Fase 2 · bloque 6',
+    resumen: 'Consultas del portal, de la API de entrada y cargadas a mano → personas sin duplicar → oportunidades en los embudos Demanda y Captación, con asignación automática, ficha 360, tareas, SLA de primera respuesta y avisos.',
+    archivos: 'tests/integracion/crm.test.ts · tests/unit/crm.test.ts',
+    casos: [
+      c('CRM-01', 'Consulta desde la ficha del portal', 'Visitante', ['Abrir una ficha publicada.', '"O dejanos tus datos" › completar y aceptar el consentimiento.'], 'Mensaje de éxito; se crea la persona y una oportunidad en Demanda asignada al captador, con aviso en la campana.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('CRM-02', 'Pedido de tasación desde /tasar', 'Visitante', ['Abrir /tasar.', 'Completar tipo, dirección y datos.'], 'Oportunidad en el embudo Captación, etapa inicial, con el mensaje armado.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('CRM-03', 'La misma persona escrita distinto no se duplica', 'Visitante / Agente', ['Consultar con "221 555-0101".', 'Consultar otra vez con "+54 9 221 5550101".'], 'Una sola persona; la segunda consulta se suma a la oportunidad abierta. A mano: "Ya existe…".', 'Alta', 'ambas', 'ok'),
+      c('CRM-04', 'Robots y abuso', 'Visitante', ['Completar el campo trampa.', 'Enviar 6 consultas en una hora.'], 'El robot recibe "ok" sin guardar nada; la sexta consulta se rechaza.', 'Alta', 'auto', 'ok'),
+      c('CRM-05', 'Tablero Kanban de Demanda y Captación', 'Agente', ['Abrir /captacion.', 'Mover una tarjeta a "Tasación agendada".'], 'La tarjeta cambia de columna, queda en el historial y cuenta como primer contacto. El tablero no desborda la página.', 'Alta', 'ambas', 'ok', 'Verificado a 1280 px el 08/12/2026.'),
+      c('CRM-06', 'Perdida exige motivo', 'Agente', ['Mover a Perdida sin motivo.'], 'Pide el motivo; sin motivo no se mueve.', 'Media', 'ambas', 'pendiente'),
+      c('CRM-07', 'Alcance: otro agente no la ve', 'Agente', ['Abrir la ficha de una persona de otro agente por URL.'], '404 (no revela que existe).', 'Alta', 'auto', 'ok'),
+      c('CRM-08', 'Reasignar solo con permiso', 'Agente / Admin', ['Como agente, intentar reasignar.', 'Como admin, reasignar.'], 'El agente no tiene la opción; el admin sí y el nuevo responsable recibe el aviso.', 'Alta', 'auto', 'ok'),
+      c('CRM-09', 'Ficha 360', 'Agente', ['Abrir una persona.', 'Registrar una llamada saliente.', 'Agregar qué busca.'], 'Datos, consentimientos, línea de tiempo y consultas; la llamada marca primer contacto; WhatsApp abre wa.me con el número normalizado.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('CRM-10', 'SLA de primera respuesta', 'Sistema', ['Dejar una consulta sin responder más allá del plazo.', 'Correr pnpm worker.'], 'Se crea una sola tarea de seguimiento y se avisa; el primer contacto la cierra.', 'Alta', 'ambas', 'pendiente', 'Requiere el worker corriendo.'),
+      c('CRM-11', 'Panel con lo pendiente', 'Agente / Admin', ['Abrir /panel en escritorio y en celular.'], 'KPIs, consultas sin responder con el semáforo del plazo, tareas y embudo de 30 días.', 'Media', 'manual', 'ok', 'Verificado en escritorio y 375 px el 08/12/2026.'),
+      c('CRM-12', 'Reglas de asignación', 'Admin', ['Asignación y plazos › agregar una regla por canal sin responsable.', 'Completar el responsable y guardar.'], 'Sin responsable avisa al lado de la regla; guardada, las consultas de ese canal van a esa persona. El agente no la ve.', 'Alta', 'ambas', 'ok'),
+      c('CRM-13', 'API de entrada (n8n, Zernio)', 'Integración', ['Integraciones › crear token.', 'POST /api/v1/entrada/consultas con Bearer.', 'Repetir con la misma Idempotency-Key.', 'Revocar el token.'], '201 la primera vez, la misma respuesta sin duplicar al repetir, 401/403 sin token o sin alcance, 401 revocado. El token se muestra una sola vez.', 'Alta', 'ambas', 'ok', 'Probado con datos simulados; Zernio real todavía no.'),
+      c('CRM-14', 'WhatsApp saliente por la API cumple el SLA', 'Integración', ['POST /api/v1/entrada/interacciones con un mensaje saliente.'], 'Se agrega a la línea de tiempo y marca primer contacto; los repetidos no se duplican.', 'Alta', 'auto', 'ok'),
+      c('CRM-15', 'Campana de avisos', 'Agente', ['Recibir una consulta nueva.', 'Abrir la campana.'], 'Muestra el aviso con enlace a la ficha; al abrirla quedan leídos. No se sale de la pantalla.', 'Media', 'manual', 'ok'),
+    ],
+  },
+  {
+    clave: 'AGE', nombre: 'Agenda, enviadas, tasación y app del agente', bloque: 'Fase 2 · bloque 7 y siguientes',
+    resumen: 'Se completan al construir cada bloque. Quedan listados para tener el alcance a la vista.',
+    casos: [
+      c('AGE-01', 'Agendar visita con detección de conflictos', 'Agente', ['Agendar dos visitas superpuestas.'], 'Avisa el conflicto; confirmación por correo y recordatorio.', 'Alta', 'ambas', 'futuro'),
+      c('AGE-02', 'Encuesta y devolución post-visita', 'Agente', ['Cerrar una visita con interés 1–5 y nota.'], 'Queda en la línea de tiempo; la devolución para el dueño va sin datos del interesado.', 'Alta', 'ambas', 'futuro'),
+      c('AGE-03', 'Propiedades enviadas con link firmado', 'Agente / Interesado', ['Enviar una selección.', 'Abrir el link y marcar "quiero visitar".'], 'Se registra la apertura y la reacción en la oportunidad.', 'Alta', 'ambas', 'futuro'),
+      c('AGE-04', 'Tasación con ACM e informe PDF', 'Tasador', ['Cargar comparables propios y externos.', 'Generar el informe.'], 'Valores mínimo/sugerido/máximo y PDF con la marca; la oportunidad pasa a "Tasada".', 'Alta', 'ambas', 'futuro'),
+      c('AGE-05', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
+    ],
+  },
+];
+
+interface Defecto { id: string; caso: string; descripcion: string; severidad: 'Crítica' | 'Alta' | 'Media' | 'Baja'; estado: 'Corregido' | 'Abierto'; }
+
+const DEFECTOS: Defecto[] = [
+  { id: 'D-01', caso: 'CRM-13', descripcion: 'El vencimiento del token en Integraciones no mostraba el año.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-02', caso: 'CRM-09', descripcion: 'La consulta entrante aparecía como "Nota" en la línea de tiempo.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-03', caso: 'CRM-02', descripcion: 'El mensaje de la tasación decía "un/a casa".', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-04', caso: 'CRM-15', descripcion: 'El menú de la campana en la barra lateral podía salirse por abajo de la pantalla.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-05', caso: 'CRM-12', descripcion: 'El error de una regla sin responsable seguía visible después de quitarla.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-06', caso: 'CRM-14', descripcion: 'Un WhatsApp saliente recibido por la API no marcaba el primer contacto.', severidad: 'Alta', estado: 'Corregido' },
+  { id: 'D-07', caso: '—', descripcion: 'Abierto como 127.0.0.1:3010, el modo desarrollo bloquea sus recursos y los formularios no funcionan; con localhost:3010 sí. Solo afecta a la PC.', severidad: 'Media', estado: 'Abierto' },
+];
+
+// ——— Render ———
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const b64 = (ruta: string) => readFileSync(join(RAIZ, ruta)).toString('base64');
+const fuente = (familia: string, peso: number, archivo: string) =>
+  `@font-face{font-family:'${familia}';font-weight:${peso};font-style:normal;font-display:swap;src:url(data:font/ttf;base64,${b64('public/fonts/' + archivo)}) format('truetype')}`;
+
+const ESTADO: Record<Estado, [string, string]> = {
+  ok: ['Aprobado', 'ok'], pendiente: ['Por ejecutar', 'pend'], falla: ['Falla', 'falla'], futuro: ['Bloque futuro', 'fut'],
+};
+const COBERTURA: Record<Cobertura, string> = { auto: 'Automatizada', manual: 'Manual', ambas: 'Automatizada + manual' };
+
+const todos = MODULOS.flatMap((m) => m.casos);
+const cuenta = (e: Estado) => todos.filter((x) => x.estado === e).length;
+const vigentes = todos.filter((x) => x.estado !== 'futuro').length;
+
+const filaModulo = (m: Modulo) => {
+  const v = m.casos.filter((x) => x.estado !== 'futuro');
+  const ok = v.filter((x) => x.estado === 'ok').length;
+  const pct = v.length ? Math.round((ok / v.length) * 100) : 0;
+  return `<tr><td><a href="#${m.clave}">${m.clave}</a></td><td>${esc(m.nombre)}</td><td>${esc(m.bloque)}</td><td class="num">${m.casos.length}</td>
+<td><div class="barra" role="img" aria-label="${ok} de ${v.length} aprobados"><span style="width:${pct}%"></span></div><span class="barra-num">${v.length ? `${ok}/${v.length}` : '—'}</span></td></tr>`;
+};
+
+const tarjetaCaso = (k: Caso) => `<article class="caso">
+<header><span class="id">${k.id}</span><h4>${esc(k.titulo)}</h4><span class="chip ${ESTADO[k.estado][1]}">${ESTADO[k.estado][0]}</span></header>
+<dl class="meta"><div><dt>Rol</dt><dd>${esc(k.rol)}</dd></div><div><dt>Prioridad</dt><dd>${k.prioridad}</dd></div><div><dt>Cobertura</dt><dd>${COBERTURA[k.cobertura]}</dd></div></dl>
+<div class="cuerpo-caso"><div><h5>Pasos</h5><ol>${k.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></div>
+<div><h5>Resultado esperado</h5><p>${esc(k.esperado)}</p>${k.nota ? `<p class="nota">${esc(k.nota)}</p>` : ''}</div></div>
+</article>`;
+
+const seccionModulo = (m: Modulo, i: number) => `<section class="modulo" id="${m.clave}">
+<div class="mod-cab"><span class="mod-num">${i + 5}</span><div><h2 class="mod-tit">${esc(m.nombre)}</h2><p class="bloque">${esc(m.bloque)} · ${m.casos.length} casos</p></div></div>
+<p class="resumen">${esc(m.resumen)}</p>
+${m.archivos ? `<p class="archivos"><span>Pruebas automáticas:</span> <code>${esc(m.archivos)}</code></p>` : ''}
+${m.casos.map(tarjetaCaso).join('\n')}
+</section>`;
+
+const CSS = `
+${fuente('Sora', 600, 'Sora-SemiBold.ttf')}
+${fuente('Sora', 700, 'Sora-Bold.ttf')}
+${fuente('Inter', 400, 'Inter_18pt-Regular.ttf')}
+${fuente('Inter', 600, 'Inter_18pt-SemiBold.ttf')}
+:root{--azul:#142B4A;--cian:#16B8D4;--cian-texto:#0F8194;--fondo:#F1F5F9;--texto:#334155;--suave:#667180;--borde:#D5D9DE;--azul-suave:#E8EAED;
+--ok:#16794A;--ok-fondo:#E3F4EA;--pend:#8A5A00;--pend-fondo:#FFF3D6;--falla:#B42318;--falla-fondo:#FDE7E5;--fut:#475569;--fut-fondo:#E9EEF4}
+*{box-sizing:border-box}
+html{background:var(--fondo)}
+body{margin:0;color:var(--texto);font:400 15px/1.6 Inter,Arial,sans-serif}
+a{color:var(--cian-texto)}
+a:focus-visible{outline:3px solid #129BB2;outline-offset:2px}
+h1,h2,h3,h4{font-family:Sora,Arial,sans-serif;color:var(--azul);line-height:1.25;margin:0}
+.hoja{max-width:1040px;margin:0 auto;padding:0 32px 64px}
+.portada{background:var(--azul);color:#fff;position:relative;overflow:hidden}
+.portada .hoja{padding-top:40px;padding-bottom:56px}
+.portada img{height:40px;display:block}
+.portada .doc{margin:72px 0 8px;color:var(--cian);font:600 15px Sora,Arial}
+.portada h1{color:#fff;font-size:52px;letter-spacing:-.02em;max-width:12ch}
+.portada .bajada{margin:16px 0 40px;max-width:58ch;color:#D7E0EA;font-size:17px}
+.portada::after{content:'';position:absolute;right:-120px;top:-120px;width:420px;height:420px;border:56px solid var(--cian);border-radius:50%;opacity:.16}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden;max-width:820px}
+.ficha div{background:#1B3760;padding:14px 16px}
+.ficha dt{font-size:12.5px;color:#AFC0D3}.ficha dd{margin:2px 0 0;font:600 15px Sora,Arial;color:#fff}
+.franja{height:6px;background:var(--cian)}
+main section{margin-top:48px}
+h2{font-size:26px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--azul)}
+h2 small{font:400 15px Inter,Arial;color:var(--suave);margin-left:8px}
+p{max-width:75ch}
+.indice{columns:2;column-gap:40px;padding-left:20px}
+.indice li{margin:2px 0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:16px 18px;border-top:4px solid var(--azul)}
+.kpi.cian{border-top-color:var(--cian)}
+.kpi b{display:block;font:700 34px/1.1 Sora,Arial;color:var(--azul)}
+.kpi span{font-size:14px;color:var(--suave)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--borde);border-radius:10px;overflow:hidden;font-size:14.5px}
+th{background:var(--azul);color:#fff;text-align:left;font:600 13.5px Sora,Arial;padding:10px 12px}
+td{padding:9px 12px;border-top:1px solid var(--borde);vertical-align:top}
+tr:nth-child(even) td{background:#F8FAFC}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.barra{display:inline-block;width:120px;height:8px;background:var(--azul-suave);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:8px}
+.barra span{display:block;height:100%;background:var(--cian)}
+.barra-num{font-variant-numeric:tabular-nums;font-size:13.5px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:18px 20px}
+.panel h3{font-size:17px;margin-bottom:8px}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin:4px 0}
+.modulo{margin-top:56px}
+.mod-cab{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.mod-num{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--azul);color:#fff;font:700 15px Sora,Arial;flex:none}
+.mod-cab h2.mod-tit{font-size:22px;border:0;padding:0;margin:0}
+.bloque{margin:0;color:var(--suave);font-size:14px}
+.resumen{margin:6px 0 4px}
+.archivos{font-size:13.5px;color:var(--suave)}
+.archivos span{font-weight:600}
+code{font:13px Consolas,monospace;background:var(--azul-suave);padding:1px 5px;border-radius:4px;color:var(--azul)}
+.caso{background:#fff;border:1px solid var(--borde);border-left:4px solid var(--cian);border-radius:10px;padding:14px 18px;margin-top:12px;break-inside:avoid}
+.caso header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.caso .id{font:700 13.5px Sora,Arial;color:var(--cian-texto);flex:none}
+.caso h4{font-size:16.5px;flex:1;min-width:16ch}
+.chip{font:600 12.5px Inter,Arial;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--ok-fondo);color:var(--ok)}.chip.pend{background:var(--pend-fondo);color:var(--pend)}
+.chip.falla{background:var(--falla-fondo);color:var(--falla)}.chip.fut{background:var(--fut-fondo);color:var(--fut)}
+.meta{display:flex;gap:24px;flex-wrap:wrap;margin:6px 0 8px;font-size:13.5px}
+.meta div{display:flex;gap:6px}.meta dt{color:var(--suave)}.meta dd{margin:0;font-weight:600}
+.cuerpo-caso{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;border-top:1px solid var(--borde);padding-top:8px}
+h5{font:600 13.5px Sora,Arial;color:var(--azul);margin:0 0 4px}
+.cuerpo-caso ol{margin:0;padding-left:20px}.cuerpo-caso p{margin:0}
+.nota{margin-top:8px!important;font-size:13.5px;color:var(--suave);border-left:3px solid var(--cian);padding-left:8px}
+.sev{font-weight:600}
+.pie{margin-top:64px;padding-top:16px;border-top:1px solid var(--borde);font-size:13px;color:var(--suave);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:760px){.hoja{padding:0 18px 48px}.portada h1{font-size:36px}.ficha,.kpis{grid-template-columns:1fr 1fr}.dos,.cuerpo-caso{grid-template-columns:1fr}.indice{columns:1}
+table{display:block;overflow-x:auto}}
+@media print{html{background:#fff}.portada{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:page}
+th,.chip,.mod-num,.barra span,.kpi,.franja{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.modulo{break-before:page}main section{margin-top:28px}a{color:inherit;text-decoration:none}@page{margin:16mm 14mm}}
+`;
+
+const html = `<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VectixIA Inmora · Plan de prueba v${VERSION}</title>
+<style>${CSS}</style>
+</head>
+<body>
+<header class="portada">
+<div class="hoja">
+<img src="data:image/png;base64,${b64('public/marca/logo-vectixia-blanco.png')}" alt="VectixIA">
+<p class="doc">Plan de prueba · versión ${VERSION}</p>
+<h1>VectixIA Inmora</h1>
+<p class="bajada">Qué se prueba, cómo y con qué resultado, módulo por módulo. Se actualiza al cerrar cada bloque de desarrollo.</p>
+<dl class="ficha">
+<div><dt>Fecha</dt><dd>${FECHA}</dd></div>
+<div><dt>Alcance</dt><dd>Fase 1 y Fase 2, bloques 1 a 6</dd></div>
+<div><dt>Ambiente</dt><dd>PC local</dd></div>
+<div><dt>Pruebas automáticas</dt><dd>348 en verde</dd></div>
+</dl>
+</div>
+</header>
+<div class="franja"></div>
+<main class="hoja">
+
+<section>
+<h2>Índice</h2>
+<ol class="indice">
+<li><a href="#objetivo">Objetivo y alcance</a></li>
+<li><a href="#estrategia">Estrategia y ambiente</a></li>
+<li><a href="#criterios">Criterios y severidades</a></li>
+<li><a href="#estado">Estado general</a></li>
+${MODULOS.map((m, i) => `<li value="${i + 5}"><a href="#${m.clave}">${esc(m.nombre)}</a></li>`).join('')}
+<li value="${MODULOS.length + 5}"><a href="#defectos">Registro de defectos</a></li>
+</ol>
+</section>
+
+<section id="objetivo">
+<h2>1. Objetivo y alcance</h2>
+<p>Confirmar que lo construido hasta el bloque 6 de la Fase 2 cumple el Alcance Funcional y el Plan Detallado antes del piloto: que cada rol ve y hace solo lo que le corresponde, que los datos personales quedan protegidos y que el recorrido comercial (publicar → recibir consultas → responder a tiempo) funciona de punta a punta, en escritorio y en el celular.</p>
+<div class="dos">
+<div class="panel"><h3>Entra</h3><ul>
+<li>Ingreso, roles y permisos, marca, cola de correos y respaldos (Fase 1).</li>
+<li>Maestros, inventario, importación, fotos y llaves, portal y CRM (Fase 2, bloques 1 a 6).</li>
+<li>Seguridad: alcance por rol, CSRF, abuso de formularios públicos, tokens de la API de entrada.</li>
+<li>Uso en celular (375 px) de portal, panel y CRM.</li>
+</ul></div>
+<div class="panel"><h3>No entra todavía</h3><ul>
+<li>Agenda, propiedades enviadas, tasación con ACM y app del agente (bloque 7 en adelante; ya listados como casos futuros).</li>
+<li>Integración real con Zernio: solo con datos simulados.</li>
+<li>Carga y rendimiento en el VPS (no contratado).</li>
+<li>Portal de propietarios e IA (Fase 3).</li>
+</ul></div>
+</div>
+</section>
+
+<section id="estrategia">
+<h2>2. Estrategia y ambiente</h2>
+<table>
+<thead><tr><th>Nivel</th><th>Qué cubre</th><th>Cómo se corre</th></tr></thead>
+<tbody>
+<tr><td>Unitarias</td><td>Reglas puras: teléfonos, tokens de marca, permisos, importación, imágenes, búsqueda.</td><td><code>pnpm test</code></td></tr>
+<tr><td>Integración</td><td>API completa contra una base real que se vacía y recrea en cada corrida (<code>inmora_test</code>), incluida la matriz de permisos de todas las rutas.</td><td><code>pnpm test:integracion</code></td></tr>
+<tr><td>Estáticas</td><td>Tipos y reglas de arquitectura (la interfaz no importa la base).</td><td><code>pnpm typecheck</code> · <code>pnpm lint</code></td></tr>
+<tr><td>Manual en el navegador</td><td>Recorridos completos por rol, en escritorio (1280 px) y celular (375 px), con teclado y sin errores en la consola.</td><td><code>pnpm dev</code> + <code>pnpm worker</code> en <code>http://localhost:3010</code></td></tr>
+</tbody>
+</table>
+<div class="dos" style="margin-top:20px">
+<div class="panel"><h3>Ambiente</h3><ul>
+<li>PC de desarrollo con Windows 11, Node 24, MySQL local, sin Docker.</li>
+<li>Bases: <code>inmora_dev</code> para pruebas manuales, <code>inmora_test</code> para las automáticas.</li>
+<li>Correos: sin SMTP quedan como <code>.eml</code> en <code>uploads/correos-locales</code>.</li>
+<li>Usar <code>localhost</code>, no <code>127.0.0.1</code> (ver D-07).</li>
+</ul></div>
+<div class="panel"><h3>Usuarios y datos</h3><ul>
+<li>Un usuario por rol: Administrador, Gerencia, Agente (dos, para probar alcance), Tasador y Administración.</li>
+<li>Los datos de prueba se crean con nombres que empiezan con "Prueba" y se borran al terminar cada sesión.</li>
+<li>Nunca datos reales de clientes en la PC.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="criterios">
+<h2>3. Criterios y severidades</h2>
+<div class="dos">
+<div class="panel"><h3>Para pasar al piloto</h3><ul>
+<li>Todas las pruebas automáticas en verde, sin errores de tipos ni de lint.</li>
+<li>Todos los casos de prioridad Alta aprobados en el navegador.</li>
+<li>Ningún defecto Crítico ni Alto abierto.</li>
+<li>Los Medios abiertos, con fecha y responsable.</li>
+</ul></div>
+<div class="panel"><h3>Severidad de un defecto</h3><ul>
+<li><span class="sev">Crítica:</span> pérdida o fuga de datos, acceso indebido, el sistema no arranca.</li>
+<li><span class="sev">Alta:</span> un recorrido principal no se puede completar.</li>
+<li><span class="sev">Media:</span> funciona con un rodeo o se ve mal en un dispositivo.</li>
+<li><span class="sev">Baja:</span> texto, detalle visual o mejora menor.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="estado">
+<h2>4. Estado general <small>al ${FECHA}</small></h2>
+<div class="kpis">
+<div class="kpi"><b>${todos.length}</b><span>casos en el plan</span></div>
+<div class="kpi cian"><b>${cuenta('ok')}</b><span>aprobados de ${vigentes} vigentes</span></div>
+<div class="kpi"><b>${cuenta('pendiente')}</b><span>por ejecutar en el navegador</span></div>
+<div class="kpi cian"><b>${DEFECTOS.filter((d) => d.estado === 'Abierto').length}</b><span>defectos abiertos de ${DEFECTOS.length}</span></div>
+</div>
+<table>
+<thead><tr><th>Código</th><th>Módulo</th><th>Etapa</th><th>Casos</th><th>Aprobados</th></tr></thead>
+<tbody>${MODULOS.map(filaModulo).join('')}</tbody>
+</table>
+<p class="archivos" style="margin-top:10px">"Aprobado" en un caso automatizado + manual significa que pasó la prueba automática y, si dice la nota, también el recorrido en el navegador. Los marcados "Por ejecutar" tienen la parte automática en verde y falta el recorrido manual.</p>
+</section>
+
+${MODULOS.map(seccionModulo).join('\n')}
+
+<section id="defectos" class="modulo">
+<h2>${MODULOS.length + 5}. Registro de defectos</h2>
+<table>
+<thead><tr><th>ID</th><th>Caso</th><th>Descripción</th><th>Severidad</th><th>Estado</th></tr></thead>
+<tbody>${DEFECTOS.map((d) => `<tr><td>${d.id}</td><td>${d.caso}</td><td>${esc(d.descripcion)}</td><td>${d.severidad}</td><td><span class="chip ${d.estado === 'Corregido' ? 'ok' : 'pend'}">${d.estado}</span></td></tr>`).join('')}</tbody>
+</table>
+</section>
+
+<footer class="pie"><span>VectixIA Inmora · Plan de prueba v${VERSION}</span><span>Generado con <code>node pruebas/plan-de-prueba.ts</code></span></footer>
+</main>
+</body>
+</html>
+`;
+
+writeFileSync(join(AQUI, 'plan-de-prueba.html'), html);
+console.log(`pruebas/plan-de-prueba.html: ${todos.length} casos, ${cuenta('ok')} aprobados, ${DEFECTOS.length} defectos.`);

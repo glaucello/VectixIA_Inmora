@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import { ContactoFicha } from '@/components/portal/ContactoFicha';
+import { FormularioConsulta } from '@/components/portal/FormularioConsulta';
 import { Galeria } from '@/components/portal/Galeria';
 import { MapaFicha } from '@/components/portal/MapaFicha';
 import { urlMedio } from '@/dominio/medios';
@@ -225,6 +226,8 @@ export default async function FichaPublica({ params }: Props) {
           )}
           <ContactoFicha propiedadId={f.id} whatsapp={whatsapp} telefono={datos.telefono} email={datos.email} asunto={`Consulta por ${f.codigo}: ${f.titulo}`} />
           <p className="note">Mencioná el código {f.codigo} para que te atiendan más rápido.</p>
+          <h2 className="consulta-titulo">O dejanos tus datos</h2>
+          <FormularioConsulta propiedadId={f.id} codigo={f.codigo} />
         </aside>
       </div>
     </article>

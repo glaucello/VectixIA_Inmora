@@ -1,10 +1,10 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 
-// Tokens de la API de entrada (PLAN-V2 2.2): "vxk_" + 32 bytes al azar en base64url (43 caracteres).
-// En la base solo queda el SHA-256: con 256 bits de azar no se puede adivinar ni probar por fuerza bruta.
-const PREFIJO = 'vxk_';
-const FORMATO = /^vxk_[A-Za-z0-9_-]{43}$/;
+// Tokens de la API de entrada (tomado del CRM v3): "inm_" + 32 bytes al azar en base64url (43
+// caracteres). En la base solo queda el SHA-256: con 256 bits de azar no se puede adivinar.
+const PREFIJO = 'inm_';
+const FORMATO = /^inm_[A-Za-z0-9_-]{43}$/;
 
 export function nuevoTokenApi(): { token: string; prefijo: string; hash: Buffer } {
   const token = `${PREFIJO}${randomBytes(32).toString('base64url')}`;

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- logos de la marca, se muestran tal cual */
 import Link from 'next/link';
 import { BotonSalir } from '@/components/shell/BotonSalir';
+import { Campana } from '@/components/shell/Campana';
 import { NavInferior, NavLateral, TituloMovil } from '@/components/shell/Navegacion';
 import { menuPara } from '@/server/servicios/menu';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
@@ -23,6 +24,7 @@ export default async function LayoutBackoffice({ children }: { children: React.R
         <img className="lg" src={urlLogo(tema, 'horizontal')} alt={marca} />
         <img className="iso" src={urlLogo(tema, 'isotipo')} alt={marca} />
         <NavLateral items={items} />
+        <Campana lugar="lateral" />
         <div className="usr">
           <span className="nm">
             {u.nombre} · {roles}
@@ -36,6 +38,7 @@ export default async function LayoutBackoffice({ children }: { children: React.R
       <header className="mtop">
         <img src={urlLogo(tema, 'isotipo')} alt={marca} />
         <TituloMovil items={items} />
+        <Campana lugar="superior" />
         <details className="menu-usr">
           <summary className="avt">
             <span aria-hidden="true">{iniciales(u.nombre)}</span>

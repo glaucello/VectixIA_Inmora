@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconoAgenda, IconoCasa, IconoConfiguracion, IconoEmbudo, IconoEscudo, IconoLlave, IconoPaleta, IconoPanel, IconoPersonas } from '../Iconos';
+import { IconoAgenda, IconoCasa, IconoConfiguracion, IconoEmbudo, IconoEnchufe, IconoEscudo, IconoLlave, IconoPaleta, IconoPanel, IconoPersonas, IconoReparto } from '../Iconos';
 
-export type ClaveIcono = 'panel' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'personas' | 'marca' | 'maestros' | 'usuarios';
+export type ClaveIcono = 'panel' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'personas' | 'marca' | 'maestros' | 'usuarios' | 'asignacion' | 'integraciones';
 
 export interface ItemMenu {
   href: string;
@@ -26,6 +26,8 @@ const ICONOS = {
   marca: IconoPaleta,
   maestros: IconoConfiguracion,
   usuarios: IconoEscudo,
+  asignacion: IconoReparto,
+  integraciones: IconoEnchufe,
 } satisfies Record<ClaveIcono, unknown>;
 
 function useActivo() {

@@ -133,3 +133,7 @@ export const IconoEscudo = (p: P) => <Trazo {...p} d="M12 3 4 6v6c0 4.5 3.4 8 8 
 export const IconoPaleta = (p: P) => (
   <Trazo {...p} d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.9 1.5-1.7 0-1.4 1-2.3 2.3-2.3H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9zM7.5 11h.01M10 7h.01M14.5 7h.01" />
 );
+/** Reparto de consultas: una entrada que se abre en tres. */
+export const IconoReparto = (p: P) => <Trazo {...p} d="M4 12h6M10 12l4-6h6M10 12h10M10 12l4 6h6" />;
+/** Integraciones: un enchufe. */
+export const IconoEnchufe = (p: P) => <Trazo {...p} d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />;
