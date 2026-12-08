@@ -45,6 +45,30 @@ export const PLANTILLAS = {
     boton: { texto: 'Abrir la ficha', url: '{{enlace}}' },
     variables: ['nombre', 'persona', 'minutos', 'accion', 'enlace'],
   },
+  'visitas.confirmar': {
+    asunto: 'Tu visita a {{propiedad}}: {{cuando}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\n{{agente}} te agendó una visita a {{propiedad}} ({{zona}}) el {{cuando}}. La dirección exacta te la pasamos al confirmar.\n\nConfirmá con el botón de abajo. Si no podés ir, desde el mismo enlace la podés cancelar.',
+    boton: { texto: 'Confirmar o cancelar', url: '{{enlace}}' },
+    variables: ['nombre', 'agente', 'propiedad', 'zona', 'cuando', 'enlace'],
+  },
+  'visitas.recordatorio': {
+    asunto: 'Recordatorio: visita a {{propiedad}} {{cuando}}',
+    cuerpo: 'Hola {{nombre}}:\n\nTe recordamos la visita a {{propiedad}} ({{zona}}) el {{cuando}} con {{agente}}.\n\nSi no podés ir, avisanos desde el enlace.',
+    boton: { texto: 'Ver la visita', url: '{{enlace}}' },
+    variables: ['nombre', 'agente', 'propiedad', 'zona', 'cuando', 'enlace'],
+  },
+  'visitas.cancelada': {
+    asunto: 'Se canceló la visita a {{propiedad}}',
+    cuerpo: 'Hola {{nombre}}:\n\nLa visita a {{propiedad}} del {{cuando}} quedó cancelada. {{agente}} se va a comunicar con vos para buscar otro horario.',
+    variables: ['nombre', 'agente', 'propiedad', 'cuando'],
+  },
+  'enviadas.seleccion': {
+    asunto: '{{agente}} te eligió {{cantidad}} en {{marca}}',
+    cuerpo: 'Hola {{nombre}}:\n\nSegún lo que estás buscando, te elegimos {{cantidad}}.\n\n{{mensaje}}\n\nMirá las fotos y contanos cuál te interesa o si querés visitar alguna.',
+    boton: { texto: 'Ver las propiedades', url: '{{enlace}}' },
+    variables: ['nombre', 'agente', 'cantidad', 'mensaje', 'enlace'],
+  },
   'sistema.prueba': {
     asunto: 'Correo de prueba de {{marca}}',
     cuerpo: 'Hola:\n\nEste es un correo de prueba. Si lo estás leyendo, el envío de correos de {{marca}} funciona.',

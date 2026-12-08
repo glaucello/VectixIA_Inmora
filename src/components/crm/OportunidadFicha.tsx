@@ -3,11 +3,21 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { EstadoChip } from '@/components/EstadoChip';
+import { NOMBRE_CANAL_ENVIO, NOMBRE_REACCION, type Enviada } from '@/dominio/agenda';
 import { NOMBRE_OPERACION_OPORTUNIDAD, resumenBusqueda, type Embudo, type Etapa, type Oportunidad, type CambioOportunidad } from '@/dominio/crm';
 import { mensajeError, post } from '@/lib/api';
 import { AvisoError } from '../ui/Formulario';
 import { ChipEtapa, ChipSla, fechaCorta, fechaHora, montoTexto } from './comun';
 import { DialogoBusqueda, DialogoEditarOportunidad } from './DialogosFicha';
+import { DialogoEnviar } from './DialogoEnviar';
+
+function ChipReaccion({ e }: { e: Enviada }) {
+  if (e.reaccion === 'pidio_visita') return <EstadoChip tipo="atencion">{NOMBRE_REACCION.pidio_visita}</EstadoChip>;
+  if (e.reaccion === 'me_interesa') return <EstadoChip tipo="positivo">{NOMBRE_REACCION.me_interesa}</EstadoChip>;
+  if (e.reaccion === 'no_me_interesa') return <EstadoChip tipo="negativo">{NOMBRE_REACCION.no_me_interesa}</EstadoChip>;
+  return e.vistaEn ? <EstadoChip tipo="en-curso">La vio</EstadoChip> : <EstadoChip tipo="pendiente">Sin abrir</EstadoChip>;
+}
 
 /** Una oportunidad en la ficha 360: etapa, responsable, próxima acción, qué busca e historial. */
 export function OportunidadFicha({
@@ -18,18 +28,24 @@ export function OportunidadFicha({
   ahora,
   onMover,
   onInteraccion,
+  onVisita,
+  contacto,
 }: {
-  o: Oportunidad & { historial: CambioOportunidad[] };
+  o: Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[] };
   embudo: Embudo;
   equipo: { id: number; nombre: string }[];
   tipos: { id: number; nombre: string }[];
   ahora: Date;
   onMover: (etapa: Etapa) => void;
   onInteraccion: () => void;
+  /** Agendar una visita en esta oportunidad (si puede gestionar visitas). */
+  onVisita: (() => void) | null;
+  contacto: { email: boolean; whatsapp: boolean };
 }) {
   const router = useRouter();
   const [editar, setEditar] = useState(false);
   const [busqueda, setBusqueda] = useState(false);
+  const [enviar, setEnviar] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const abierta = o.etapa.resultado === 'abierta';
@@ -169,7 +185,38 @@ export function OportunidadFicha({
               {o.busquedaActiva ? 'Editar qué busca' : 'Cargar qué busca'}
             </button>
           )}
+          {o.embudo === 'demanda' && abierta && (
+            <button type="button" className="btn sm" onClick={() => setEnviar(true)}>
+              Enviar propiedades
+            </button>
+          )}
+          {onVisita && abierta && (
+            <button type="button" className="btn sm" onClick={onVisita}>
+              Agendar visita
+            </button>
+          )}
         </div>
+      )}
+
+      {o.enviadas.length > 0 && (
+        <details className="historial enviadas" open={o.enviadas.some((e) => e.reaccion !== 'sin_respuesta')}>
+          <summary>Propiedades enviadas ({o.enviadas.length})</summary>
+          <ul className="lista-simple">
+            {o.enviadas.map((e) => (
+              <li key={e.propiedad.id}>
+                <Link className="ln2" href={`/propiedades/${e.propiedad.id}`}>
+                  {e.propiedad.codigo}
+                </Link>
+                {e.propiedad.titulo ? ` · ${e.propiedad.titulo}` : ''} <ChipReaccion e={e} />
+                <div className="note">
+                  {NOMBRE_CANAL_ENVIO[e.canal] === 'Copiar enlace' ? 'Enlace' : NOMBRE_CANAL_ENVIO[e.canal]} · {fechaCorta(e.enviadaEn)}
+                  {e.enviadaPor ? ` · ${e.enviadaPor}` : ''}
+                  {e.reaccionEn ? ` · respondió ${fechaHora(e.reaccionEn)}` : ''}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {o.historial.length > 0 && (
@@ -190,6 +237,7 @@ export function OportunidadFicha({
       )}
       {o.puede.editar && <DialogoEditarOportunidad abierto={editar} onCerrar={() => setEditar(false)} o={o} />}
       {o.puede.editar && o.embudo === 'demanda' && <DialogoBusqueda abierto={busqueda} onCerrar={() => setBusqueda(false)} o={o} tipos={tipos} />}
+      {o.puede.editar && o.embudo === 'demanda' && abierta && <DialogoEnviar abierto={enviar} onCerrar={() => setEnviar(false)} oportunidadId={o.id} contacto={contacto} />}
     </article>
   );
 }

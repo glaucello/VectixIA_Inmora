@@ -1,10 +1,13 @@
 import Link from 'next/link';
+import { ChipVisita } from '@/components/agenda/ChipVisita';
 import { ChipSla } from '@/components/crm/comun';
 import { TareasPanel } from '@/components/crm/TareasPanel';
+import { fechaAr, fechaLegible, horaAr } from '@/dominio/agenda';
 import { detalleTarjeta } from '@/dominio/crm';
 import { resumenPanel } from '@/server/servicios/oportunidades';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 import { misPendientes } from '@/server/servicios/tareas';
+import { resumenHoy } from '@/server/servicios/visitas';
 import { tienePermiso } from '@/dominio/permisos';
 import { temaDelSitio } from '@/server/servicios/tema';
 
@@ -15,7 +18,7 @@ const minutos = (m: number) => (m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.roun
 /** Panel del backoffice: tareas, consultas sin responder y el embudo de los últimos 30 días. */
 export default async function Panel() {
   const u = await requerirSesionPagina();
-  const [tema, resumen, tareas] = await Promise.all([temaDelSitio(), resumenPanel(u), tienePermiso(u, 'oportunidades.ver') ? misPendientes(u) : Promise.resolve([])]);
+  const [tema, resumen, tareas, agenda] = await Promise.all([temaDelSitio(), resumenPanel(u), tienePermiso(u, 'oportunidades.ver') ? misPendientes(u) : Promise.resolve([]), resumenHoy(u)]);
   const nombre = u.nombre.split(/\s+/)[0];
   const ahora = new Date();
   const vencidas = resumen?.sinContactar.filter((t) => t.sla?.estado === 'vencido').length ?? 0;
@@ -56,6 +59,61 @@ export default async function Panel() {
               <p className="sub note">Últimos 30 días, los dos embudos</p>
             </section>
           </div>
+
+          {agenda && (
+            <div className="g2">
+              <section className="card" aria-labelledby="t-hoy">
+                <div className="titulo-seccion">
+                  <h2 id="t-hoy">Mis visitas de hoy</h2>
+                  <Link className="ln2" href="/agenda">
+                    Ver la agenda
+                  </Link>
+                </div>
+                {agenda.hoy.length === 0 ? (
+                  <p className="note">No tenés visitas hoy.</p>
+                ) : (
+                  <ul className="tareas">
+                    {agenda.hoy.map((v) => (
+                      <li key={v.id}>
+                        <div>
+                          <b>{horaAr(new Date(v.inicio))}</b>{' '}
+                          <Link className="ln2" href={`/personas/${v.persona.id}#visitas`}>
+                            {v.persona.nombre}
+                          </Link>
+                          <div className="note">
+                            {v.propiedad.codigo} · {v.propiedad.direccion ?? v.propiedad.zona}
+                          </div>
+                        </div>
+                        <ChipVisita v={v} ahora={ahora} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <section className="card" aria-labelledby="t-devol">
+                <h2 id="t-devol">Visitas sin devolución</h2>
+                {agenda.sinDevolucion.length === 0 ? (
+                  <p className="note">Cargaste la devolución de todas las visitas.</p>
+                ) : (
+                  <ul className="tareas">
+                    {agenda.sinDevolucion.map((v) => (
+                      <li key={v.id}>
+                        <div>
+                          <Link className="ln2" href={`/agenda?desde=${fechaAr(new Date(v.inicio))}`}>
+                            {v.persona.nombre}
+                          </Link>
+                          <div className="note">
+                            {v.propiedad.codigo} · {fechaLegible(fechaAr(new Date(v.inicio)))} {horaAr(new Date(v.inicio))}
+                            {v.agente.id !== u.id && ` · ${v.agente.nombre}`}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          )}
 
           <div className="g2">
             <section className="card" aria-labelledby="t-sin">

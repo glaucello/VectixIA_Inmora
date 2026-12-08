@@ -18,6 +18,9 @@ import {
   type Tarea,
 } from '@/dominio/crm';
 import { numeroWhatsapp } from '@/dominio/telefono';
+import { ChipVisita } from '../agenda/ChipVisita';
+import { DetalleVisita, DialogoVisita } from '../agenda/DialogosVisita';
+import type { Visita } from '@/dominio/agenda';
 import { mensajeError, patch } from '@/lib/api';
 import { AvisoError } from '../ui/Formulario';
 import { fechaCorta, fechaHora } from './comun';
@@ -44,6 +47,9 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
   const [interaccion, setInteraccion] = useState<{ op: number | null } | null>(null);
   const [tarea, setTarea] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [visita, setVisita] = useState<{ op: number | null; propiedad: { id: number; titulo: string; detalle: string } | null } | null>(null);
+  const [detalle, setDetalle] = useState<Visita | null>(null);
+  const [reprogramar, setReprogramar] = useState<Visita | null>(null);
   const ahora = new Date();
   const nombre = nombreCompleto(p);
   const wa = numeroWhatsapp(p.telefonoClave);
@@ -53,6 +59,9 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
   const pendientes = f.tareas.filter((t) => t.estado === 'pendiente');
   const crearOportunidad = f.puede.editar || f.puede.registrar;
   const persona = { id: p.id, nombre, detalle: [p.email, p.telefono].filter(Boolean).join(' · ') };
+  const contacto = { email: !!p.email, whatsapp: !!wa };
+  const proximas = f.visitas.filter((v) => new Date(v.fin) >= ahora || v.estado === 'solicitada' || v.estado === 'confirmada');
+  const pasadas = f.visitas.filter((v) => !proximas.includes(v));
 
   async function cambiarTarea(t: Tarea, estado: 'hecha' | 'cancelada' | 'pendiente') {
     setAviso(null);
@@ -126,6 +135,8 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                 ahora={ahora}
                 onMover={(etapa) => void mover({ id: o.id, nombre }, etapa)}
                 onInteraccion={() => setInteraccion({ op: o.id })}
+                onVisita={f.puede.visitas && o.embudo === 'demanda' ? () => setVisita({ op: o.id, propiedad: o.propiedad ? { id: o.propiedad.id, titulo: o.propiedad.codigo, detalle: '' } : null }) : null}
+                contacto={contacto}
               />
             ))}
             {cerradas.length > 0 && (
@@ -141,6 +152,8 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                     ahora={ahora}
                     onMover={(etapa) => void mover({ id: o.id, nombre }, etapa)}
                     onInteraccion={() => setInteraccion({ op: o.id })}
+                    onVisita={null}
+                    contacto={contacto}
                   />
                 ))}
               </details>
@@ -223,6 +236,34 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
               </ul>
             )}
           </section>
+
+          {f.puede.visitas && (
+            <section className="card" id="visitas" aria-labelledby="t-visitas">
+              <div className="titulo-seccion">
+                <h2 id="t-visitas">Visitas</h2>
+                <button type="button" className="btn sm" onClick={() => setVisita({ op: null, propiedad: null })}>
+                  + Visita
+                </button>
+              </div>
+              {f.visitas.length === 0 ? (
+                <p className="note">No tiene visitas.</p>
+              ) : (
+                <ul className="lista-simple visitas">
+                  {[...proximas].reverse().concat(pasadas).map((v) => (
+                    <li key={v.id}>
+                      <button type="button" className="linkbtn" onClick={() => setDetalle(v)}>
+                        {fechaHora(v.inicio)} · {v.propiedad.codigo}
+                      </button>
+                      <div>
+                        <ChipVisita v={v} ahora={ahora} />
+                        {v.agente.id !== usuarioId && <span className="note"> · {v.agente.nombre}</span>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
 
           <section className="card" id="tareas" aria-labelledby="t-tareas">
             <div className="titulo-seccion">
@@ -324,6 +365,34 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
         sinOportunidad={f.puede.editar}
         oportunidadInicial={interaccion?.op}
       />
+      {visita && f.agenda && (
+        <DialogoVisita
+          abierto
+          onCerrar={() => setVisita(null)}
+          persona={{ id: p.id, titulo: nombre, detalle: persona.detalle }}
+          oportunidadId={visita.op}
+          propiedad={visita.propiedad}
+          equipo={f.agenda.equipo}
+          usuarioId={usuarioId}
+          paraOtros={f.puede.tareaParaOtros}
+          duracionMin={f.agenda.duracionMin}
+        />
+      )}
+      {detalle && f.agenda && (
+        <DetalleVisita
+          visita={detalle}
+          motivos={f.agenda.motivos}
+          ahora={ahora}
+          onCerrar={() => setDetalle(null)}
+          onReprogramar={() => {
+            setReprogramar(detalle);
+            setDetalle(null);
+          }}
+        />
+      )}
+      {reprogramar && f.agenda && (
+        <DialogoVisita abierto onCerrar={() => setReprogramar(null)} visita={reprogramar} equipo={f.agenda.equipo} usuarioId={usuarioId} paraOtros={f.puede.tareaParaOtros} duracionMin={f.agenda.duracionMin} />
+      )}
       <DialogoTarea abierto={tarea} onCerrar={() => setTarea(false)} personaId={p.id} oportunidades={editables} equipo={f.equipo} usuarioId={usuarioId} paraOtros={f.puede.tareaParaOtros} />
     </>
   );

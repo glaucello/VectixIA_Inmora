@@ -213,6 +213,15 @@ export async function buscar(ex: Ejecutor, f: FiltrosPortal): Promise<{ filas: T
   return { total: Number(total?.n ?? 0), filas: await aTarjetas(ex, r) };
 }
 
+/** Tarjetas de las propiedades pedidas que siguen publicadas (selección enviada a un interesado). */
+export async function tarjetasPorId(ex: Ejecutor, ids: number[]): Promise<TarjetaPortal[]> {
+  if (!ids.length) return [];
+  const c = condiciones({});
+  const r = await filas<FilaTarjeta>(ex, `SELECT ${COLS_TARJETA} ${DESDE} WHERE ${c.where} AND p.id IN (${ids.map(() => '?').join(',')})`, [...c.params, ...ids]);
+  const porId = new Map((await aTarjetas(ex, r)).map((t) => [t.id, t]));
+  return ids.map((id) => porId.get(id)).filter((t): t is TarjetaPortal => !!t);
+}
+
 /** Puntos del mapa con los mismos filtros (sin paginar ni las de ubicación oculta). */
 export async function puntos(
   ex: Ejecutor,

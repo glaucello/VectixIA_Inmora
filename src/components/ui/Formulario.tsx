@@ -44,7 +44,7 @@ type PropsCampo = {
   error?: string;
   ayuda?: string;
 } & (
-  | ({ tipo?: 'texto' | 'email' | 'tel' | 'url' | 'date' | 'datetime-local' | 'password' } & React.InputHTMLAttributes<HTMLInputElement>)
+  | ({ tipo?: 'texto' | 'email' | 'tel' | 'url' | 'date' | 'time' | 'datetime-local' | 'password' } & React.InputHTMLAttributes<HTMLInputElement>)
   | ({ tipo: 'area' } & React.TextareaHTMLAttributes<HTMLTextAreaElement>)
   | ({ tipo: 'select'; opciones: { valor: string; texto: string }[] } & React.SelectHTMLAttributes<HTMLSelectElement>)
 );

@@ -1,5 +1,6 @@
 // pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, PDF y matching), avisa
-// las llaves que no volvieron a tiempo y vigila el plazo de primera respuesta de las consultas (SLA).
+// las llaves que no volvieron a tiempo, vigila el plazo de primera respuesta de las consultas (SLA) y
+// recuerda las visitas al interesado.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
 import { existsSync } from 'node:fs';
@@ -16,6 +17,7 @@ async function main() {
   const { programarMep } = await import('../src/server/servicios/cotizaciones');
   const { avisarVencidas } = await import('../src/server/servicios/llaves');
   const { vigilarSla } = await import('../src/server/servicios/crm');
+  const { recordarVisitas } = await import('../src/server/servicios/visitas');
   const { limpiarIdempotencia } = await import('../src/server/repos/entrada');
   const { pool } = await import('../src/server/db');
   const { cerrarPool } = await import('../src/server/db');
@@ -50,6 +52,9 @@ async function main() {
         // Consultas sin primer contacto pasado el plazo: tarea y aviso (una vez por oportunidad).
         const sla = await vigilarSla();
         if (sla) console.log(`[worker] ${sla} consulta(s) con el plazo de primera respuesta vencido`);
+        // Visitas de mañana: recordatorio al interesado (una vez por visita).
+        const recordadas = await recordarVisitas();
+        if (recordadas) console.log(`[worker] ${recordadas} recordatorio(s) de visita`);
         await limpiarIdempotencia(pool());
       }
       const r = await procesarUno(MANEJADORES);

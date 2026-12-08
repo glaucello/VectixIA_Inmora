@@ -1,9 +1,16 @@
-import { EnConstruccion } from '@/components/EnConstruccion';
+import { Agenda } from '@/components/agenda/Agenda';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
+import { agenda } from '@/server/servicios/visitas';
 
 export const metadata = { title: 'Agenda' };
 
-export default async function Pagina() {
-  await requerirSesionPagina('visitas.gestionar');
-  return <EnConstruccion titulo="Agenda" fase={2} descripcion="Visitas, tasaciones y firmas de la semana, con vista por día, semana y mes." />;
+const texto = (v: string | string[] | undefined) => (typeof v === 'string' ? v.trim().slice(0, 20) : '');
+
+// Agenda de visitas: la semana (?desde=AAAA-MM-DD) de cada uno o, con alcance mayor, de todo el equipo (?agente=ID).
+export default async function Pagina({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const u = await requerirSesionPagina('visitas.gestionar');
+  const sp = await searchParams;
+  const agente = texto(sp.agente);
+  const d = await agenda(u, { desde: texto(sp.desde) || null, agenteId: /^\d{1,10}$/.test(agente) ? Number(agente) : null });
+  return <Agenda d={d} usuarioId={u.id} ahoraIso={new Date().toISOString()} />;
 }

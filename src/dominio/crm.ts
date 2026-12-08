@@ -1,6 +1,7 @@
 // CRM (M4, Fase 2 bloque 6): consultas → personas → oportunidades en los embudos de Demanda y
 // Captación, asignación automática, ficha 360 y tareas con SLA de primera respuesta.
 // Reglas puras: las usan el servidor, la pantalla y las pruebas.
+import type { Enviada, Visita } from './agenda';
 import type { Moneda, Operacion } from './propiedades';
 
 export const CANALES = ['web', 'whatsapp', 'instagram', 'telefono', 'salon', 'portal_externo', 'email', 'otro'] as const;
@@ -125,7 +126,7 @@ export type Direccion = (typeof DIRECCIONES)[number];
 
 /** Una interacción del equipo con la persona cuenta como primer contacto (y cumple el SLA). */
 export const cuentaComoContacto = (tipo: TipoInteraccion, direccion: Direccion) =>
-  (direccion === 'saliente' && ['llamada', 'correo', 'whatsapp', 'instagram'].includes(tipo)) || tipo === 'reunion' || tipo === 'visita';
+  (direccion === 'saliente' && ['llamada', 'correo', 'whatsapp', 'instagram', 'propiedad_enviada'].includes(tipo)) || tipo === 'reunion' || tipo === 'visita';
 
 export interface Interaccion {
   id: number;
@@ -393,8 +394,9 @@ export interface ResumenPanel {
 
 export interface Ficha {
   persona: Persona;
-  oportunidades: (Oportunidad & { historial: CambioOportunidad[] })[];
+  oportunidades: (Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[] })[];
   interacciones: Interaccion[];
+  visitas: Visita[];
   consultas: ConsultaFicha[];
   tareas: Tarea[];
   propiedades: { id: number; codigo: string; titulo: string | null; estado: string }[];
@@ -402,7 +404,9 @@ export interface Ficha {
   motivos: { id: number; nombre: string }[];
   equipo: { id: number; nombre: string }[];
   tipos: { id: number; nombre: string }[];
-  puede: { editar: boolean; registrar: boolean; tareaParaOtros: boolean };
+  /** Para agendar y gestionar visitas desde la ficha. */
+  agenda: { equipo: { id: number; nombre: string }[]; motivos: { id: number; nombre: string }[]; duracionMin: number } | null;
+  puede: { editar: boolean; registrar: boolean; tareaParaOtros: boolean; visitas: boolean };
 }
 
 export interface ConfiguracionCrm {

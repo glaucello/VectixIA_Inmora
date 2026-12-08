@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.1';
+const VERSION = '0.2';
 const FECHA = '8 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -169,14 +169,41 @@ const MODULOS: Modulo[] = [
     ],
   },
   {
-    clave: 'AGE', nombre: 'Agenda, enviadas, tasación y app del agente', bloque: 'Fase 2 · bloque 7 y siguientes',
+    clave: 'AGE', nombre: 'Agenda de visitas', bloque: 'Fase 2 · bloque 7',
+    resumen: 'Visitas agendadas desde la ficha o la agenda, sin superposiciones por agente, con confirmación y recordatorio por correo, enlace para que el interesado confirme o cancele, y devolución post-visita con interés 1 a 5.',
+    archivos: 'tests/integracion/agenda.test.ts · tests/unit/agenda.test.ts',
+    casos: [
+      c('AGE-01', 'Agendar una visita desde la ficha', 'Agente', ['Abrir una persona con una oportunidad de Demanda.', '"Agendar visita" › día, hora y duración › Agendar.'], 'La propiedad viene sugerida; la visita aparece "Sin confirmar", la oportunidad pasa a "Visita programada" y se encola el correo de confirmación.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('AGE-02', 'Conflicto de horario', 'Agente', ['Agendar dos visitas del mismo agente que se pisan.', 'Agendar una que empieza justo cuando termina la otra.'], 'La primera se rechaza con el horario que choca; la contigua se acepta. Otro agente a la misma hora no choca.', 'Alta', 'auto', 'ok'),
+      c('AGE-03', 'Agenda semanal', 'Agente / Admin', ['Abrir /agenda en escritorio y en celular.', 'Cambiar de semana y filtrar por agente.'], 'Grilla de horas en escritorio, lista por día en 375 px; el estado se distingue por color y forma del borde, con referencias.', 'Media', 'manual', 'ok', 'Verificado a 1280 y 375 px el 08/12/2026.'),
+      c('AGE-04', 'El interesado confirma desde el enlace', 'Interesado', ['Abrir el enlace del correo.', '"Confirmo que voy".'], 'Sin cuenta. La dirección exacta aparece recién al confirmar; el agente recibe el aviso y queda en la línea de tiempo.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('AGE-05', 'El interesado cancela desde el enlace', 'Interesado', ['"No voy a poder ir" › "Sí, cancelar la visita".'], 'Pide confirmar antes de cancelar; la visita queda cancelada por el interesado y se avisa al agente.', 'Alta', 'ambas', 'ok', 'Paso de confirmación revisado a 375 px; la cancelación la cubre la prueba automática.'),
+      c('AGE-06', 'Reprogramar invalida el enlace anterior', 'Agente', ['Reprogramar una visita avisando por correo.', 'Abrir el enlace viejo.'], 'El enlace viejo dice que no es válido; el correo nuevo trae otro.', 'Alta', 'auto', 'ok'),
+      c('AGE-07', 'Cancelar desde el equipo exige motivo', 'Agente', ['Detalle de la visita › Cancelar visita sin motivo.'], 'Pide el motivo; con motivo se cancela y, si se marcó, se avisa por correo.', 'Media', 'auto', 'ok'),
+      c('AGE-08', 'Devolución post-visita', 'Agente', ['Pasada la hora, abrir la visita › Cargar devolución.', 'Elegir "Fue" con interés y devolución para el dueño.'], 'Sin interés no deja guardar; la oportunidad pasa a "Visita realizada". "No vino" no pide interés.', 'Alta', 'ambas', 'pendiente', 'Cubierto por la prueba automática; falta en el navegador con una visita pasada.'),
+      c('AGE-09', 'Recordatorio antes de la visita', 'Sistema', ['Agendar una visita para dentro de menos de 24 h (y más de 3 h).', 'Correr pnpm worker.'], 'Sale un solo recordatorio, con el mismo enlace del primer correo.', 'Media', 'ambas', 'pendiente', 'Requiere el worker corriendo.'),
+      c('AGE-10', 'Panel: visitas de hoy y sin devolución', 'Agente', ['Abrir /panel.'], 'Lista las visitas del día y las que esperan devolución, con enlace a la agenda.', 'Media', 'manual', 'ok', 'Verificado el 08/12/2026.'),
+      c('AGE-11', 'Alcance de la agenda', 'Agente', ['Como agente, pedir la agenda de otro agente o actuar sobre su visita.'], 'Solo ve y gestiona lo propio; agendar para otro requiere permiso de asignar.', 'Alta', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'ENV', nombre: 'Propiedades enviadas', bloque: 'Fase 2 · bloque 7',
+    resumen: 'Selección de hasta 12 propiedades publicadas para un interesado, por correo, WhatsApp o enlace, con un enlace firmado que registra la apertura y lo que le interesa.',
+    archivos: 'tests/integracion/agenda.test.ts',
+    casos: [
+      c('ENV-01', 'Enviar una selección por enlace', 'Agente', ['Ficha › "Enviar propiedades".', 'Elegir sugeridas › "Copiar enlace" › Enviar.'], 'Sugiere publicadas que coinciden con lo que busca; el enlace se muestra una sola vez y queda la lista de enviadas en la oportunidad.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
+      c('ENV-02', 'Enviar por correo o WhatsApp', 'Agente', ['Elegir "Correo" o "WhatsApp".'], 'El correo se encola con el enlace; WhatsApp abre wa.me con el texto armado. Sin correo o sin teléfono, ese canal no se puede elegir.', 'Alta', 'ambas', 'ok', 'WhatsApp no se abrió en el navegador de prueba.'),
+      c('ENV-03', 'El interesado abre y reacciona', 'Interesado', ['Abrir el enlace en el celular.', 'Marcar "Quiero visitarla".'], 'Ve las tarjetas del portal; la primera apertura y la reacción avisan al responsable y quedan en la ficha.', 'Alta', 'ambas', 'ok', 'Verificado a 375 px el 08/12/2026.'),
+      c('ENV-04', 'Alcance y enlaces inválidos', 'Agente / Visitante', ['Enviar desde una oportunidad de otro agente.', 'Abrir un enlace inventado.'], 'La oportunidad ajena da 404; el enlace inventado muestra "El enlace venció".', 'Alta', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'FUT', nombre: 'Tasación y app del agente', bloque: 'Fase 2 · bloques 8 y 9',
     resumen: 'Se completan al construir cada bloque. Quedan listados para tener el alcance a la vista.',
     casos: [
-      c('AGE-01', 'Agendar visita con detección de conflictos', 'Agente', ['Agendar dos visitas superpuestas.'], 'Avisa el conflicto; confirmación por correo y recordatorio.', 'Alta', 'ambas', 'futuro'),
-      c('AGE-02', 'Encuesta y devolución post-visita', 'Agente', ['Cerrar una visita con interés 1–5 y nota.'], 'Queda en la línea de tiempo; la devolución para el dueño va sin datos del interesado.', 'Alta', 'ambas', 'futuro'),
-      c('AGE-03', 'Propiedades enviadas con link firmado', 'Agente / Interesado', ['Enviar una selección.', 'Abrir el link y marcar "quiero visitar".'], 'Se registra la apertura y la reacción en la oportunidad.', 'Alta', 'ambas', 'futuro'),
-      c('AGE-04', 'Tasación con ACM e informe PDF', 'Tasador', ['Cargar comparables propios y externos.', 'Generar el informe.'], 'Valores mínimo/sugerido/máximo y PDF con la marca; la oportunidad pasa a "Tasada".', 'Alta', 'ambas', 'futuro'),
-      c('AGE-05', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
+      c('FUT-01', 'Tasación con ACM e informe PDF', 'Tasador', ['Cargar comparables propios y externos.', 'Generar el informe.'], 'Valores mínimo/sugerido/máximo y PDF con la marca; la oportunidad pasa a "Tasada".', 'Alta', 'ambas', 'futuro'),
+      c('FUT-02', 'Tasación agendada crea la propiedad en borrador', 'Agente', ['Mover una oportunidad de Captación a "Tasación agendada".'], 'Se crea la propiedad en borrador a nombre del captador, con la dirección.', 'Alta', 'ambas', 'futuro'),
+      c('FUT-03', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
     ],
   },
 ];
@@ -191,6 +218,11 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-05', caso: 'CRM-12', descripcion: 'El error de una regla sin responsable seguía visible después de quitarla.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-06', caso: 'CRM-14', descripcion: 'Un WhatsApp saliente recibido por la API no marcaba el primer contacto.', severidad: 'Alta', estado: 'Corregido' },
   { id: 'D-07', caso: '—', descripcion: 'Abierto como 127.0.0.1:3010, el modo desarrollo bloquea sus recursos y los formularios no funcionan; con localhost:3010 sí. Solo afecta a la PC.', severidad: 'Media', estado: 'Abierto' },
+  { id: 'D-08', caso: 'AGE-03', descripcion: 'En la grilla semanal, una visita de 45 minutos cortaba el nombre del interesado.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-09', caso: 'AGE-01', descripcion: 'En el detalle de la visita, las etiquetas quedaban pegadas al borde del diálogo.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-10', caso: 'ENV-01', descripcion: 'En las sugeridas, el código y el título de la propiedad se partían en dos renglones.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-11', caso: 'ENV-03', descripcion: 'Con una sola propiedad, la selección decía "Marcá las que te gustan".', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-12', caso: 'AGE-04', descripcion: 'En la PC, los enlaces de los correos salen con APP_URL (127.0.0.1:3010), donde los botones no funcionan por D-07. Se resuelve poniendo APP_URL=http://localhost:3010 en .env.local. En producción no aplica.', severidad: 'Media', estado: 'Abierto' },
 ];
 
 // ——— Render ———
@@ -328,9 +360,9 @@ const html = `<!DOCTYPE html>
 <p class="bajada">Qué se prueba, cómo y con qué resultado, módulo por módulo. Se actualiza al cerrar cada bloque de desarrollo.</p>
 <dl class="ficha">
 <div><dt>Fecha</dt><dd>${FECHA}</dd></div>
-<div><dt>Alcance</dt><dd>Fase 1 y Fase 2, bloques 1 a 6</dd></div>
+<div><dt>Alcance</dt><dd>Fase 1 y Fase 2, bloques 1 a 7</dd></div>
 <div><dt>Ambiente</dt><dd>PC local</dd></div>
-<div><dt>Pruebas automáticas</dt><dd>348 en verde</dd></div>
+<div><dt>Pruebas automáticas</dt><dd>379 en verde</dd></div>
 </dl>
 </div>
 </header>
@@ -351,16 +383,16 @@ ${MODULOS.map((m, i) => `<li value="${i + 5}"><a href="#${m.clave}">${esc(m.nomb
 
 <section id="objetivo">
 <h2>1. Objetivo y alcance</h2>
-<p>Confirmar que lo construido hasta el bloque 6 de la Fase 2 cumple el Alcance Funcional y el Plan Detallado antes del piloto: que cada rol ve y hace solo lo que le corresponde, que los datos personales quedan protegidos y que el recorrido comercial (publicar → recibir consultas → responder a tiempo) funciona de punta a punta, en escritorio y en el celular.</p>
+<p>Confirmar que lo construido hasta el bloque 7 de la Fase 2 cumple el Alcance Funcional y el Plan Detallado antes del piloto: que cada rol ve y hace solo lo que le corresponde, que los datos personales quedan protegidos y que el recorrido comercial (publicar → recibir consultas → responder a tiempo → mostrar y visitar) funciona de punta a punta, en escritorio y en el celular.</p>
 <div class="dos">
 <div class="panel"><h3>Entra</h3><ul>
 <li>Ingreso, roles y permisos, marca, cola de correos y respaldos (Fase 1).</li>
-<li>Maestros, inventario, importación, fotos y llaves, portal y CRM (Fase 2, bloques 1 a 6).</li>
-<li>Seguridad: alcance por rol, CSRF, abuso de formularios públicos, tokens de la API de entrada.</li>
-<li>Uso en celular (375 px) de portal, panel y CRM.</li>
+<li>Maestros, inventario, importación, fotos y llaves, portal, CRM, agenda de visitas y propiedades enviadas (Fase 2, bloques 1 a 7).</li>
+<li>Seguridad: alcance por rol, CSRF, abuso de formularios públicos, tokens de la API de entrada y enlaces firmados de visitas y selecciones.</li>
+<li>Uso en celular (375 px) de portal, panel, CRM, agenda y enlaces del interesado.</li>
 </ul></div>
 <div class="panel"><h3>No entra todavía</h3><ul>
-<li>Agenda, propiedades enviadas, tasación con ACM y app del agente (bloque 7 en adelante; ya listados como casos futuros).</li>
+<li>Tasación con ACM y app del agente (bloques 8 y 9; ya listados como casos futuros).</li>
 <li>Integración real con Zernio: solo con datos simulados.</li>
 <li>Carga y rendimiento en el VPS (no contratado).</li>
 <li>Portal de propietarios e IA (Fase 3).</li>

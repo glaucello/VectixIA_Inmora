@@ -22,7 +22,7 @@ describe('migraciones', () => {
       `SELECT TABLE_NAME, ENGINE, TABLE_COLLATION FROM information_schema.TABLES
         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME <> 'schema_migrations'`,
     );
-    expect(tablas.length).toBe(130);
+    expect(tablas.length).toBe(131);
     for (const t of tablas) {
       expect(t.ENGINE).toBe('InnoDB');
       expect(t.TABLE_COLLATION).toMatch(/^utf8mb4/);

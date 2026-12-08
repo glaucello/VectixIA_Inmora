@@ -9,9 +9,11 @@ import {
 import { alcanceDe, tienePermiso } from '@/dominio/permisos';
 import { claveTelefono } from '@/dominio/telefono';
 import { enTransaccion, pool } from '../db';
+import * as agendaRepo from '../repos/agenda';
 import * as auditoria from '../repos/auditoria';
 import * as repo from '../repos/crm';
 import * as maestros from '../repos/maestros';
+import * as parametros from '../repos/parametros';
 import * as personas from '../repos/personas';
 import * as propiedades from '../repos/propiedades';
 import type { Ejecutor } from '../repos/tipos';
@@ -20,6 +22,7 @@ import { ErrorApp, prohibido } from './errores';
 import { aTarjeta, conAcceso, cuentaContacto, motivosPerdida, puedeSobre } from './oportunidades';
 import { minutosSla } from './crm';
 import type { Usuario } from './sesion';
+import * as visitas from './visitas';
 
 // Personas y ficha 360: datos de contacto, oportunidades de los dos embudos, línea de tiempo,
 // consultas, tareas, propiedades de las que es titular y consentimientos.
@@ -70,10 +73,18 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
   for (const o of ops) {
     if (await conAcceso(db, u, o.id).then(() => true, () => false)) visibles.push(o);
   }
-  const busquedas = await repo.busquedasDe(
-    db,
-    visibles.map((o) => o.id),
-  );
+  const [busquedas, enviadas, susVisitas] = await Promise.all([
+    repo.busquedasDe(
+      db,
+      visibles.map((o) => o.id),
+    ),
+    agendaRepo.enviadasDe(
+      db,
+      visibles.map((o) => o.id),
+    ),
+    visitas.dePersona(db, u, id),
+  ]);
+  const conVisitas = tienePermiso(u, 'visitas.gestionar');
   const oportunidades = await Promise.all(
     visibles.map(async (o) => {
       const b = (await repo.base(db, o.id))!;
@@ -90,6 +101,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
         busquedaActiva: busquedas.get(o.id) ?? null,
         puede: await puedeSobre(db, u, b),
         historial: await repo.historial(db, o.id),
+        enviadas: enviadas.get(o.id) ?? [],
       };
     }),
   );
@@ -102,12 +114,20 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
     interacciones: interacciones.filter((i) => i.oportunidadId === null || idsVisibles.has(i.oportunidadId)),
     consultas: consultas.filter((c) => c.oportunidadId === null || idsVisibles.has(c.oportunidadId)),
     tareas: tareas.filter((t) => t.oportunidadId === null || idsVisibles.has(t.oportunidadId) || t.responsable.id === u.id),
+    visitas: susVisitas,
     propiedades: props,
     embudos,
     motivos,
     equipo: equipo.map(({ id: i, nombre }) => ({ id: i, nombre })),
     tipos: tipos.filter((t) => t.activo).map(({ id: i, nombre }) => ({ id: i, nombre })),
-    puede: { editar, registrar: editar || oportunidades.some((o) => o.puede.editar), tareaParaOtros: tienePermiso(u, 'oportunidades.asignar') },
+    agenda: conVisitas
+      ? {
+          equipo: (await agendaRepo.agentesAgenda(db)).map(({ id: i, nombre }) => ({ id: i, nombre })),
+          motivos: await agendaRepo.motivosCancelacion(db),
+          duracionMin: await parametros.leer(db, visitas.PARAM.duracion, 45),
+        }
+      : null,
+    puede: { editar, registrar: editar || oportunidades.some((o) => o.puede.editar), tareaParaOtros: tienePermiso(u, 'oportunidades.asignar'), visitas: conVisitas },
   };
 }
 
