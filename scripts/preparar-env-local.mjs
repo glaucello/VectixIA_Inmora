@@ -10,7 +10,7 @@ const tiene = (k) => new RegExp(String.raw`^\s*${k}\s*=\s*\S`, 'm').test(texto);
 const azar = (n) => randomBytes(n).toString('base64url');
 
 const valores = {
-  APP_URL: 'http://127.0.0.1:3010',
+  APP_URL: 'http://localhost:3010',
   JWT_ACCESS_SECRET: azar(48),
   JWT_REFRESH_SECRET: azar(48),
   MFA_ENCRYPTION_KEY: randomBytes(32).toString('base64'),

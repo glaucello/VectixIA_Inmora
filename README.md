@@ -17,7 +17,7 @@ Plataforma White-Label para inmobiliarias argentinas: portal público con mapa, 
 3. `pnpm preparar-env`: completa `.env.local` con la dirección local (puerto 3010) y secretos nuevos. No muestra valores.
 4. `pnpm migrate`: aplica las migraciones de `db/migraciones` en `inmora_dev`.
 5. `pnpm crear-admin`: primer usuario con el rol de administrador (pide la contraseña en la terminal).
-6. `pnpm dev` y entrar a http://127.0.0.1:3010. En el primer ingreso se configura la verificación en dos pasos.
+6. `pnpm dev` y entrar a http://localhost:3010. En el primer ingreso se configura la verificación en dos pasos.
 
 Pruebas: `pnpm test` (unitarias), `pnpm test:integracion` (usa `inmora_test`, la vacía y la recrea), `pnpm typecheck`, `pnpm lint`.
 

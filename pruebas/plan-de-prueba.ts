@@ -9,7 +9,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
 const VERSION = '0.3';
-const FECHA = '8 de diciembre de 2026';
+const FECHA = '13 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
 type Estado = 'ok' | 'pendiente' | 'falla' | 'futuro';
@@ -141,7 +141,7 @@ const MODULOS: Modulo[] = [
       c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'pendiente'),
       c('POR-02', 'Solo lo publicado, sin dirección', 'Visitante', ['Abrir una ficha.', 'Probar la URL de una propiedad en borrador.'], 'Nunca aparece la dirección exacta; la no publicada da 404.', 'Alta', 'auto', 'ok'),
       c('POR-03', 'Ficha en el celular', 'Visitante', ['Abrir una ficha a 375 px.', 'Tocar WhatsApp.'], 'Galería y datos legibles sin desplazamiento horizontal; WhatsApp abre con el código prellenado.', 'Alta', 'manual', 'pendiente'),
-      c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'pendiente'),
+      c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'ok', 'Registro y enlace del correo verificados en el navegador el 13/12/2026; el ingreso sin verificar, por la prueba automática.'),
       c('POR-05', 'Ingreso con Google', 'Visitante', ['Continuar con Google.'], 'La primera vez crea la cuenta verificada; la siguiente entra a la misma.', 'Media', 'ambas', 'pendiente', 'Necesita GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en .env.local.'),
       c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'pendiente'),
     ],
@@ -238,7 +238,7 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-09', caso: 'AGE-01', descripcion: 'En el detalle de la visita, las etiquetas quedaban pegadas al borde del diálogo.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-10', caso: 'ENV-01', descripcion: 'En las sugeridas, el código y el título de la propiedad se partían en dos renglones.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-11', caso: 'ENV-03', descripcion: 'Con una sola propiedad, la selección decía "Marcá las que te gustan".', severidad: 'Baja', estado: 'Corregido' },
-  { id: 'D-12', caso: 'AGE-04', descripcion: 'En la PC, los enlaces de los correos salen con APP_URL (127.0.0.1:3010), donde los botones no funcionan por D-07. Se resuelve poniendo APP_URL=http://localhost:3010 en .env.local. En producción no aplica.', severidad: 'Media', estado: 'Abierto' },
+  { id: 'D-12', caso: 'AGE-04', descripcion: 'En la PC, los enlaces de los correos salen con APP_URL (127.0.0.1:3010), donde los botones no funcionan por D-07. Se corrigió con APP_URL=http://localhost:3010 en .env.local, y pnpm preparar-env ya lo deja así en instalaciones nuevas. Verificado el 13/12/2026 con el correo de confirmación del portal. En producción no aplica.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-13', caso: 'TAS-02', descripcion: 'Al agendar la tasación sin tipo ni barrio, los mensajes salían en inglés.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-14', caso: 'TAS-05', descripcion: 'En la tabla de comparables, la descripción quedaba en una columna de 100 px y cada fila ocupaba 160 px de alto.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-15', caso: 'TAS-08', descripcion: 'El informe se abría solo en una pestaña nueva y el navegador lo bloqueaba; ahora queda un enlace a la versión generada.', severidad: 'Baja', estado: 'Corregido' },
