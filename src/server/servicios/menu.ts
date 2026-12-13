@@ -6,6 +6,7 @@ import { tienePermiso, type PermisosEfectivos } from '@/dominio/permisos';
 export function menuPara(u: { permisos: PermisosEfectivos }): ItemMenu[] {
   const items: (ItemMenu & { visible: boolean })[] = [
     { href: '/panel', etiqueta: 'Panel', corta: 'Panel', icono: 'panel', visible: true },
+    { href: '/hoy', etiqueta: 'Mi día', corta: 'Mi día', icono: 'hoy', visible: tienePermiso(u, 'visitas.gestionar') },
     { href: '/propiedades', etiqueta: 'Propiedades', corta: 'Propiedades', icono: 'propiedades', visible: tienePermiso(u, 'propiedades.ver') },
     { href: '/demanda', etiqueta: 'Embudo de demanda', corta: 'Demanda', icono: 'demanda', visible: tienePermiso(u, 'oportunidades.ver') },
     { href: '/captacion', etiqueta: 'Embudo de captación', corta: 'Captación', icono: 'captacion', visible: tienePermiso(u, 'oportunidades.ver') },

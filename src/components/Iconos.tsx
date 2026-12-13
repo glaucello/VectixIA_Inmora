@@ -138,3 +138,12 @@ export const IconoPaleta = (p: P) => (
 export const IconoReparto = (p: P) => <Trazo {...p} d="M4 12h6M10 12l4-6h6M10 12h10M10 12l4 6h6" />;
 /** Integraciones: un enchufe. */
 export const IconoEnchufe = (p: P) => <Trazo {...p} d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />;
+
+// ---------- App del agente ----------
+/** Mi día: un sol. */
+export const IconoHoy = (p: P) => <Trazo {...p} d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />;
+export const IconoMas = (p: P) => <Trazo {...p} d="M4 6h16M4 12h16M4 18h16" />;
+export const IconoCamara = (p: P) => <Trazo {...p} d="M4 7h3l2-3h6l2 3h3v13H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" />;
+export const IconoRuta = (p: P) => <Trazo {...p} d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />;
+export const IconoTelefono = (p: P) => <Trazo {...p} d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />;
+export const IconoChat = (p: P) => <Trazo {...p} d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />;

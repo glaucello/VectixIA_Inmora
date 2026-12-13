@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Dialogo } from '@/components/ui/Dialogo';
 import { AvisoError, Campo, useEnvio } from '@/components/ui/Formulario';
-import { LARGO_TEXTO_ALTERNATIVO, MAX_FOTO_BYTES, MAX_MEDIOS, urlMedio, type Medio, type TipoMedio } from '@/dominio/medios';
-import { borrar, mensajeError, patch, put, subirArchivo } from '@/lib/api';
+import { LARGO_TEXTO_ALTERNATIVO, MAX_MEDIOS, urlMedio, type Medio, type TipoMedio } from '@/dominio/medios';
+import { borrar, mensajeError, patch, put } from '@/lib/api';
+import { useSubirFotos } from './useSubirFotos';
 
 interface Props {
   propiedadId: number;
@@ -20,8 +21,6 @@ export function FotosPropiedad({ propiedadId, medios, puedeEditar, titulo }: Pro
   const router = useRouter();
   const archivos = useRef<HTMLInputElement>(null);
   const [tipo, setTipo] = useState<TipoMedio>('foto');
-  const [progreso, setProgreso] = useState<{ hechas: number; total: number } | null>(null);
-  const [errores, setErrores] = useState<string[]>([]);
   const [ocupado, setOcupado] = useState(false);
   const [editando, setEditando] = useState<Medio | null>(null);
   const [borrando, setBorrando] = useState<Medio | null>(null);
@@ -30,34 +29,11 @@ export function FotosPropiedad({ propiedadId, medios, puedeEditar, titulo }: Pro
   const fotos = medios.filter((m) => m.tipo === 'foto');
   const planos = medios.filter((m) => m.tipo === 'plano');
   const lugar = MAX_MEDIOS - medios.length;
+  const { subir, progreso, errores, setErrores } = useSubirFotos(propiedadId, lugar);
 
-  async function subir(lista: File[]) {
-    setErrores([]);
-    if (lista.length > lugar) {
-      setErrores([`Podés subir ${lugar} más (máximo ${MAX_MEDIOS} por propiedad). Elegí menos archivos.`]);
-      return;
-    }
-    const fallas: string[] = [];
-    setProgreso({ hechas: 0, total: lista.length });
-    // De a una: cada foto se procesa en el servidor; así el progreso es real y una falla no frena el resto.
-    for (const [i, f] of lista.entries()) {
-      if (f.size > MAX_FOTO_BYTES) fallas.push(`${f.name}: supera los 20 MB.`);
-      else {
-        try {
-          const d = new FormData();
-          d.set('archivo', f);
-          d.set('tipo', tipo);
-          await subirArchivo(base, d);
-        } catch (e) {
-          fallas.push(`${f.name}: ${mensajeError(e)}`);
-        }
-      }
-      setProgreso({ hechas: i + 1, total: lista.length });
-    }
-    setProgreso(null);
-    setErrores(fallas);
+  async function elegidas(lista: File[]) {
+    await subir(lista, tipo);
     if (archivos.current) archivos.current.value = '';
-    router.refresh();
   }
 
   async function correr(fn: () => Promise<unknown>) {
@@ -160,7 +136,7 @@ export function FotosPropiedad({ propiedadId, medios, puedeEditar, titulo }: Pro
               disabled={progreso !== null}
               onChange={(e) => {
                 const lista = [...(e.target.files ?? [])];
-                if (lista.length) void subir(lista);
+                if (lista.length) void elegidas(lista);
               }}
             />
           </label>

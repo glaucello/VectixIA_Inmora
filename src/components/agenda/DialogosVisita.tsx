@@ -10,7 +10,6 @@ import {
   estaActiva,
   fechaAr,
   horaAr,
-  NIVELES_INTERES,
   NOMBRE_INTERES,
   sumarDias,
   type Visita,
@@ -21,6 +20,7 @@ import { Dialogo } from '../ui/Dialogo';
 import { AvisoError, Campo, useEnvio } from '../ui/Formulario';
 import { BuscadorOpcion, type Opcion } from './BuscadorOpcion';
 import { ChipVisita } from './ChipVisita';
+import { FormDevolucion } from './FormDevolucion';
 
 const urlPersonas = (q: string) => `/api/v1/personas?q=${encodeURIComponent(q)}`;
 const urlPropiedades = (q: string) => `/api/v1/visitas/propiedades?q=${encodeURIComponent(q)}`;
@@ -171,7 +171,6 @@ export function DetalleVisita({
   const router = useRouter();
   const f = useEnvio();
   const [modo, setModo] = useState<'ver' | 'cancelar' | 'resultado'>('ver');
-  const [estado, setEstado] = useState<'realizada' | 'ausente'>('realizada');
   const activa = estaActiva(v);
   const conResultado = admiteResultado(v, ahora);
   const wa = numeroWhatsapp(claveTelefono(v.persona.telefono));
@@ -187,12 +186,6 @@ export function DetalleVisita({
     ev.preventDefault();
     const d = new FormData(ev.currentTarget);
     void accion({ accion: 'cancelar', motivoId: Number(d.get('motivoId')), nota: String(d.get('nota') ?? '').trim() || null, avisar: d.get('avisar') === 'on' });
-  };
-  const enviarResultado = (ev: React.FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    const d = new FormData(ev.currentTarget);
-    const s = (k: string) => String(d.get(k) ?? '').trim() || null;
-    void accion({ accion: 'resultado', estado, interes: estado === 'realizada' && d.get('interes') ? Number(d.get('interes')) : null, notaInterna: s('notaInterna'), devolucion: estado === 'realizada' ? s('devolucion') : null });
   };
 
   return (
@@ -301,46 +294,14 @@ export function DetalleVisita({
         )}
 
         {modo === 'resultado' && (
-          <form method="post" onSubmit={enviarResultado} noValidate>
-            <div className="seg" role="group" aria-label="Qué pasó">
-              <button type="button" className={estado === 'realizada' ? 'on' : undefined} aria-pressed={estado === 'realizada'} onClick={() => setEstado('realizada')}>
-                Fue
-              </button>
-              <button type="button" className={estado === 'ausente' ? 'on' : undefined} aria-pressed={estado === 'ausente'} onClick={() => setEstado('ausente')}>
-                No vino
-              </button>
-            </div>
-            {estado === 'realizada' && (
-              <fieldset className="interes" aria-describedby={f.campos.interes ? 'interes-error' : undefined}>
-                <legend>¿Cuánto le interesó?</legend>
-                {NIVELES_INTERES.map((n) => (
-                  <label key={n}>
-                    <input type="radio" name="interes" value={n} required />
-                    <span>
-                      <b>{n}</b> {NOMBRE_INTERES[n]}
-                    </span>
-                  </label>
-                ))}
-                {f.campos.interes && (
-                  <span id="interes-error" className="error">
-                    {f.campos.interes}
-                  </span>
-                )}
-              </fieldset>
-            )}
-            <Campo etiqueta="Nota interna" nombre="notaInterna" tipo="area" rows={2} maxLength={1000} ayuda="Solo la ve el equipo." error={f.campos.notaInterna} />
-            {estado === 'realizada' && (
-              <Campo etiqueta="Devolución para el propietario" nombre="devolucion" tipo="area" rows={3} maxLength={1000} ayuda="Sin datos del interesado: qué le pareció la propiedad." error={f.campos.devolucion} />
-            )}
-            <div className="acciones">
-              <button type="button" className="btn" onClick={() => setModo('ver')}>
-                Volver
-              </button>
-              <button type="submit" className="btn p" disabled={f.enviando}>
-                {f.enviando ? 'Guardando…' : 'Guardar devolución'}
-              </button>
-            </div>
-          </form>
+          <FormDevolucion
+            visitaId={v.id}
+            onVolver={() => setModo('ver')}
+            onListo={() => {
+              onCerrar();
+              router.refresh();
+            }}
+          />
         )}
         {modo === 'ver' && !v.puede.gestionar && <EstadoChip tipo="pendiente">La gestiona {v.agente.nombre}</EstadoChip>}
       </div>

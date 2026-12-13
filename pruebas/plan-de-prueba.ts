@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.3';
+const VERSION = '0.4';
 const FECHA = '13 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -216,10 +216,20 @@ const MODULOS: Modulo[] = [
     ],
   },
   {
-    clave: 'FUT', nombre: 'App del agente', bloque: 'Fase 2 · bloque 9',
-    resumen: 'Se completa al construir el bloque. Queda listado para tener el alcance a la vista.',
+    clave: 'APP', nombre: 'App del agente', bloque: 'Fase 2 · bloque 9',
+    resumen: 'El mismo panel, instalable en el celular con la marca de la inmobiliaria: Mi día, ficha para la calle, fotos con la cámara, llaves y devolución al salir. Necesita señal: sin conexión avisa y deja reintentar.',
+    archivos: 'tests/integracion/app-agente.test.ts · tests/unit/app-agente.test.ts',
     casos: [
-      c('FUT-01', 'PWA del agente', 'Agente', ['Instalar en el celular.', 'Ver la agenda del día y la ficha.'], 'Se instala y funciona en 375 px; fotos sin GPS.', 'Alta', 'manual', 'futuro'),
+      c('APP-01', 'Mi día muestra solo lo propio', 'Agente', ['Entrar a Mi día en el celular.', 'Cambiar de día con ‹ y ›.'], 'Visitas y tasaciones a su cargo, en orden y con la que sigue abierta; las canceladas no aparecen. Arriba, las devoluciones que faltan.', 'Alta', 'ambas', 'ok', 'Verificado a 375 px el 13/12/2026.'),
+      c('APP-02', 'Cómo llegar, WhatsApp y llamar', 'Agente', ['Abrir una visita › tocar cada botón.'], 'Abre el mapa con la dirección (o el punto, si la posición exacta está confirmada), el chat con el interesado y el teléfono.', 'Alta', 'ambas', 'pendiente', 'Los enlaces están probados por código; falta abrirlos en un teléfono.'),
+      c('APP-03', 'Fotos desde el celular', 'Agente', ['"Sacar foto" o "De la galería".'], 'Se suben a la propiedad sin la ubicación GPS y avisa cuántas se sumaron.', 'Alta', 'ambas', 'ok', 'Galería verificada en el navegador; falta la cámara en un teléfono (APP-10).'),
+      c('APP-04', 'Retirar y devolver la llave', 'Agente', ['"La retiré" antes de la visita.', '"La devolví" al volver.'], 'Queda a su nombre con plazo de 3 horas después de la visita; al devolver, vuelve a la oficina. En una propiedad que captó otra persona ve dónde está, pero no la mueve.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador y en la base.'),
+      c('APP-05', 'Devolución al salir', 'Agente', ['"Cargar devolución" › Guardar sin elegir interés.', 'Elegir interés, marcar que devolvió la llave y guardar.'], 'Pide el interés; después guarda, registra la llave y vuelve a Mi día con la siguiente visita abierta.', 'Alta', 'ambas', 'ok', 'La casilla de la llave viene sin marcar.'),
+      c('APP-06', 'Ficha para la calle', 'Agente', ['"Ver ficha" desde la visita.', 'Como agente, abrir la de una propiedad ajena con y sin visita propia.'], 'Solo lectura: precio, fotos, características y descripción. La ajena se ve solo si tiene una visita ahí; si no, "No encontramos esa página".', 'Alta', 'ambas', 'ok'),
+      c('APP-07', 'Reprogramar o cancelar', 'Agente', ['"Reprogramar o cancelar" desde Mi día.'], 'Abre la agenda en esa semana con el detalle de la visita.', 'Media', 'manual', 'ok'),
+      c('APP-08', 'Barra inferior y "Más"', 'Agente / Admin', ['Abrir el menú en el celular.', 'Tocar "Más" y cerrar con Escape o tocando afuera.'], 'Quedan a mano Mi día, Agenda, Propiedades y Personas; el resto en "Más".', 'Media', 'ambas', 'ok'),
+      c('APP-09', 'Sin conexión', 'Agente', ['Cortar la conexión y cambiar de pantalla.'], 'Pantalla "Sin conexión" con la marca y "Reintentar". No se guarda ningún dato en el teléfono.', 'Alta', 'ambas', 'ok', 'Verificado apagando el servidor.'),
+      c('APP-10', 'Instalar en un teléfono real', 'Agente', ['Entrar por HTTPS.', 'Android: "Instalar app". iPhone: Compartir › "Agregar a inicio".', 'Abrir desde el ícono y sacar una foto con la cámara.'], 'Ícono y nombre de la inmobiliaria; abre en Mi día sin la barra del navegador y respeta la muesca.', 'Alta', 'manual', 'pendiente', 'Necesita HTTPS: se prueba al publicar en el servidor.'),
     ],
   },
 ];
@@ -245,6 +255,8 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-16', caso: 'TAS-08', descripcion: 'En el PDF, una descripción de comparable de tres renglones se cortaba.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-17', caso: 'TAS-06', descripcion: 'En el celular, la tabla de comparables se desplazaba de costado y el ajuste quedaba fuera de la pantalla; ahora cada comparable es una tarjeta.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-18', caso: 'TAS-10', descripcion: 'En el celular no se veía el título de la ficha (dirección de la tasación, título de la propiedad): solo el nombre de la sección arriba.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-19', caso: 'APP-06', descripcion: 'En el panel, un enlace a algo borrado o ajeno mostraba la página de error en inglés.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-20', caso: 'APP-05', descripcion: 'Al guardar la devolución sin elegir el interés, el error no se distinguía del resto del texto.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

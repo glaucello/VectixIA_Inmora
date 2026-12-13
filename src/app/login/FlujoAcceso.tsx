@@ -24,6 +24,9 @@ function Aviso({ children }: { children: React.ReactNode }) {
 
 const mensajeDe = (e: unknown) => (e instanceof ErrorApi ? e.message : 'No pudimos conectar con el servidor. Probá de nuevo.');
 
+/** Desde la app instalada se entra a Mi día (si la persona no hace visitas, esa página la lleva al panel). */
+const irA = (destino: string) => window.location.assign(destino === '/panel' && window.matchMedia('(display-mode: standalone)').matches ? '/hoy' : destino);
+
 export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
   const [paso, setPaso] = useState<Paso>('clave');
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
       : { codigo: String(f.get('codigo') ?? '').replace(/\s/g, '') };
     void accion(async () => {
       const r = await post<{ destino: string }>('/api/v1/auth/mfa', cuerpo, { sinRenovar: true });
-      window.location.assign(r.destino);
+      irA(r.destino);
     });
   };
 
@@ -303,7 +306,7 @@ export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
               Copiar
             </button>
           </div>
-          <button type="button" className="btn p" onClick={() => window.location.assign(destino)}>
+          <button type="button" className="btn p" onClick={() => irA(destino)}>
             Ya los guardé, entrar
           </button>
         </>

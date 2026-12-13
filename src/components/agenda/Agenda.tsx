@@ -62,12 +62,12 @@ function posicion(inicio: string, fin: string): { top: number; height: number } 
 
 const claseEstado = (v: Visita, ahora: Date) => (faltaDevolucion(v, ahora) ? 'falta' : v.estado);
 
-export function Agenda({ d, usuarioId, ahoraIso }: { d: DatosAgenda; usuarioId: number; ahoraIso: string }) {
+export function Agenda({ d, usuarioId, ahoraIso, abrirId = null }: { d: DatosAgenda; usuarioId: number; ahoraIso: string; /** Visita que se abre al entrar (desde Mi día). */ abrirId?: number | null }) {
   const router = useRouter();
   const ahora = new Date(ahoraIso);
   const hoy = fechaAr(ahora);
   const dias = diasDeSemana(d.desde);
-  const [detalle, setDetalle] = useState<Visita | null>(null);
+  const [detalle, setDetalle] = useState<Visita | null>(() => d.visitas.find((v) => v.id === abrirId) ?? null);
   const [nueva, setNueva] = useState<{ fecha?: string } | null>(null);
   const [reprogramar, setReprogramar] = useState<Visita | null>(null);
   const qs = (desde: string, agente = d.agenteId) => `/agenda?desde=${desde}${agente ? `&agente=${agente}` : ''}`;

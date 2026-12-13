@@ -12,5 +12,6 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<R
   const sp = await searchParams;
   const agente = texto(sp.agente);
   const d = await agenda(u, { desde: texto(sp.desde) || null, agenteId: /^\d{1,10}$/.test(agente) ? Number(agente) : null });
-  return <Agenda d={d} usuarioId={u.id} ahoraIso={new Date().toISOString()} />;
+  const visita = texto(sp.visita);
+  return <Agenda key={visita} d={d} usuarioId={u.id} ahoraIso={new Date().toISOString()} abrirId={/^\d{1,15}$/.test(visita) ? Number(visita) : null} />;
 }
