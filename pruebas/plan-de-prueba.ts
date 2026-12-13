@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.4';
+const VERSION = '0.5';
 const FECHA = '13 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -144,6 +144,8 @@ const MODULOS: Modulo[] = [
       c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'ok', 'Registro y enlace del correo verificados en el navegador el 13/12/2026; el ingreso sin verificar, por la prueba automática.'),
       c('POR-05', 'Ingreso con Google', 'Visitante', ['Continuar con Google.'], 'La primera vez crea la cuenta verificada; la siguiente entra a la misma.', 'Media', 'ambas', 'pendiente', 'Necesita GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en .env.local.'),
       c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'pendiente'),
+      c('POR-07', 'Ficha en PDF', 'Visitante', ['Ficha de una propiedad publicada › "Ver la ficha en PDF".', 'Escanear el QR.', 'Pedir el PDF de una propiedad sin publicar.'], 'PDF con la marca: portada, precios, características, descripción, hasta 6 fotos más y 2 planos, contacto en el pie y QR a la ficha. Nunca la dirección exacta. Sin publicar responde 404. Cuenta una descarga por visitante y día.', 'Alta', 'ambas', 'ok', 'Revisado a la vista el 13/12/2026 con fotos de muestra; falta escanear el QR con un teléfono.'),
+      c('POR-08', 'Ficha en PDF desde el panel', 'Agente', ['Propiedades › una publicada › "Ficha en PDF".'], 'Es la misma ficha, sin sumar a las estadísticas. Respeta el alcance de cada rol; el botón aparece solo si está publicada.', 'Media', 'ambas', 'ok'),
     ],
   },
   {
@@ -257,6 +259,9 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-18', caso: 'TAS-10', descripcion: 'En el celular no se veía el título de la ficha (dirección de la tasación, título de la propiedad): solo el nombre de la sección arriba.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-19', caso: 'APP-06', descripcion: 'En el panel, un enlace a algo borrado o ajeno mostraba la página de error en inglés.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-20', caso: 'APP-05', descripcion: 'Al guardar la devolución sin elegir el interés, el error no se distinguía del resto del texto.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-21', caso: 'POR-07', descripcion: 'En el PDF de una propiedad en venta y alquiler, el precio se superponía con el renglón siguiente.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-22', caso: 'MED-01', descripcion: 'En el celular, la ficha del panel se desplazaba de costado por el selector de archivos (apareció en el bloque 9).', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-23', caso: 'POR-03', descripcion: 'Sin teléfono ni correo cargados, la ficha decía "Pronto vas a poder consultar desde acá" arriba del formulario de consulta.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

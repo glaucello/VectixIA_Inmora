@@ -20,6 +20,7 @@ import {
 } from '@/dominio/tasaciones';
 import { rutaSegura } from '../archivos';
 import { enTransaccion, pool } from '../db';
+import { logoParaPdf } from '../pdf/base';
 import { informeTasacion } from '../pdf/tasacion';
 import * as agendaRepo from '../repos/agenda';
 import * as auditoria from '../repos/auditoria';
@@ -334,14 +335,6 @@ export async function informar(u: Usuario, id: number, ip: string | null): Promi
     await auditoria.registrar(cx, { usuarioId: u.id, accion: 'tasaciones.informe', entidad: 'tasaciones', entidadId: id, despues: { version }, ip });
     return { version };
   });
-}
-
-async function logoParaPdf(tema: Awaited<ReturnType<typeof temaDelSitio>>): Promise<Buffer | null> {
-  if (tema.logos.principal && /\.(png|jpe?g)$/i.test(tema.logos.principal)) {
-    const propio = await readFile(rutaSegura('marca', tema.logos.principal)).catch(() => null);
-    if (propio) return propio;
-  }
-  return readFile(path.join(/* turbopackIgnore: true */ process.cwd(), 'public', 'marca', 'logo-horizontal-transparente.png')).catch(() => null);
 }
 
 export async function descargarInforme(u: Usuario, id: number, version: number | null): Promise<{ contenido: Buffer; nombre: string }> {

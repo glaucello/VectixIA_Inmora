@@ -1,6 +1,7 @@
 // Búsqueda pública del portal (M1): filtros, URLs y lo que ve el visitante. Sin datos privados
 // (dirección exacta, propietario, captador): solo lo que la inmobiliaria publica.
 import { slug } from './maestros';
+import { NOMBRE_CONSERVACION } from './propiedades';
 import type { EstadoPropiedad, Moneda, Operacion, OperacionPropiedad, UbicacionPublica } from './propiedades';
 
 /** Estados que se muestran en el portal (si además la operación está publicada). */
@@ -290,3 +291,35 @@ export const superficie = (t: Pick<TarjetaPortal, 'supCubierta' | 'supTotal'>) =
 export const NOMBRE_ESTADO_PORTAL: Record<EstadoPortal, string | null> = { activa: null, reservada: 'Reservada', en_negociacion: 'En negociación' };
 
 export type { Operacion };
+
+// ── Lo que muestran la ficha del portal y su PDF ──
+
+const m2 = (n: number | null) => (n === null ? null : `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} m²`);
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
+
+/** Características cargadas, en el orden en que se muestran. */
+export function caracteristicasFicha(f: FichaPortal): [string, string | number][] {
+  const todas: [string, string | number | null][] = [
+    ['Superficie total', m2(f.supTotal)],
+    ['Superficie cubierta', m2(f.supCubierta)],
+    ['Semicubierta', m2(f.supSemicubierta)],
+    ['Terreno', m2(f.supTerreno)],
+    ['Ambientes', f.ambientes],
+    ['Dormitorios', f.dormitorios],
+    ['Baños', f.banos],
+    ['Toilettes', f.toilettes],
+    ['Cocheras', f.cocheras],
+    ['Antigüedad', f.aEstrenar ? 'A estrenar' : f.antiguedad !== null ? (f.antiguedad === 0 ? 'Menos de 1 año' : `${f.antiguedad} ${f.antiguedad === 1 ? 'año' : 'años'}`) : null],
+    ['Disposición', f.disposicion && capital(f.disposicion)],
+    ['Orientación', f.orientacion && capital(f.orientacion)],
+    ['Estado', f.conservacion && (NOMBRE_CONSERVACION[f.conservacion as keyof typeof NOMBRE_CONSERVACION] ?? capital(f.conservacion))],
+  ];
+  return todas.filter((x): x is [string, string | number] => x[1] !== null && x[1] !== '' && x[1] !== 0);
+}
+
+/** "Expensas $ 85.000 + extraordinarias $ 10.000", o null si no hay. */
+export function expensasFicha(f: Pick<FichaPortal, 'expensas' | 'expensasExtra' | 'monedaExpensas'>): string | null {
+  if (!f.expensas || f.expensas <= 0) return null;
+  const plata = (n: number) => `${f.monedaExpensas === 'USD' ? 'USD' : '$'} ${n.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`;
+  return `Expensas ${plata(f.expensas)}${f.expensasExtra ? ` + extraordinarias ${plata(f.expensasExtra)}` : ''}`;
+}

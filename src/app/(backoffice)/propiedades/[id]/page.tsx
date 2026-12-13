@@ -11,6 +11,7 @@ import { deLaPropiedad as llavesDe } from '@/server/servicios/llaves';
 import { leer } from '@/server/servicios/maestros';
 import { listar as mediosDe } from '@/server/servicios/medios';
 import { alcanceDe } from '@/server/servicios/permisos';
+import { ficha as fichaPublica } from '@/server/servicios/portal-busqueda';
 import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 
@@ -32,6 +33,8 @@ export default async function Pagina({ params, searchParams }: { params: Promise
   }
   const [maestros, equipo, { creada }, medios, llaves] = await Promise.all([leer(), agentes(u), searchParams, mediosDe(u, Number(id)), llavesDe(u, Number(id))]);
   const x = d.propiedad;
+  // El PDF sale de la ficha del portal: existe solo si está publicada.
+  const publicada = (await fichaPublica(x.codigo)) !== null;
   const titulo = x.titulo ?? tituloPorDefecto(x);
 
   return (
@@ -50,7 +53,14 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             {x.operaciones.length > 0 && ` · ${x.operaciones.map((o) => `${NOMBRE_OPERACION[o.operacion]} ${precioTexto(o)}`).join(' · ')}`}
           </p>
         </div>
-        {d.puede.editar && <CambiarEstado id={x.id} estado={x.estado} puedePublicar={d.puede.publicar} puedeBaja={d.puede.baja} motivosBaja={maestros.motivos.filter((m) => m.tipo === 'baja_propiedad' && m.activo)} />}
+        <div className="row">
+          {publicada && (
+            <a className="btn sm" href={`/api/v1/propiedades/${x.id}/pdf`} target="_blank" rel="noopener">
+              Ficha en PDF
+            </a>
+          )}
+          {d.puede.editar && <CambiarEstado id={x.id} estado={x.estado} puedePublicar={d.puede.publicar} puedeBaja={d.puede.baja} motivosBaja={maestros.motivos.filter((m) => m.tipo === 'baja_propiedad' && m.activo)} />}
+        </div>
       </div>
 
       {creada && x.estado === 'borrador' && (

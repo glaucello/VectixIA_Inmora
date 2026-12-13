@@ -1,15 +1,14 @@
 import 'server-only';
-import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import type { Tema } from '@/dominio/tema';
 import { NOMBRE_OPERACION_TASACION, plata, type Comparable, type DetalleTasacion, type ResultadoAcm } from '@/dominio/tasaciones';
 import { fechaAr, horaAr } from '@/dominio/agenda';
+import { aBuffer, MM, registrarFuentes } from './base';
 
 // Informe de tasación en PDF con la marca aplicada: logo, colores y fuentes del manual (archivos
 // de public/fonts). Solo datos que el propietario puede ver: los comparables de la cartera salen con
 // la zona, nunca con la dirección exacta.
 
-const MM = 72 / 25.4;
 const MARGEN = 18 * MM;
 
 export interface DatosInforme {
@@ -21,22 +20,8 @@ export interface DatosInforme {
   ahora: Date;
 }
 
-const carpetaFuentes = () => path.join(/* turbopackIgnore: true */ process.cwd(), 'public', 'fonts');
 const fecha = (d: Date) => fechaAr(d).split('-').reverse().join('/');
 const m2 = (n: number | null) => (n === null ? '—' : `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} m²`);
-
-function fuentes(tema: Tema): { titulo: string; tituloSemi: string; texto: string; textoSemi: string } {
-  const de = (clave: string) => tema.fuentes.find((f) => f.clave === clave) ?? tema.fuentes[0];
-  const t = de(tema.marca.fuenteTitulos);
-  const x = de(tema.marca.fuenteTexto);
-  const ruta = (archivo: string | undefined) => (archivo && /^[\w.-]+\.ttf$/.test(archivo) ? path.join(carpetaFuentes(), archivo) : null);
-  return {
-    titulo: ruta(t?.negrita) ?? 'Helvetica-Bold',
-    tituloSemi: ruta(t?.semi) ?? 'Helvetica-Bold',
-    texto: ruta(x?.regular) ?? 'Helvetica',
-    textoSemi: ruta(x?.semi) ?? 'Helvetica-Bold',
-  };
-}
 
 export async function informeTasacion(d: DatosInforme): Promise<Buffer> {
   const { tema, t, acm } = d;
@@ -47,16 +32,8 @@ export async function informeTasacion(d: DatosInforme): Promise<Buffer> {
     bufferPages: true,
     info: { Title: `Informe de tasación ${t.propiedad.codigo}`, Author: tema.nombreComercial, Subject: 'Tasación por análisis comparativo de mercado', Creator: 'VectixIA Inmora' },
   });
-  const f = fuentes(tema);
-  for (const [nombre, archivo] of Object.entries(f)) if (archivo.endsWith('.ttf')) doc.registerFont(nombre, archivo);
-  const usar = (k: keyof typeof f) => (f[k].endsWith('.ttf') ? k : f[k]);
-
-  const partes: Buffer[] = [];
-  doc.on('data', (b: Buffer) => partes.push(b));
-  const fin = new Promise<Buffer>((ok, mal) => {
-    doc.on('end', () => ok(Buffer.concat(partes)));
-    doc.on('error', mal);
-  });
+  const usar = registrarFuentes(doc, tema);
+  const fin = aBuffer(doc);
 
   const ancho = doc.page.width - MARGEN * 2;
   const izq = MARGEN;

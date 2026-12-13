@@ -7,8 +7,8 @@ import { FormularioConsulta } from '@/components/portal/FormularioConsulta';
 import { Galeria } from '@/components/portal/Galeria';
 import { MapaFicha } from '@/components/portal/MapaFicha';
 import { urlMedio } from '@/dominio/medios';
-import { aQuery, codigoDeSlug, enlaceWhatsapp, NOMBRE_ESTADO_PORTAL, recorridoEmbebido, slugFicha, superficie, videoEmbebido, type FichaPortal } from '@/dominio/portal-busqueda';
-import { NOMBRE_CONSERVACION, NOMBRE_OPERACION, precioTexto } from '@/dominio/propiedades';
+import { aQuery, caracteristicasFicha, codigoDeSlug, enlaceWhatsapp, expensasFicha, NOMBRE_ESTADO_PORTAL, recorridoEmbebido, slugFicha, superficie, videoEmbebido, type FichaPortal } from '@/dominio/portal-busqueda';
+import { NOMBRE_OPERACION, precioTexto } from '@/dominio/propiedades';
 import { claveMapa, contacto, ficha } from '@/server/servicios/portal-busqueda';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -19,8 +19,6 @@ const cargar = cache(async (slug: string) => {
 });
 
 const m2 = (n: number | null) => (n === null ? null : `${n.toLocaleString('es-AR', { maximumFractionDigits: 2 })} m²`);
-const plata = (n: number, moneda: 'ARS' | 'USD' | null) => `${moneda === 'USD' ? 'USD' : '$'} ${n.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`;
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ');
 
 function resumen(f: FichaPortal): string {
   const partes = [f.operaciones[0] && `${NOMBRE_OPERACION[f.operaciones[0].operacion]}: ${precioTexto(f.operaciones[0])}`, m2(superficie(f)), f.ambientes && `${f.ambientes} ambientes`, f.ubicacion].filter(Boolean);
@@ -64,22 +62,8 @@ export default async function FichaPublica({ params }: Props) {
   const estado = NOMBRE_ESTADO_PORTAL[f.estado];
   const op = f.operaciones[0];
 
-  const caracteristicas: [string, string | number | null][] = [
-    ['Superficie total', m2(f.supTotal)],
-    ['Superficie cubierta', m2(f.supCubierta)],
-    ['Semicubierta', m2(f.supSemicubierta)],
-    ['Terreno', m2(f.supTerreno)],
-    ['Ambientes', f.ambientes],
-    ['Dormitorios', f.dormitorios],
-    ['Baños', f.banos],
-    ['Toilettes', f.toilettes],
-    ['Cocheras', f.cocheras],
-    ['Antigüedad', f.aEstrenar ? 'A estrenar' : f.antiguedad !== null ? (f.antiguedad === 0 ? 'Menos de 1 año' : `${f.antiguedad} ${f.antiguedad === 1 ? 'año' : 'años'}`) : null],
-    ['Disposición', f.disposicion && capital(f.disposicion)],
-    ['Orientación', f.orientacion && capital(f.orientacion)],
-    ['Estado', f.conservacion && (NOMBRE_CONSERVACION[f.conservacion as keyof typeof NOMBRE_CONSERVACION] ?? capital(f.conservacion))],
-  ];
-  const datosVisibles = caracteristicas.filter(([, v]) => v !== null && v !== '' && v !== 0);
+  const datosVisibles = caracteristicasFicha(f);
+  const expensas = expensasFicha(f);
 
   return (
     <article className="ficha">
@@ -218,15 +202,13 @@ export default async function FichaPublica({ params }: Props) {
               {o.condiciones && <div className="note">{o.condiciones}</div>}
             </div>
           ))}
-          {f.expensas !== null && f.expensas > 0 && (
-            <div className="note">
-              Expensas {plata(f.expensas, f.monedaExpensas)}
-              {f.expensasExtra ? ` + extraordinarias ${plata(f.expensasExtra, f.monedaExpensas)}` : ''}
-            </div>
-          )}
+          {expensas && <div className="note">{expensas}</div>}
           <ContactoFicha propiedadId={f.id} whatsapp={whatsapp} telefono={datos.telefono} email={datos.email} asunto={`Consulta por ${f.codigo}: ${f.titulo}`} />
+          <a className="btn pdf" href={`/api/v1/portal/propiedades/${f.codigo}/pdf`} target="_blank" rel="noopener nofollow">
+            Ver la ficha en PDF
+          </a>
           <p className="note">Mencioná el código {f.codigo} para que te atiendan más rápido.</p>
-          <h2 className="consulta-titulo">O dejanos tus datos</h2>
+          <h2 className="consulta-titulo">{whatsapp || datos.telefono || datos.email ? 'O dejanos tus datos' : 'Dejanos tus datos'}</h2>
           <FormularioConsulta propiedadId={f.id} codigo={f.codigo} />
         </aside>
       </div>

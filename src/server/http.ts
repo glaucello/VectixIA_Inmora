@@ -165,3 +165,16 @@ export function borrarCookiesSesion(res: NextResponse): void {
   res.cookies.set(COOKIE_REFRESH, '', opcionesBorrar('/api/v1/auth'));
   res.cookies.set(COOKIE_MFA, '', opcionesBorrar('/'));
 }
+
+/** PDF que se abre en el navegador (y se guarda con ese nombre). No se indexa ni queda en cachés compartidas. */
+export function respuestaPdf(r: { contenido: Buffer; nombre: string }): NextResponse {
+  return new NextResponse(new Uint8Array(r.contenido), {
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${r.nombre}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}

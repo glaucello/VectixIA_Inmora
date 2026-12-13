@@ -415,3 +415,8 @@ export async function contacto(ex: Ejecutor): Promise<{ telefono: string | null;
   );
   return { telefono: r?.telefono ?? null, whatsapp: r?.whatsapp ?? null, email: r?.email_contacto ?? null, textoLegal: r?.texto_legal_pie ?? null, domicilio: r?.domicilio_legal ?? null };
 }
+
+/** Corredor matriculado que figura en los documentos (uno solo). */
+export async function matriculadoPrincipal(ex: Ejecutor): Promise<{ nombre: string; matricula: string; colegio: string | null } | null> {
+  return fila(ex, 'SELECT nombre, matricula, colegio FROM matriculados WHERE principal = 1 AND activo = 1 LIMIT 1');
+}

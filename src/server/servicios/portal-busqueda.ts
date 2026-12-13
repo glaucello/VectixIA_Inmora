@@ -58,6 +58,7 @@ export const claveMapa = () => config().MAPTILER_KEY ?? null;
 
 // ── Eventos ───────────────────────────────────────────────────────────────────
 
+/** Los que puede informar el navegador; la descarga del PDF la registra el servidor. */
 export const TIPOS_EVENTO = ['vista_ficha', 'clic_whatsapp', 'clic_telefono', 'compartir'] as const;
 export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 
@@ -74,7 +75,7 @@ export function visitanteAnonimo(ctx: Contexto, dia = new Date().toISOString().s
     .slice(0, 32);
 }
 
-export async function registrarEvento(tipo: TipoEvento, propiedadId: number, ctx: Contexto, origen: string | null): Promise<void> {
+export async function registrarEvento(tipo: TipoEvento | 'descarga_pdf', propiedadId: number, ctx: Contexto, origen: string | null): Promise<void> {
   if (!(await repo.propiedadPublicadaId(pool(), propiedadId))) throw new ErrorApp(404, 'no_encontrado', 'No encontramos esa propiedad.');
   await repo.registrarEvento(pool(), {
     tipo,

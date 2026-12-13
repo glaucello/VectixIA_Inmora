@@ -25,6 +25,8 @@ function evento(tipo: TipoEvento, propiedadId: number) {
 /** Botones de contacto de la ficha (WhatsApp con el código prellenado, teléfono, correo) y registro de la vista. */
 export function ContactoFicha({ propiedadId, whatsapp, telefono, email, asunto }: { propiedadId: number; whatsapp: string | null; telefono: string | null; email: string | null; asunto: string }) {
   useEffect(() => evento('vista_ficha', propiedadId), [propiedadId]);
+  // Sin datos de contacto cargados queda el formulario de consulta.
+  if (!whatsapp && !telefono && !email) return null;
   return (
     <div className="contacto-botones">
       {whatsapp && (
@@ -42,7 +44,6 @@ export function ContactoFicha({ propiedadId, whatsapp, telefono, email, asunto }
           Escribir un correo
         </a>
       )}
-      {!whatsapp && !telefono && !email && <p className="note">Pronto vas a poder consultar desde acá.</p>}
     </div>
   );
 }
