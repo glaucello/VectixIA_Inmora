@@ -1,6 +1,7 @@
 import 'server-only';
 import PDFDocument from 'pdfkit';
 import { fechaAr } from '@/dominio/agenda';
+import { firmaMatriculado, whatsappLegible } from '@/dominio/inmobiliaria';
 import { caracteristicasFicha, expensasFicha, NOMBRE_ESTADO_PORTAL, type FichaPortal } from '@/dominio/portal-busqueda';
 import { NOMBRE_OPERACION, precioTexto } from '@/dominio/propiedades';
 import type { Tema } from '@/dominio/tema';
@@ -219,9 +220,9 @@ export async function fichaPdf(d: DatosFichaPdf): Promise<Buffer> {
 
   // ── Contacto en el pie de cada página ──
   const c = d.contacto;
-  const contacto = [c.telefono && `Tel. ${c.telefono}`, c.whatsapp && `WhatsApp ${c.whatsapp}`, c.email].filter(Boolean).join('   ');
+  const contacto = [c.telefono && `Tel. ${c.telefono}`, c.whatsapp && `WhatsApp ${whatsappLegible(c.whatsapp)}`, c.email].filter(Boolean).join('   ');
   const m = d.matriculado;
-  const firma = [tema.nombreComercial, m && `${m.nombre}, matrícula ${m.matricula}${m.colegio ? ` (${m.colegio})` : ''}`].filter(Boolean).join('. ');
+  const firma = [tema.nombreComercial, m && firmaMatriculado(m)].filter(Boolean).join('. ');
   const paginas = doc.bufferedPageRange();
   for (let i = 0; i < paginas.count; i++) {
     doc.switchToPage(paginas.start + i);

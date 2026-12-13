@@ -406,17 +406,3 @@ export async function registrarEvento(ex: Ejecutor, e: { tipo: string; propiedad
   await ejecutar(ex, 'INSERT INTO eventos_portal (tipo, propiedad_id, visitante, origen, es_bot) VALUES (?, ?, ?, ?, ?)', [e.tipo, e.propiedadId, e.visitante, e.origen, e.esBot ? 1 : 0]);
   return true;
 }
-
-/** Datos de contacto de la inmobiliaria (configuracion_inmobiliaria, fila única). */
-export async function contacto(ex: Ejecutor): Promise<{ telefono: string | null; whatsapp: string | null; email: string | null; textoLegal: string | null; domicilio: string | null }> {
-  const r = await fila<{ telefono: string | null; whatsapp: string | null; email_contacto: string | null; texto_legal_pie: string | null; domicilio_legal: string | null }>(
-    ex,
-    'SELECT telefono, whatsapp, email_contacto, texto_legal_pie, domicilio_legal FROM configuracion_inmobiliaria WHERE id = 1',
-  );
-  return { telefono: r?.telefono ?? null, whatsapp: r?.whatsapp ?? null, email: r?.email_contacto ?? null, textoLegal: r?.texto_legal_pie ?? null, domicilio: r?.domicilio_legal ?? null };
-}
-
-/** Corredor matriculado que figura en los documentos (uno solo). */
-export async function matriculadoPrincipal(ex: Ejecutor): Promise<{ nombre: string; matricula: string; colegio: string | null } | null> {
-  return fila(ex, 'SELECT nombre, matricula, colegio FROM matriculados WHERE principal = 1 AND activo = 1 LIMIT 1');
-}

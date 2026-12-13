@@ -35,7 +35,9 @@ App del agente: es el mismo panel, instalable. En el teléfono, entrar al panel 
 
 Portal público: es la raíz del sitio (`/`, `/buscar`, `/propiedad/…`). Muestra las propiedades activas, reservadas o en negociación que tengan alguna operación publicada, nunca la dirección exacta. El teléfono, el WhatsApp (en formato E.164, p. ej. `+5492215550000`) y el correo del pie salen de `configuracion_inmobiliaria` (todavía sin pantalla).
 
-Ficha en PDF: "Ver la ficha en PDF" en el portal y "Ficha en PDF" en el panel, solo para propiedades publicadas. Sale con la marca, hasta 7 fotos y 2 planos, y un QR a la ficha (usa `APP_URL`). Se arma al pedirla y queda un rato en memoria. En el pie van el contacto de `configuracion_inmobiliaria` y, si hay uno cargado en `matriculados` como principal, el corredor con su matrícula.
+Ficha en PDF: "Ver la ficha en PDF" en el portal y "Ficha en PDF" en el panel, solo para propiedades publicadas. Sale con la marca, hasta 7 fotos y 2 planos, y un QR a la ficha (usa `APP_URL`). Se arma al pedirla y queda un rato en memoria. En el pie van el contacto y el corredor principal con su matrícula.
+
+Datos de la inmobiliaria (`/inmobiliaria`, permiso `configuracion.editar`; con `configuracion.ver` solo se ven): WhatsApp, teléfono, correo, domicilio, razón social, CUIT, texto legal y corredores matriculados. Se guardan en `configuracion_inmobiliaria` y `matriculados`, y salen en el portal, la ficha en PDF y el informe de tasación.
 
 Claves opcionales del portal, en `.env.local` (sin ellas el portal funciona igual):
 

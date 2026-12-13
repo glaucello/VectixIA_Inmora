@@ -26,6 +26,7 @@ import * as agendaRepo from '../repos/agenda';
 import * as auditoria from '../repos/auditoria';
 import * as cotizaciones from '../repos/cotizaciones';
 import * as crmRepo from '../repos/crm';
+import { matriculadoPrincipal } from '../repos/inmobiliaria';
 import * as marcaRepo from '../repos/marca';
 import * as parametros from '../repos/parametros';
 import * as propiedades from '../repos/propiedades';
@@ -320,7 +321,7 @@ export async function informar(u: Usuario, id: number, ip: string | null): Promi
     if (t.valorMinimo === null || t.valorSugerido === null || t.valorMaximo === null) throw new ErrorApp(409, 'faltan_valores', 'Guardá los valores mínimo, sugerido y máximo antes de generar el informe.');
     const det = await armarDetalle(cx, t);
     const acm = calcularAcm(det.comparables, { moneda: det.moneda, tipoCambio: det.tipoCambio, supReferencia: det.supReferencia, operacion: det.operacion });
-    const pdf = await informeTasacion({ tema, logo, t: det, acm, generadoPor: u.nombre, ahora: new Date() });
+    const pdf = await informeTasacion({ tema, logo, t: det, acm, generadoPor: u.nombre, matriculado: await matriculadoPrincipal(cx), ahora: new Date() });
     const version = await repo.proximaVersion(cx, id);
     const relativa = path.posix.join(SUBCARPETA, 'tasaciones', `tasacion-${id}-v${version}.pdf`);
     const destino = rutaSegura(SUBCARPETA, relativa);

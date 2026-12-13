@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element -- logo PNG aprobado, se muestra tal cual */
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { firmaMatriculado } from '@/dominio/inmobiliaria';
 import { generarTokens } from '@/dominio/tokens-marca';
 import { urlLogo } from '@/dominio/tema';
 import { cuentaPortalActual } from '@/server/portal-http';
-import { contacto } from '@/server/servicios/portal-busqueda';
+import { contacto, matriculado } from '@/server/servicios/portal-busqueda';
 import { temaDelSitio } from '@/server/servicios/tema';
 
 // El portal público vive en la raíz (inicio, /buscar, /propiedad/…). Se indexa solo en producción
@@ -18,7 +19,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function LayoutSitio({ children }: { children: React.ReactNode }) {
-  const [tema, datos, cuenta] = await Promise.all([temaDelSitio(), contacto(), cuentaPortalActual()]);
+  const [tema, datos, cuenta, corredor] = await Promise.all([temaDelSitio(), contacto(), cuentaPortalActual(), matriculado()]);
   const logo = generarTokens(tema.marca)['--marca-cabecera-logo'] === 'negativo' ? urlLogo(tema, 'negativo') : urlLogo(tema, 'horizontal');
   const anio = new Date().getFullYear();
   return (
@@ -59,6 +60,8 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
             {datos.telefono && <a href={`tel:${datos.telefono.replace(/[^\d+]/g, '')}`}>{datos.telefono}</a>}
             {datos.email && <a href={`mailto:${datos.email}`}>{datos.email}</a>}
           </div>
+          {(datos.razonSocial || datos.cuit) && <div className="note">{[datos.razonSocial, datos.cuit && `CUIT ${datos.cuit}`].filter(Boolean).join(', ')}</div>}
+          {corredor && <div className="note">Corredor responsable: {firmaMatriculado(corredor)}</div>}
           {datos.textoLegal && <p className="note">{datos.textoLegal}</p>}
         </div>
         <div className="note">

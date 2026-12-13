@@ -33,8 +33,10 @@ a { color: var(--azul); }
 .side { background: var(--blanco); border-right: 1px solid var(--borde); padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100dvh; }
 .side .lg { height: 30px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; align-self: flex-start; margin-left: 8px; }
 .side .iso { display: none; height: 30px; width: auto; max-width: 100%; object-fit: contain; }
-.nav { display: flex; flex-direction: column; gap: 4px; }
-.nav a { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 44px; border-radius: 8px; color: var(--azul); text-decoration: none; font-weight: 500; }
+/* Si no entran todas las secciones se desplaza esta lista: avisos, cuenta y salir quedan siempre a la vista. */
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; margin: -3px -14px -3px -3px; padding: 3px; }
+.side > :not(.nav) { flex-shrink: 0; }
+.nav a { flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 44px; border-radius: 8px; color: var(--azul); text-decoration: none; font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .nav a:hover { background: var(--gris-claro); } }
 .nav a.on { background: var(--azul); color: var(--blanco); }
 .usr { margin-top: auto; font-size: 13px; padding: 0 8px; display: flex; flex-direction: column; }
@@ -232,6 +234,7 @@ fieldset.grupo legend { font-size: 13px; font-weight: 500; color: var(--azul); p
   .side { padding: 16px 10px; align-items: center; }
   .side .lg { display: none; }
   .side .iso { display: block; }
+  .nav { margin: -3px; scrollbar-width: none; }
   .nav a { justify-content: center; padding: 0; width: 52px; }
   .nav .lb { display: none; }
   .usr .nm { display: none; }

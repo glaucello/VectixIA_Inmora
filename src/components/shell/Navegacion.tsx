@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { IconoAgenda, IconoCasa, IconoConfiguracion, IconoEmbudo, IconoEnchufe, IconoEscudo, IconoEtiqueta, IconoHoy, IconoLlave, IconoMas, IconoPaleta, IconoPanel, IconoPersonas, IconoReparto } from '../Iconos';
+import { IconoAgenda, IconoCasa, IconoConfiguracion, IconoEdificio, IconoEmbudo, IconoEnchufe, IconoEscudo, IconoEtiqueta, IconoHoy, IconoLlave, IconoMas, IconoPaleta, IconoPanel, IconoPersonas, IconoReparto } from '../Iconos';
 
-export type ClaveIcono = 'panel' | 'hoy' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'tasaciones' | 'personas' | 'marca' | 'maestros' | 'usuarios' | 'asignacion' | 'integraciones';
+export type ClaveIcono = 'panel' | 'hoy' | 'propiedades' | 'demanda' | 'captacion' | 'agenda' | 'tasaciones' | 'personas' | 'marca' | 'maestros' | 'usuarios' | 'asignacion' | 'integraciones' | 'inmobiliaria';
 
 export interface ItemMenu {
   href: string;
@@ -31,6 +31,7 @@ const ICONOS = {
   usuarios: IconoEscudo,
   asignacion: IconoReparto,
   integraciones: IconoEnchufe,
+  inmobiliaria: IconoEdificio,
 } satisfies Record<ClaveIcono, unknown>;
 
 function useActivo() {
@@ -41,8 +42,14 @@ function useActivo() {
 /** Barra lateral (escritorio con texto; en tablet el CSS deja solo los íconos). */
 export function NavLateral({ items }: { items: ItemMenu[] }) {
   const activo = useActivo();
+  const ruta = usePathname();
+  const raiz = useRef<HTMLElement>(null);
+  // Con pantallas bajas la lista se desplaza: la sección abierta tiene que quedar a la vista.
+  useEffect(() => {
+    void raiz.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  }, [ruta]);
   return (
-    <nav className="nav" aria-label="Principal">
+    <nav ref={raiz} className="nav" aria-label="Principal">
       {items.map((it) => {
         const Icono = ICONOS[it.icono];
         const on = activo(it.href);

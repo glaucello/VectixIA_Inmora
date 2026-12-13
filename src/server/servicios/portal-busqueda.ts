@@ -4,6 +4,7 @@ import { POR_PAGINA_PORTAL, precioCorto, slugFicha, type FichaPortal, type Filtr
 import { precioTexto } from '@/dominio/propiedades';
 import { config } from '../config';
 import { pool } from '../db';
+import * as inmobiliaria from '../repos/inmobiliaria';
 import * as repo from '../repos/portal-busqueda';
 import type { Contexto } from './auth';
 import { ErrorApp } from './errores';
@@ -45,7 +46,9 @@ export const ficha = (codigo: string): Promise<FichaPortal | null> => repo.ficha
 export const publicadas = () => repo.publicadas(pool());
 export const opcionesFiltros = () => repo.opcionesFiltros(pool());
 export const nombreUbicacion = (id: number) => repo.nombreUbicacion(pool(), id);
-export const contacto = () => repo.contacto(pool());
+export const contacto = () => inmobiliaria.datos(pool());
+/** Corredor que figura en el pie del portal. */
+export const matriculado = () => inmobiliaria.matriculadoPrincipal(pool());
 
 export async function ubicaciones(q: string) {
   const t = q.trim();

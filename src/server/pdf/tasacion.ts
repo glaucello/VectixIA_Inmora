@@ -3,6 +3,7 @@ import PDFDocument from 'pdfkit';
 import type { Tema } from '@/dominio/tema';
 import { NOMBRE_OPERACION_TASACION, plata, type Comparable, type DetalleTasacion, type ResultadoAcm } from '@/dominio/tasaciones';
 import { fechaAr, horaAr } from '@/dominio/agenda';
+import { firmaMatriculado } from '@/dominio/inmobiliaria';
 import { aBuffer, MM, registrarFuentes } from './base';
 
 // Informe de tasación en PDF con la marca aplicada: logo, colores y fuentes del manual (archivos
@@ -17,6 +18,7 @@ export interface DatosInforme {
   t: DetalleTasacion;
   acm: ResultadoAcm;
   generadoPor: string;
+  matriculado: { nombre: string; matricula: string; colegio: string | null } | null;
   ahora: Date;
 }
 
@@ -180,7 +182,7 @@ export async function informeTasacion(d: DatosInforme): Promise<Buffer> {
     parrafo(`Valor pretendido por el propietario: ${plata(t.valorPretendido, t.moneda)} (${dif >= 0 ? '+' : ''}${dif.toFixed(1).replace('.', ',')}% respecto del sugerido).`, 9.5);
   }
   parrafo(
-    `Este informe es una opinión de valor a la fecha de emisión, basada en la información disponible y en la inspección de la propiedad. No constituye una tasación judicial ni bancaria. Preparado por ${t.tasador?.nombre ?? d.generadoPor} para ${t.propietario?.nombre ?? 'el propietario'}.`,
+    `Este informe es una opinión de valor a la fecha de emisión, basada en la información disponible y en la inspección de la propiedad. No constituye una tasación judicial ni bancaria. Preparado por ${t.tasador?.nombre ?? d.generadoPor} para ${t.propietario?.nombre ?? 'el propietario'}.${d.matriculado ? ` Corredor responsable: ${firmaMatriculado(d.matriculado)}.` : ''}`,
     8.5,
   );
 

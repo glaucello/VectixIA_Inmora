@@ -123,6 +123,7 @@ const Trazo = ({ d, ...p }: P & { d: string }) => (
   </Base>
 );
 export const IconoCasa = (p: P) => <Trazo {...p} d="M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-6h4v6" />;
+export const IconoEdificio = (p: P) => <Trazo {...p} d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3" />;
 export const IconoEmbudo = (p: P) => <Trazo {...p} d="M3 4h18l-7 8.5V18l-4 2v-7.5z" />;
 export const IconoLlave = (p: P) => <Trazo {...p} d="M10.6 13.4 4 20m3-3 2 2m4.5-6.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z" />;
 export const IconoAgenda = (p: P) => <Trazo {...p} d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />;

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.5';
+const VERSION = '0.6';
 const FECHA = '13 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -98,6 +98,8 @@ const MODULOS: Modulo[] = [
       c('MAE-02', 'Agregar barrio y renombrar', 'Admin', ['Agregar un sub-barrio.', 'Renombrar el barrio padre.'], 'Se rehace la ruta de toda la rama.', 'Media', 'auto', 'ok'),
       c('MAE-03', 'Dólar MEP con fuentes caídas', 'Sistema', ['Simular la caída de DolarAPI, ArgentinaDatos y CriptoYa.'], 'Rige la última cotización y se avisa a quien edita maestros.', 'Media', 'auto', 'ok'),
       c('MAE-04', 'Corrección manual del día', 'Admin', ['Maestros y dólar › Dólar MEP › corregir.'], 'La manual manda sobre la automática del mismo día y se puede quitar.', 'Baja', 'ambas', 'pendiente'),
+      c('MAE-05', 'Datos de la inmobiliaria', 'Admin', ['Inmobiliaria › cargar contacto, razón social y CUIT.', 'Poner un CUIT con el último número cambiado.', 'Abrir una ficha del portal.'], 'El CUIT malo se rechaza en su campo. Lo guardado aparece al instante en los botones de contacto de la ficha, el pie del portal y el PDF. Gerencia ve los datos pero no los cambia.', 'Alta', 'ambas', 'ok'),
+      c('MAE-06', 'Corredor principal y matrícula', 'Admin', ['Agregar dos corredores.', 'Desactivar al principal.', 'Marcar al otro como principal.'], 'Mientras haya activos, uno solo es el principal. El principal figura con su matrícula en el pie del portal, la ficha en PDF y el informe de tasación.', 'Alta', 'ambas', 'ok'),
     ],
   },
   {
@@ -262,6 +264,8 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-21', caso: 'POR-07', descripcion: 'En el PDF de una propiedad en venta y alquiler, el precio se superponía con el renglón siguiente.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-22', caso: 'MED-01', descripcion: 'En el celular, la ficha del panel se desplazaba de costado por el selector de archivos (apareció en el bloque 9).', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-23', caso: 'POR-03', descripcion: 'Sin teléfono ni correo cargados, la ficha decía "Pronto vas a poder consultar desde acá" arriba del formulario de consulta.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-24', caso: 'MAE-05', descripcion: 'En pantallas bajas (768 px), con todas las secciones del menú, "Avisos", "Mi cuenta" y "Cerrar sesión" quedaban fuera de la vista.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-25', caso: 'MAE-06', descripcion: 'El pie del portal y el informe de tasación no mostraban la matrícula del corredor.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———

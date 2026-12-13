@@ -8,6 +8,7 @@ import { codigoPara } from '@/dominio/propiedades';
 import { pool } from '../db';
 import { logoParaPdf } from '../pdf/base';
 import { fichaPdf, PROPORCION_FOTO, PROPORCION_PORTADA } from '../pdf/ficha';
+import { datos, matriculadoPrincipal } from '../repos/inmobiliaria';
 import * as portalRepo from '../repos/portal-busqueda';
 import { exigir } from './acceso';
 import type { Contexto } from './auth';
@@ -48,7 +49,7 @@ async function comoJpg(id: number, ancho: number, proporcion: number | null): Pr
 
 async function generar(f: FichaPortal): Promise<Buffer> {
   const db = pool();
-  const [tema, contacto, matriculado] = await Promise.all([temaDelSitio(), portalRepo.contacto(db), portalRepo.matriculadoPrincipal(db)]);
+  const [tema, contacto, matriculado] = await Promise.all([temaDelSitio(), datos(db), matriculadoPrincipal(db)]);
   const base = (process.env.APP_URL ?? '').replace(/\/$/, '');
   const enlace = base ? `${base}/propiedad/${f.slug}` : null;
   const ahora = new Date();
