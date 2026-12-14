@@ -8,6 +8,8 @@ import * as mapaRuta from '@/app/api/v1/portal/propiedades/mapa/route';
 import * as ubicRuta from '@/app/api/v1/portal/ubicaciones/route';
 import * as eventosRuta from '@/app/api/v1/portal/eventos/route';
 import { ficha, publicadas } from '@/server/servicios/portal-busqueda';
+import { pool } from '@/server/db';
+import * as repo from '@/server/repos/portal-busqueda';
 import { consulta, Navegador, sesionCon } from './ayudas';
 
 type Sesion = Awaited<ReturnType<typeof sesionCon>>;
@@ -15,6 +17,7 @@ let admin: Sesion;
 const marca = Date.now().toString(36);
 let zona: number; // barrio de prueba
 let subzona: number; // sub-barrio adentro del barrio
+let zonaMixta: number; // barrio con precios en pesos y en dólares
 let tipoDepto: number;
 let tipoCasa: number;
 let amen: { id: number; clave: string }[];
@@ -39,6 +42,7 @@ beforeAll(async () => {
     ((await consulta(`INSERT INTO ubicaciones (padre_id, tipo, nombre, slug, ruta, centro, activa) VALUES (?, ?, ?, ?, ?, ST_GeomFromText('POINT(-34.58 -58.43)', 4326), 1)`, [padre, tipo, nombre, nombre.toLowerCase(), ruta])) as unknown as { insertId: number }).insertId;
   zona = await ins(palermo.padre_id, 'barrio', `Zonaprueba${marca}`, `Zonaprueba${marca}, CABA`);
   subzona = await ins(zona, 'sub_barrio', `Subzona${marca}`, `Subzona${marca}, Zonaprueba${marca}, CABA`);
+  zonaMixta = await ins(palermo.padre_id, 'barrio', `Zonamixta${marca}`, `Zonamixta${marca}, CABA`);
   tipoDepto = (await consulta<{ id: number }>("SELECT id FROM tipos_propiedad WHERE clave = 'departamento'"))[0]!.id;
   tipoCasa = (await consulta<{ id: number }>("SELECT id FROM tipos_propiedad WHERE clave = 'casa'"))[0]!.id;
   amen = await consulta<{ id: number; clave: string }>('SELECT id, clave FROM amenities WHERE activo = 1 AND es_filtro = 1 ORDER BY id LIMIT 2');
@@ -60,12 +64,18 @@ beforeAll(async () => {
   await crear('reservada', { ambientes: 3, operaciones: [{ operacion: 'venta', precio: 150000, moneda: 'USD', periodo: 'total' }] });
   await admin.nav.pedir(estadoRuta.POST as never, `/api/v1/propiedades/${ids.reservada}/estado`, { cuerpo: { estado: 'reservada' }, params: { id: String(ids.reservada) } });
   await crear('borrador', { ambientes: 3, operaciones: [{ operacion: 'venta', precio: 100000, moneda: 'USD', periodo: 'total' }] }, null);
+
+  const alquiler = (precio: number | null, moneda: 'USD' | 'ARS') => ({ operacion: 'alquiler', precio, moneda, periodo: 'mensual' });
+  await crear('pesos', { ubicacionId: zonaMixta, operaciones: [alquiler(950000, 'ARS')] });
+  await crear('dolares', { ubicacionId: zonaMixta, operaciones: [alquiler(1800, 'USD')] });
+  await crear('doble', { ubicacionId: zonaMixta, operaciones: [{ operacion: 'venta', precio: 168000, moneda: 'USD', periodo: 'total' }, alquiler(1200, 'USD')] });
+  await crear('consultar', { ubicacionId: zonaMixta, operaciones: [alquiler(null, 'ARS')] });
 });
 
 afterAll(async () => {
   const lista = Object.values(ids);
   if (lista.length) await consulta(`UPDATE propiedades SET eliminado_en = NOW(3) WHERE id IN (${lista.join(',')})`);
-  await consulta('UPDATE ubicaciones SET activa = 0 WHERE id IN (?, ?)', [zona, subzona]);
+  await consulta('UPDATE ubicaciones SET activa = 0 WHERE id IN (?, ?, ?)', [zona, subzona, zonaMixta]);
 });
 
 const visitante = () => new Navegador();
@@ -113,6 +123,30 @@ describe('búsqueda pública', () => {
     expect(desc.filas.map((t) => t.titulo.split(' ')[0])).toEqual(['caro', 'reservada', 'barato', 'casa']);
     expect((await buscar({ zona: { sur: -34.7, oeste: -58.6, norte: -34.4, este: -58.3 } })).total).toBe(3);
     expect((await buscar({ zona: { sur: 10, oeste: 10, norte: 11, este: 11 } })).total).toBe(0);
+  });
+
+  it('compara pesos y dólares con la cotización al ordenar por precio', async () => {
+    const orden = async (o: 'precio_asc' | 'precio_desc', mep: number | null, extra: FiltrosPortal = {}) =>
+      (await repo.buscar(pool(), { ubicacion: zonaMixta, operacion: 'alquiler', orden: o, ...extra }, mep)).filas.map((t) => t.titulo.split(' ')[0]);
+    // $ 950.000 a 1.500 por dólar son USD 633: la más barata. Sin precio, siempre al final.
+    expect(await orden('precio_asc', 1500)).toEqual(['pesos', 'doble', 'dolares', 'consultar']);
+    expect(await orden('precio_desc', 1500)).toEqual(['dolares', 'doble', 'pesos', 'consultar']);
+    // Con otra cotización cambia el lugar: a 700 son USD 1.357.
+    expect(await orden('precio_asc', 700)).toEqual(['doble', 'pesos', 'dolares', 'consultar']);
+    // Sin cotización no se mezclan: primero dólares, después pesos.
+    expect(await orden('precio_asc', null)).toEqual(['doble', 'dolares', 'pesos', 'consultar']);
+    expect(await orden('precio_desc', null)).toEqual(['dolares', 'doble', 'pesos', 'consultar']);
+    // Junto con el filtro de precio (los parámetros van en otro orden).
+    expect(await orden('precio_asc', 1500, { moneda: 'USD', precioMin: 1000 })).toEqual(['doble', 'dolares']);
+  });
+
+  it('muestra primero el precio de la operación buscada, en la tarjeta y en el mapa', async () => {
+    const doble = async (f: FiltrosPortal) => (await buscar({ ubicacion: zonaMixta, ...f })).filas.find((t) => t.id === ids.doble)!.operaciones.map((o) => o.operacion);
+    expect(await doble({ operacion: 'alquiler' })).toEqual(['alquiler', 'venta']);
+    expect(await doble({ operacion: 'venta' })).toEqual(['venta', 'alquiler']);
+    expect(await doble({})).toEqual(['venta', 'alquiler']);
+    const r = await visitante().pedir(mapaRuta.GET as never, `/api/v1/portal/propiedades/mapa${aQuery({ ubicacion: zonaMixta, operacion: 'alquiler' })}`, { metodo: 'GET' });
+    expect(r.datos.features.find((x: { properties: { id: number } }) => x.properties.id === ids.doble).properties.precio).toBe('USD 1.200 /mes');
   });
 
   it('el mapa devuelve GeoJSON sin las de ubicación oculta, con el punto público', async () => {

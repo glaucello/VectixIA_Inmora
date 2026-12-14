@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.6';
-const FECHA = '13 de diciembre de 2026';
+const VERSION = '0.7';
+const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
 type Estado = 'ok' | 'pendiente' | 'falla' | 'futuro';
@@ -148,6 +148,8 @@ const MODULOS: Modulo[] = [
       c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'pendiente'),
       c('POR-07', 'Ficha en PDF', 'Visitante', ['Ficha de una propiedad publicada › "Ver la ficha en PDF".', 'Escanear el QR.', 'Pedir el PDF de una propiedad sin publicar.'], 'PDF con la marca: portada, precios, características, descripción, hasta 6 fotos más y 2 planos, contacto en el pie y QR a la ficha. Nunca la dirección exacta. Sin publicar responde 404. Cuenta una descarga por visitante y día.', 'Alta', 'ambas', 'ok', 'Revisado a la vista el 13/12/2026 con fotos de muestra; falta escanear el QR con un teléfono.'),
       c('POR-08', 'Ficha en PDF desde el panel', 'Agente', ['Propiedades › una publicada › "Ficha en PDF".'], 'Es la misma ficha, sin sumar a las estadísticas. Respeta el alcance de cada rol; el botón aparece solo si está publicada.', 'Media', 'ambas', 'ok'),
+      c('POR-09', 'Orden por precio con pesos y dólares', 'Visitante', ['/buscar › alquiler, con avisos en pesos y en dólares.', 'Ordenar por menor y por mayor precio.'], 'Compara las dos monedas con el dólar MEP vigente. Las que no muestran precio quedan al final. Sin cotización cargada no se mezclan: primero dólares, después pesos.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
+      c('POR-10', 'Precio de la operación buscada', 'Visitante', ['Buscar alquileres habiendo una propiedad en venta y alquiler.', 'Buscar ventas.'], 'La tarjeta y el mapa destacan el precio de lo que se buscó; el otro queda en chico. Sin elegir operación, primero la venta.', 'Alta', 'ambas', 'ok', 'Tarjeta verificada en el navegador el 14/12/2026; el mapa, por la prueba automática.'),
     ],
   },
   {
@@ -266,6 +268,8 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-23', caso: 'POR-03', descripcion: 'Sin teléfono ni correo cargados, la ficha decía "Pronto vas a poder consultar desde acá" arriba del formulario de consulta.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-24', caso: 'MAE-05', descripcion: 'En pantallas bajas (768 px), con todas las secciones del menú, "Avisos", "Mi cuenta" y "Cerrar sesión" quedaban fuera de la vista.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-25', caso: 'MAE-06', descripcion: 'El pie del portal y el informe de tasación no mostraban la matrícula del corredor.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-26', caso: 'POR-09', descripcion: 'El orden por precio comparaba solo el número: un alquiler de $ 950.000 aparecía como más caro que uno de USD 1.800.', severidad: 'Alta', estado: 'Corregido' },
+  { id: 'D-27', caso: 'POR-10', descripcion: 'Al buscar alquileres, una propiedad también en venta mostraba en grande el precio de venta.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———

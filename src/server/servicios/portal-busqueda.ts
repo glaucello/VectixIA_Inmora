@@ -1,9 +1,11 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
+import { fechaAr } from '@/dominio/agenda';
 import { POR_PAGINA_PORTAL, precioCorto, slugFicha, type FichaPortal, type FiltrosPortal, type PuntoMapa, type TarjetaPortal } from '@/dominio/portal-busqueda';
 import { precioTexto } from '@/dominio/propiedades';
 import { config } from '../config';
 import { pool } from '../db';
+import * as cotizaciones from '../repos/cotizaciones';
 import * as inmobiliaria from '../repos/inmobiliaria';
 import * as repo from '../repos/portal-busqueda';
 import type { Contexto } from './auth';
@@ -20,7 +22,11 @@ export interface Resultados {
 }
 
 export async function buscar(f: FiltrosPortal): Promise<Resultados> {
-  const r = await repo.buscar(pool(), f);
+  const db = pool();
+  // Hay avisos en pesos y en dólares: para ordenar por precio se comparan con el MEP vigente.
+  const porPrecio = f.orden === 'precio_asc' || f.orden === 'precio_desc';
+  const mep = porPrecio ? ((await cotizaciones.vigente(db, fechaAr(new Date())))?.tasa ?? null) : null;
+  const r = await repo.buscar(db, f, mep);
   return { ...r, pagina: f.pagina ?? 1, paginas: Math.max(1, Math.ceil(r.total / POR_PAGINA_PORTAL)) };
 }
 

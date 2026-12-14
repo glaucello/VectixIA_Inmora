@@ -1,6 +1,6 @@
 // Funciones del portal que no tocan la base: URLs de la ficha, video y 360° embebidos, WhatsApp y precios.
 import { describe, expect, it } from 'vitest';
-import { codigoDeSlug, enlaceWhatsapp, precioCorto, recorridoEmbebido, slugFicha, urlFicha, videoEmbebido } from '@/dominio/portal-busqueda';
+import { codigoDeSlug, enlaceWhatsapp, precioCorto, recorridoEmbebido, segunBusqueda, slugFicha, urlFicha, videoEmbebido } from '@/dominio/portal-busqueda';
 
 describe('URL de la ficha', () => {
   it('lleva el código y el título; del slug sale el código', () => {
@@ -28,6 +28,25 @@ describe('video y 360°', () => {
     expect(recorridoEmbebido('https://kuula.co/share/collection/7abc')).toBe('https://kuula.co/share/collection/7abc');
     expect(recorridoEmbebido('http://kuula.co/share/collection/7abc')).toBeNull();
     expect(recorridoEmbebido('https://otro.test/360')).toBeNull();
+  });
+});
+
+describe('operación que se muestra primero', () => {
+  const venta = { operacion: 'venta' as const, precio: 168000, moneda: 'USD' as const, periodo: 'total' as const, precioVisible: true };
+  const alquiler = { operacion: 'alquiler' as const, precio: 900000, moneda: 'ARS' as const, periodo: 'mensual' as const, precioVisible: true };
+  const primera = (f: Parameters<typeof segunBusqueda>[1], ops = [venta, alquiler]) => segunBusqueda(ops, f)[0]!.operacion;
+  it('la que se buscó va adelante y no se pierde ninguna', () => {
+    expect(segunBusqueda([venta, alquiler], { operacion: 'alquiler' })).toEqual([alquiler, venta]);
+    expect(primera({ operacion: 'venta' })).toBe('venta');
+    expect(primera({})).toBe('venta');
+  });
+  it('también por moneda y por precio', () => {
+    expect(primera({ moneda: 'ARS' })).toBe('alquiler');
+    expect(primera({ moneda: 'ARS', precioMax: 1000000 })).toBe('alquiler');
+    // Sin moneda elegida, el precio se entiende en dólares.
+    expect(primera({ precioMin: 100000 })).toBe('venta');
+    // Un precio oculto no cuenta como coincidencia: no se puede deducir desde afuera.
+    expect(primera({ moneda: 'ARS', precioMax: 1000000 }, [venta, { ...alquiler, precioVisible: false }] as never)).toBe('venta');
   });
 });
 

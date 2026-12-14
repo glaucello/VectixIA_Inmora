@@ -215,6 +215,23 @@ export interface PuntoMapa {
   foto: number | null;
 }
 
+/** Moneda en la que se filtra el precio cuando no se eligió ninguna: pesos en alquileres, dólares en el resto. */
+export const monedaDelFiltro = (f: Pick<FiltrosPortal, 'moneda' | 'operacion'>): Moneda => f.moneda ?? (f.operacion && f.operacion !== 'venta' ? 'ARS' : 'USD');
+
+/**
+ * Pone adelante las operaciones que cumplen lo buscado, sin cambiar el resto del orden: quien busca
+ * alquiler ve primero el alquiler de una propiedad que también está en venta.
+ */
+export function segunBusqueda<T extends OperacionPublica>(ops: T[], f: Pick<FiltrosPortal, 'operacion' | 'moneda' | 'precioMin' | 'precioMax'>): T[] {
+  const porPrecio = f.precioMin !== undefined || f.precioMax !== undefined;
+  const moneda = porPrecio ? monedaDelFiltro(f) : f.moneda;
+  const cumple = (o: T) =>
+    (!f.operacion || o.operacion === f.operacion) &&
+    (!moneda || o.moneda === moneda) &&
+    (!porPrecio || (o.precio !== null && o.precioVisible && o.precio >= (f.precioMin ?? 0) && o.precio <= (f.precioMax ?? Infinity)));
+  return [...ops.filter(cumple), ...ops.filter((o) => !cumple(o))];
+}
+
 /** Precio abreviado para el pin del mapa. */
 export function precioCorto(o: OperacionPublica | null): string {
   if (!o || o.precio === null || !o.precioVisible) return 'Consultar';

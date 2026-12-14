@@ -1,5 +1,5 @@
 import 'server-only';
-import { ESTADOS_PORTAL, MAX_PUNTOS_MAPA, POR_PAGINA_PORTAL, slugFicha, type EstadoPortal, type FichaPortal, type FiltrosPortal, type FotoPublica, type OperacionPublica, type TarjetaPortal } from '@/dominio/portal-busqueda';
+import { ESTADOS_PORTAL, MAX_PUNTOS_MAPA, monedaDelFiltro, POR_PAGINA_PORTAL, segunBusqueda, slugFicha, type EstadoPortal, type FichaPortal, type FiltrosPortal, type FotoPublica, type OperacionPublica, type TarjetaPortal } from '@/dominio/portal-busqueda';
 import { precioTexto, tituloPorDefecto, type Moneda, type Operacion, type Periodo, type UbicacionPublica } from '@/dominio/propiedades';
 import { ejecutar, fila, filas, type Ejecutor } from './tipos';
 
@@ -25,7 +25,7 @@ function condiciones(f: FiltrosPortal): { where: string; params: unknown[]; opWh
   if (f.precioMin !== undefined || f.precioMax !== undefined) {
     // El precio se filtra en la moneda elegida; las publicadas "a consultar" no entran.
     op.push('o.moneda = ?', 'o.precio IS NOT NULL', 'o.precio_visible = 1');
-    opParams.push(f.moneda ?? (f.operacion && f.operacion !== 'venta' ? 'ARS' : 'USD'));
+    opParams.push(monedaDelFiltro(f));
     if (f.precioMin !== undefined) {
       op.push('o.precio >= ?');
       opParams.push(f.precioMin);
@@ -162,12 +162,12 @@ async function portadas(ex: Ejecutor, ids: number[]): Promise<Map<number, { foto
   return m;
 }
 
-async function aTarjetas(ex: Ejecutor, r: FilaTarjeta[]): Promise<TarjetaPortal[]> {
+async function aTarjetas(ex: Ejecutor, r: FilaTarjeta[], f: FiltrosPortal = {}): Promise<TarjetaPortal[]> {
   const ids = r.map((x) => x.id);
   const [ops, fotos] = await Promise.all([operacionesPublicadas(ex, ids), portadas(ex, ids)]);
   return r.map((x) => {
     const titulo = x.titulo ?? tituloPorDefecto({ tipo: x.tipo, ambientes: x.ambientes, ubicacion: x.ruta });
-    const f = fotos.get(x.id);
+    const foto = fotos.get(x.id);
     return {
       id: x.id,
       codigo: x.codigo,
@@ -177,31 +177,35 @@ async function aTarjetas(ex: Ejecutor, r: FilaTarjeta[]): Promise<TarjetaPortal[
       ubicacion: x.ruta,
       estado: x.estado,
       destacada: x.destacada === 1,
-      operaciones: (ops.get(x.id) ?? []).map(({ condiciones: _c, ...o }) => o),
+      operaciones: segunBusqueda(ops.get(x.id) ?? [], f).map(({ condiciones: _c, ...o }) => o),
       ambientes: x.ambientes,
       dormitorios: x.dormitorios,
       banos: x.banos,
       cocheras: x.cocheras,
       supCubierta: n(x.sup_cubierta_m2),
       supTotal: n(x.sup_total_m2),
-      foto: f?.foto ?? null,
-      fotos: f?.fotos ?? 0,
+      foto: foto?.foto ?? null,
+      fotos: foto?.fotos ?? 0,
     };
   });
 }
 
-export async function buscar(ex: Ejecutor, f: FiltrosPortal): Promise<{ filas: TarjetaPortal[]; total: number }> {
+/** `mep`: pesos por dólar, para comparar precios de las dos monedas. Sin cotización, al ordenar van primero los de dólares. */
+export async function buscar(ex: Ejecutor, f: FiltrosPortal, mep: number | null = null): Promise<{ filas: TarjetaPortal[]; total: number }> {
   const c = condiciones(f);
   const pagina = Math.max(1, Math.min(500, f.pagina ?? 1));
   // Precio para ordenar: el de la operación que cumple el filtro (la de más arriba si hay varias).
-  const precio = `(SELECT o.precio FROM propiedad_operaciones o WHERE ${c.opWhere} AND o.precio_visible = 1 ORDER BY ${ORDEN_OPERACION} LIMIT 1)`;
+  const dato = (expr: string) => `(SELECT ${expr} FROM propiedad_operaciones o WHERE ${c.opWhere} AND o.precio_visible = 1 ORDER BY ${ORDEN_OPERACION} LIMIT 1)`;
+  const precio = dato(mep ? "IF(o.moneda = 'ARS', o.precio / ?, o.precio)" : 'o.precio');
+  const precioParams = mep ? [mep, ...c.opParams] : c.opParams;
+  const moneda = mep ? '' : `${dato("o.moneda = 'ARS'")}, `;
   const orden =
     f.orden === 'precio_asc'
-      ? `${precio} IS NULL, ${precio} ASC, p.id DESC`
+      ? `${precio} IS NULL, ${moneda}${precio} ASC, p.id DESC`
       : f.orden === 'precio_desc'
-        ? `${precio} IS NULL, ${precio} DESC, p.id DESC`
+        ? `${precio} IS NULL, ${moneda}${precio} DESC, p.id DESC`
         : 'p.destacada DESC, COALESCE(p.publicada_en, p.creado_en) DESC, p.id DESC';
-  const ordenParams = f.orden === 'precio_asc' || f.orden === 'precio_desc' ? [...c.opParams, ...c.opParams] : [];
+  const ordenParams = f.orden === 'precio_asc' || f.orden === 'precio_desc' ? [...precioParams, ...(mep ? [] : c.opParams), ...precioParams] : [];
   const [total, r] = await Promise.all([
     fila<{ n: number }>(ex, `SELECT COUNT(*) AS n ${DESDE} WHERE ${c.where}`, c.params),
     filas<FilaTarjeta>(
@@ -210,7 +214,7 @@ export async function buscar(ex: Ejecutor, f: FiltrosPortal): Promise<{ filas: T
       [...c.params, ...ordenParams],
     ),
   ]);
-  return { total: Number(total?.n ?? 0), filas: await aTarjetas(ex, r) };
+  return { total: Number(total?.n ?? 0), filas: await aTarjetas(ex, r, f) };
 }
 
 /** Tarjetas de las propiedades pedidas que siguen publicadas (selección enviada a un interesado). */
@@ -237,8 +241,7 @@ export async function puntos(
   const ids = r.map((x) => x.id);
   const [ops, fotos] = await Promise.all([operacionesPublicadas(ex, ids), portadas(ex, ids)]);
   return r.map((x) => {
-    const lista = ops.get(x.id) ?? [];
-    const op = (f.operacion ? lista.find((o) => o.operacion === f.operacion) : lista[0]) ?? lista[0] ?? null;
+    const op = segunBusqueda(ops.get(x.id) ?? [], f)[0] ?? null;
     return {
       id: x.id,
       codigo: x.codigo,
