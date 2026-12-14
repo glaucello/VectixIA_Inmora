@@ -5,13 +5,14 @@ import { EstadoPropiedad } from '@/components/propiedades/EstadoPropiedad';
 import { FormPropiedad } from '@/components/propiedades/FormPropiedad';
 import { FotosPropiedad } from '@/components/propiedades/FotosPropiedad';
 import { LlavesPropiedad } from '@/components/propiedades/LlavesPropiedad';
-import { NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
+import { PuntoPropiedad } from '@/components/propiedades/PuntoPropiedad';
+import { direccionTexto, NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
 import { ErrorApp } from '@/server/servicios/errores';
 import { deLaPropiedad as llavesDe } from '@/server/servicios/llaves';
 import { leer } from '@/server/servicios/maestros';
 import { listar as mediosDe } from '@/server/servicios/medios';
 import { alcanceDe } from '@/server/servicios/permisos';
-import { ficha as fichaPublica } from '@/server/servicios/portal-busqueda';
+import { claveMapa, ficha as fichaPublica } from '@/server/servicios/portal-busqueda';
 import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 
@@ -84,6 +85,17 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           soloLectura={!d.puede.editar}
         />
         <aside style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <PuntoPropiedad
+            key={`${x.lat},${x.lon},${x.coordenadasConfirmadas}`}
+            propiedadId={x.id}
+            guardado={{ lat: x.lat, lon: x.lon }}
+            confirmado={x.coordenadasConfirmadas}
+            centroZona={d.centroZona}
+            zona={x.ubicacion}
+            direccion={direccionTexto({ ...x, piso: null, depto: null })}
+            clave={claveMapa()}
+            puedeEditar={d.puede.editar}
+          />
           <LlavesPropiedad propiedadId={x.id} llaves={llaves.llaves} puedeGestionar={llaves.puedeGestionar} equipo={equipo} />
           <section className="card" aria-labelledby="h-estados">
             <h2 id="h-estados">Historial de estados</h2>
@@ -134,8 +146,6 @@ export default async function Pagina({ params, searchParams }: { params: Promise
                   Publicada por primera vez el {cuando(x.publicadaEn)}
                 </>
               )}
-              <br />
-              Mapa: {x.coordenadasConfirmadas ? 'posición exacta confirmada' : 'centro de la zona (el pin exacto se fija con el mapa, más adelante)'}
             </p>
           </section>
         </aside>

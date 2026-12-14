@@ -1,6 +1,6 @@
 // Reglas puras del inventario.
 import { describe, expect, it } from 'vitest';
-import { codigoPara, direccionTexto, distanciaMetros, ESTADOS_PROPIEDAD, pidePublicar, precioTexto, puntoPublico, TRANSICIONES, tituloPorDefecto } from '@/dominio/propiedades';
+import { codigoPara, coordenadasTexto, direccionTexto, distanciaMetros, enArgentina, ESTADOS_PROPIEDAD, leerCoordenadas, pidePublicar, precioTexto, puntoPublico, TRANSICIONES, tituloPorDefecto } from '@/dominio/propiedades';
 
 describe('textos', () => {
   it('precio: moneda, miles con punto, período y "Consultar"', () => {
@@ -37,6 +37,23 @@ describe('ciclo de estados', () => {
     expect(pidePublicar('pausada', 'activa')).toBe(true);
     expect(pidePublicar('reservada', 'activa')).toBe(false);
     expect(pidePublicar('activa', 'reservada')).toBe(false);
+  });
+});
+
+describe('coordenadas pegadas', () => {
+  const pin = { lat: -34.5889, lon: -58.4305 };
+  it('lee lo que copia Google Maps y los enlaces largos', () => {
+    for (const t of ['-34.5889, -58.4305', ' -34.5889,-58.4305 ', '(-34.5889, -58.4305)', '−34.5889; −58.4305', coordenadasTexto(pin)]) expect(leerCoordenadas(t)).toEqual(pin);
+    expect(leerCoordenadas('https://www.google.com/maps/place/Algo/@-34.6,-58.5,17z/data=!3m1!8m2!3d-34.5889!4d-58.4305')).toEqual(pin);
+    expect(leerCoordenadas('https://www.google.com/maps/@-34.5889,-58.4305,17z')).toEqual(pin);
+    expect(leerCoordenadas('https://www.google.com/maps/search/?api=1&query=-34.5889%2C-58.4305')).toEqual(pin);
+  });
+
+  it('rechaza lo que no entiende y distingue lo que queda afuera del país', () => {
+    for (const t of ['', 'Gorriti 4500', '-34.5889', '1234.5, -58', '-95, -58', 'https://maps.app.goo.gl/abc']) expect(leerCoordenadas(t)).toBeNull();
+    expect(enArgentina(pin)).toBe(true);
+    expect(enArgentina({ lat: pin.lon, lon: pin.lat })).toBe(false); // invertidas
+    expect(enArgentina({ lat: 40.4, lon: -3.7 })).toBe(false);
   });
 });
 

@@ -605,6 +605,12 @@ button.enlace { align-self: flex-start; background: none; border: 0; padding: 4p
 .embebido { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radio-lg); overflow: hidden; background: var(--pizarra); }
 .embebido iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .mapa-ficha { position: relative; height: 320px; border-radius: var(--radio-lg); overflow: hidden; border: 1px solid var(--borde); background: var(--marca-primario-suave); margin-bottom: 6px; }
+.mapa-punto { position: relative; height: min(380px, 42dvh); min-height: 200px; outline: none; border-radius: var(--radio-lg); overflow: hidden; border: 1px solid var(--borde); background: var(--marca-primario-suave); }
+.mapa-punto[data-estado='error'] { height: auto; min-height: 0; padding: 64px 12px 0; }
+.mapa-punto .mapa-lienzo { position: absolute; inset: 0; }
+.mapa-punto[data-estado='error'] .mapa-lienzo { display: none; }
+/* Pin fijo en el centro: la punta (abajo) marca el lugar exacto. */
+.mapa-punto-pin { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -36px 0 0 -15px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--mapa-pin, var(--azul)); border: 3px solid var(--blanco); box-shadow: 0 2px 6px rgb(0 0 0 / .3); pointer-events: none; }
 .mapa-pin-ficha { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--mapa-pin, var(--azul)); border: 3px solid var(--blanco); box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
 .caja-contacto { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-lg); padding: 20px; box-shadow: var(--marca-sombra-2); position: sticky; top: 84px; display: flex; flex-direction: column; gap: 12px; }
 .precio-op { display: flex; flex-direction: column; }

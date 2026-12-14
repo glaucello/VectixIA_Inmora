@@ -2,7 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
-import { cargarMapLibre, estiloMapa } from './MapaPortal';
+import { cargarMapLibre, estiloMapa, TEXTOS_MAPA } from './MapaPortal';
 
 /**
  * Ubicación en la ficha. Con ubicación aproximada se dibuja un área de ~300 m (nunca un pin en la
@@ -19,7 +19,7 @@ export function MapaFicha({ clave, lat, lon, exacta, estilo }: { clave: string; 
       try {
         const ml = await cargarMapLibre();
         if (cancelado || !caja.current) return;
-        m = new ml.Map({ container: caja.current, style: estilo ?? estiloMapa(clave), center: [lon, lat], zoom: exacta ? 15 : 14.5, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false });
+        m = new ml.Map({ container: caja.current, style: estilo ?? estiloMapa(clave), locale: TEXTOS_MAPA, center: [lon, lat], zoom: exacta ? 15 : 14.5, attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false });
         m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
         const color = getComputedStyle(document.documentElement).getPropertyValue('--marca-secundario').trim() || '#16B8D4';
         if (exacta) {
@@ -39,7 +39,14 @@ export function MapaFicha({ clave, lat, lon, exacta, estilo }: { clave: string; 
             m!.addLayer({ id: 'area-borde', type: 'line', source: 'area', paint: { 'line-color': color, 'line-width': 2 } });
           });
         }
-        m.on('error', (e) => console.warn('[mapa]', e.error?.message ?? e));
+        let conEstilo = false;
+        m.once('style.load', () => {
+          conEstilo = true;
+        });
+        m.on('error', (e) => {
+          console.warn('[mapa]', e.error?.message ?? e);
+          if (!conEstilo) setError(true);
+        });
       } catch (e) {
         console.warn('[mapa] no se pudo iniciar', e);
         if (!cancelado) setError(true);

@@ -13,6 +13,18 @@ interface Coleccion {
 
 /** Estilo base de MapTiler (P-13): neutro; los pines llevan los colores de la marca por CSS. */
 export const estiloMapa = (clave: string) => `https://api.maptiler.com/maps/streets-v2/style.json?key=${encodeURIComponent(clave)}`;
+/** Textos propios de MapLibre (vienen en inglés). */
+export const TEXTOS_MAPA = {
+  'AttributionControl.ToggleAttribution': 'Ver las fuentes del mapa',
+  'Map.Title': 'Mapa',
+  'Marker.Title': 'Marcador',
+  'NavigationControl.ZoomIn': 'Acercar',
+  'NavigationControl.ZoomOut': 'Alejar',
+  'Popup.Close': 'Cerrar',
+  'CooperativeGesturesHandler.WindowsHelpText': 'Para acercar el mapa, usá Ctrl y la rueda',
+  'CooperativeGesturesHandler.MacHelpText': 'Para acercar el mapa, usá ⌘ y la rueda',
+  'CooperativeGesturesHandler.MobileHelpText': 'Mové el mapa con dos dedos',
+};
 const CENTRO_INICIAL: [number, number] = [-58.44, -34.61];
 
 /** Carga MapLibre solo en el navegador y le indica el worker que servimos nosotros (sin CDN). */
@@ -66,11 +78,19 @@ export function MapaPortal({ clave, query, zona, resaltado, onResaltar, onBuscar
       try {
         const ml = await cargarMapLibre();
         if (cancelado || !caja.current) return;
-        const m = new ml.Map({ container: caja.current, style: estilo ?? estiloMapa(clave), center: CENTRO_INICIAL, zoom: 10, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+        const m = new ml.Map({ container: caja.current, style: estilo ?? estiloMapa(clave), locale: TEXTOS_MAPA, center: CENTRO_INICIAL, zoom: 10, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
         mapa.current = m;
         m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
         m.touchZoomRotate.disableRotation();
-        m.on('error', (e) => console.warn('[mapa]', e.error?.message ?? e));
+        let conEstilo = false;
+        m.once('style.load', () => {
+          conEstilo = true;
+        });
+        m.on('error', (e) => {
+          console.warn('[mapa]', e.error?.message ?? e);
+          // Sin estilo no hay mapa (clave rechazada, sin conexión); una tesela suelta no lo rompe.
+          if (!conEstilo) setEstado('error');
+        });
         // Una sola tarjeta abierta. El clic en un pin también le llega al mapa: ese no la cierra.
         let popup: import('maplibre-gl').Popup | null = null;
         m.on('click', (e) => {

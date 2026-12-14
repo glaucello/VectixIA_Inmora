@@ -155,7 +155,7 @@ En Argentina ya existen sistemas instalados (por ejemplo Tokko Broker, Xintel y 
 | Permisos | RBAC granular (rol → permisos por acción) + alcance de datos (propios / sucursal / todos), validado en servidor | [Reuso ampliado] |
 | Imágenes | `sharp`: WebP en 3 tamaños, portada, marca de agua, borrado de EXIF | [Propuesta] |
 | Archivos | Disco persistente por instalación (`UPLOADS_DIR`), privados servidos por Route Handler con permiso; fotos públicas con caché de CDN (Cloudflare). R2 como opción si crece | [Reuso ampliado] |
-| Mapas | MapLibre GL JS + teselas de MapTiler (clave por instalación; aprobado), Protomaps autoalojado como plan B; clustering con `supercluster`; dibujo de polígono/radio con `terra-draw` | [Propuesta] |
+| Mapas | MapLibre GL JS + teselas de MapTiler (clave por instalación; aprobado; el plan gratuito es solo para pruebas, el uso comercial requiere uno pago), Protomaps autoalojado como plan B; clustering con `supercluster`; dibujo de polígono/radio con `terra-draw` | [Propuesta] |
 | Búsqueda geográfica | Columna `POINT SRID 4326` + `SPATIAL INDEX` en MySQL; `ST_Within` para polígono y `ST_Distance_Sphere` para radio. Sin Elastic: medir con 20.000 propiedades | [Propuesta] |
 | Normalización geográfica | API **Georef** de datos.gob.ar (provincias, departamentos, localidades, calles) + barrios cargados por instalación. Pin siempre confirmado a mano en el mapa | [Propuesta] |
 | Puntos de interés | OpenStreetMap (Overpass), calculados al publicar y guardados; no en cada visita | [Propuesta] |

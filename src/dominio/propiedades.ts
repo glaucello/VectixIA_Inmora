@@ -230,6 +230,30 @@ export function puntoPublico(id: number, lat: number, lon: number, modo: Ubicaci
   return { lat: Math.round((lat + dLat) * 1e7) / 1e7, lon: Math.round((lon + dLon) * 1e7) / 1e7 };
 }
 
+export interface Punto {
+  lat: number;
+  lon: number;
+}
+
+/** "-34.5889, -58.4305", como las copia Google Maps. */
+export const coordenadasTexto = (p: Punto) => `${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}`;
+
+/** Mismos límites que valida la API. */
+export const enArgentina = (p: Punto) => p.lat >= -56 && p.lat <= -21 && p.lon >= -74 && p.lon <= -53;
+
+/** Lee coordenadas pegadas: "lat, lon" o un enlace largo de Google Maps. Null si no se entienden. */
+export function leerCoordenadas(texto: string): Punto | null {
+  const t = texto.trim().replace(/[−–]/g, '-');
+  const n = '(-?\\d{1,3}(?:\\.\\d+)?)';
+  const r = /^https?:/i.test(t)
+    ? // El lugar marcado (!3d…!4d…) manda sobre el centro de la pantalla (@…).
+      (t.match(new RegExp(`!3d${n}!4d${n}`)) ?? t.match(new RegExp(`@${n},${n}`)) ?? t.match(new RegExp(`[?&](?:q|query|destination|ll)=${n}(?:,|%2C)(?:\\+|%20)?${n}`, 'i')))
+    : t.match(new RegExp(`^\\(?${n}\\s*[,; ]\\s*${n}\\)?$`));
+  if (!r) return null;
+  const p = { lat: Number(r[1]), lon: Number(r[2]) };
+  return Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 ? p : null;
+}
+
 /** Distancia aproximada en metros (para las pruebas y para avisar si un pin quedó lejos de su zona). */
 export function distanciaMetros(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const r = 6_371_000;

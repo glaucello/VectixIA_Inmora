@@ -65,6 +65,8 @@ export interface Detalle {
   propiedad: Propiedad;
   estados: CambioEstado[];
   precios: CambioPrecio[];
+  /** Centro del barrio o localidad: para avisar si el punto quedó lejos. */
+  centroZona: { lat: number; lon: number } | null;
   puede: { editar: boolean; precio: boolean; publicar: boolean; baja: boolean };
 }
 
@@ -84,7 +86,8 @@ export async function detalle(u: Usuario, id: number): Promise<Detalle> {
     puedeSobre('propiedades.baja'),
   ]);
   if (!propiedad) throw noExiste();
-  return { propiedad, estados, precios, puede: { editar, precio: editar && precio, publicar, baja } };
+  const centroZona = await repo.centroDe(db, propiedad.ubicacionId);
+  return { propiedad, estados, precios, centroZona, puede: { editar, precio: editar && precio, publicar, baja } };
 }
 
 /** Opciones para el formulario: el equipo que puede captar. */
