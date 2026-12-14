@@ -206,7 +206,7 @@ export function FotosPropiedad({ propiedadId, medios, puedeEditar, titulo }: Pro
         {borrando && (
           <div className="cuerpo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={urlMedio(borrando.id, 'chica')} alt="" style={{ maxWidth: '100%', borderRadius: 8 }} />
+            <img src={urlMedio(borrando.id, 'chica')} alt="" style={{ maxWidth: '100%', borderRadius: 'var(--radio-md)' }} />
             <p className="note">Se borra de la ficha y del portal, y no se puede recuperar.{borrando.portada ? ' La siguiente foto pasa a ser la portada.' : ''}</p>
             {accion.error && <AvisoError>{accion.error}</AvisoError>}
             <div className="acciones">

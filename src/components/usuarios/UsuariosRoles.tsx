@@ -201,7 +201,7 @@ function Usuarios({ yo, usuarios, roles, sucursales, hecho }: { yo: number; usua
             alGuardar={(r) => {
               setEditando(null);
               if (r.clave) setClave({ nombre: r.nombre, email: r.email, clave: r.clave, motivo: 'alta' });
-              hecho(r.clave ? `${r.nombre} fue invitado.` : `Cambios de ${r.nombre} guardados.`);
+              hecho(r.clave ? `Invitaste a ${r.nombre}.` : `Cambios de ${r.nombre} guardados.`);
             }}
           />
         )}

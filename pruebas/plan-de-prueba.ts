@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.7';
+const VERSION = '0.8';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -45,7 +45,7 @@ const MODULOS: Modulo[] = [
     resumen: 'Inicio de sesión con verificación en dos pasos, bloqueo por intentos, sesiones con renovación rotativa, CSRF y matriz de permisos de todas las rutas.',
     archivos: 'tests/integracion/auth.test.ts · seguridad.test.ts · tests/unit/totp.test.ts, seguridad.test.ts, permisos.test.ts',
     casos: [
-      c('ACC-01', 'Primer ingreso con alta del segundo factor', 'Admin', ['Entrar a /login con correo y clave.', 'Escanear el QR con una app de autenticación y cargar el código.', 'Guardar los códigos de recuperación.'], 'Queda la sesión abierta en /panel. Los códigos de recuperación se muestran una sola vez.', 'Alta', 'ambas', 'pendiente'),
+      c('ACC-01', 'Primer ingreso con alta del segundo factor', 'Admin', ['Entrar a /login con correo y clave.', 'Escanear el QR con una app de autenticación y cargar el código.', 'Guardar los códigos de recuperación.'], 'Queda la sesión abierta en /panel. Los códigos de recuperación se muestran una sola vez.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('ACC-02', 'Error de ingreso no revela si el correo existe', 'Visitante', ['Probar un correo inexistente.', 'Probar un correo válido con clave mala.'], 'El mensaje es idéntico en los dos casos.', 'Alta', 'auto', 'ok'),
       c('ACC-03', 'Bloqueo tras 5 intentos fallidos', 'Cualquiera', ['Fallar la clave 5 veces.', 'Cargar la clave correcta.'], 'La cuenta queda bloqueada aunque la clave final sea correcta.', 'Alta', 'auto', 'ok'),
       c('ACC-04', 'Código de verificación de un solo uso', 'Cualquiera', ['Ingresar con un código válido.', 'Cerrar sesión y repetir el mismo código.'], 'El código repetido se rechaza; uno nuevo se acepta. Un código de recuperación sirve una vez.', 'Alta', 'auto', 'ok'),
@@ -61,10 +61,10 @@ const MODULOS: Modulo[] = [
     resumen: 'Invitación con contraseña temporal, roles del sistema y propios, desactivación y restablecimiento de acceso.',
     archivos: 'tests/integracion/usuarios.test.ts · tests/unit/usuarios.test.ts',
     casos: [
-      c('USR-01', 'Invitar a una persona con dos roles', 'Admin', ['Usuarios › Invitar.', 'Elegir Agente y Tasador.', 'Ingresar con la contraseña temporal.'], 'Obliga a elegir una contraseña propia y suma los permisos de los dos roles.', 'Alta', 'ambas', 'pendiente'),
+      c('USR-01', 'Invitar a una persona con dos roles', 'Admin', ['Usuarios › Invitar.', 'Elegir Agente y Tasador.', 'Ingresar con la contraseña temporal.'], 'Obliga a elegir una contraseña propia y suma los permisos de los dos roles.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('USR-02', 'Nadie se quita el rol de admin', 'Admin', ['Editar el propio usuario y quitar Administrador.'], 'Se rechaza. Tampoco se puede desactivar al último admin.', 'Alta', 'auto', 'ok'),
       c('USR-03', 'Desactivar corta las sesiones', 'Admin', ['Desactivar a un agente con sesión abierta.', 'El agente navega.'], 'El agente pierde el acceso en el siguiente pedido.', 'Alta', 'auto', 'ok'),
-      c('USR-04', 'Rol propio con alcance', 'Admin', ['Crear un rol con permisos de inventario y alcance "sucursal".', 'Asignarlo y probar.'], 'Ve solo lo de su sucursal. Un rol en uso no se borra.', 'Media', 'ambas', 'pendiente'),
+      c('USR-04', 'Rol propio con alcance', 'Admin', ['Crear un rol con permisos de inventario y alcance "sucursal".', 'Asignarlo y probar.'], 'Ve solo lo de su sucursal. Un rol en uso no se borra.', 'Media', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('USR-05', 'El agente no ve usuarios ni roles', 'Agente', ['Abrir /usuarios.'], 'No aparece en el menú; la API responde 403.', 'Media', 'auto', 'ok'),
     ],
   },
@@ -73,8 +73,8 @@ const MODULOS: Modulo[] = [
     resumen: 'Varios manuales de marca, uno aplicado; colores con control de contraste, fuentes del catálogo y logos propios. La marca aplicada viste todo el sistema.',
     archivos: 'tests/integracion/marca.test.ts · tests/unit/tokens-marca.test.ts, tema.test.ts',
     casos: [
-      c('MAR-01', 'Contraste malo no se publica', 'Admin', ['Cargar un primario claro (p. ej. #F5D000).', 'Guardar y publicar.'], 'Se guarda el borrador pero publicar se bloquea con el motivo.', 'Alta', 'ambas', 'pendiente'),
-      c('MAR-02', 'Aplicar otro manual cambia todo el sistema', 'Admin', ['Publicar y aplicar un segundo manual.', 'Recorrer backoffice y portal.'], 'Colores, fuentes, bordes y logo cambian en todas las pantallas; solo hay uno aplicado.', 'Alta', 'manual', 'pendiente'),
+      c('MAR-01', 'Contraste malo no se publica', 'Admin', ['Cargar un primario claro (p. ej. #F5D000).', 'Guardar y publicar.'], 'Se guarda el borrador pero publicar se bloquea con el motivo.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026; la API también lo rechaza.'),
+      c('MAR-02', 'Aplicar otro manual cambia todo el sistema', 'Admin', ['Publicar y aplicar un segundo manual.', 'Recorrer backoffice y portal.'], 'Colores, fuentes, bordes y logo cambian en todas las pantallas; solo hay uno aplicado.', 'Alta', 'manual', 'ok', 'Verificado el 14/12/2026 en inicio, búsqueda, ficha, propiedades y demanda.'),
       c('MAR-03', 'Logos: tipo y proporción', 'Admin', ['Subir un PDF como logo.', 'Subir un isotipo muy alargado.'], 'Los dos se rechazan con el motivo.', 'Media', 'auto', 'ok'),
       c('MAR-04', 'El agente no ve la marca', 'Agente', ['Abrir /marca.'], '403 y sin entrada en el menú.', 'Baja', 'auto', 'ok'),
     ],
@@ -84,9 +84,9 @@ const MODULOS: Modulo[] = [
     resumen: 'Worker con reintentos, correos con la marca (en la PC quedan como .eml) y respaldos cifrados verificables.',
     archivos: 'tests/integracion/portal.test.ts (cola) · respaldo.test.ts · tests/unit/correos.test.ts, respaldo.test.ts',
     casos: [
-      c('OPS-01', 'Correo local sin SMTP', 'Sistema', ['Generar un correo (p. ej. consulta nueva).', 'Correr pnpm worker.'], 'Aparece el .eml en uploads/correos-locales con la marca aplicada.', 'Media', 'ambas', 'pendiente'),
+      c('OPS-01', 'Correo local sin SMTP', 'Sistema', ['Generar un correo (p. ej. consulta nueva).', 'Correr pnpm worker.'], 'Aparece el .eml en uploads/correos-locales con la marca aplicada.', 'Media', 'ambas', 'ok', 'Verificado el 14/12/2026.'),
       c('OPS-02', 'Reintentos con espera creciente', 'Sistema', ['Forzar un error transitorio en un trabajo.'], 'Se reintenta con espera creciente; un error definitivo falla de una.', 'Media', 'auto', 'ok'),
-      c('OPS-03', 'Respaldo y restauración', 'Técnico', ['pnpm respaldar.', 'pnpm restaurar <archivo> --base inmora_restaurada.'], 'La base y los archivos quedan idénticos; sin la clave no se abre.', 'Alta', 'ambas', 'pendiente'),
+      c('OPS-03', 'Respaldo y restauración', 'Técnico', ['pnpm respaldar.', 'pnpm restaurar <archivo> --base inmora_restaurada.'], 'La base y los archivos quedan idénticos; sin la clave no se abre.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026: 132 tablas y los archivos, idénticos. Los correos locales no entran en el respaldo.'),
     ],
   },
   {
@@ -97,7 +97,7 @@ const MODULOS: Modulo[] = [
       c('MAE-01', 'Nombre repetido sin importar acentos', 'Admin', ['Crear el tipo "Duplex" si existe "Dúplex".'], '409 con el mensaje; todo cambio queda auditado.', 'Media', 'auto', 'ok'),
       c('MAE-02', 'Agregar barrio y renombrar', 'Admin', ['Agregar un sub-barrio.', 'Renombrar el barrio padre.'], 'Se rehace la ruta de toda la rama.', 'Media', 'auto', 'ok'),
       c('MAE-03', 'Dólar MEP con fuentes caídas', 'Sistema', ['Simular la caída de DolarAPI, ArgentinaDatos y CriptoYa.'], 'Rige la última cotización y se avisa a quien edita maestros.', 'Media', 'auto', 'ok'),
-      c('MAE-04', 'Corrección manual del día', 'Admin', ['Maestros y dólar › Dólar MEP › corregir.'], 'La manual manda sobre la automática del mismo día y se puede quitar.', 'Baja', 'ambas', 'pendiente'),
+      c('MAE-04', 'Corrección manual del día', 'Admin', ['Maestros y dólar › Dólar MEP › corregir.'], 'La manual manda sobre la automática del mismo día y se puede quitar.', 'Baja', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('MAE-05', 'Datos de la inmobiliaria', 'Admin', ['Inmobiliaria › cargar contacto, razón social y CUIT.', 'Poner un CUIT con el último número cambiado.', 'Abrir una ficha del portal.'], 'El CUIT malo se rechaza en su campo. Lo guardado aparece al instante en los botones de contacto de la ficha, el pie del portal y el PDF. Gerencia ve los datos pero no los cambia.', 'Alta', 'ambas', 'ok'),
       c('MAE-06', 'Corredor principal y matrícula', 'Admin', ['Agregar dos corredores.', 'Desactivar al principal.', 'Marcar al otro como principal.'], 'Mientras haya activos, uno solo es el principal. El principal figura con su matrícula en el pie del portal, la ficha en PDF y el informe de tasación.', 'Alta', 'ambas', 'ok'),
     ],
@@ -107,11 +107,11 @@ const MODULOS: Modulo[] = [
     resumen: 'Listado con filtros según el alcance del rol, alta, ficha editable, venta y alquiler a la vez, ciclo de estados e historial de precios.',
     archivos: 'tests/integracion/propiedades.test.ts · tests/unit/propiedades.test.ts',
     casos: [
-      c('INV-01', 'Alta de una propiedad', 'Agente', ['Propiedades › Nueva.', 'Completar tipo, ubicación, operación y precio.'], 'Queda en borrador con código P-0001, a nombre del agente y con historial.', 'Alta', 'ambas', 'pendiente'),
+      c('INV-01', 'Alta de una propiedad', 'Agente', ['Propiedades › Nueva.', 'Completar tipo, ubicación, operación y precio.'], 'Queda en borrador con código P-0001, a nombre del agente y con historial.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('INV-02', 'Cada agente ve solo las suyas', 'Agente', ['Ingresar con dos agentes distintos.'], 'Cada uno ve sus propiedades; administración ve todas sin editar.', 'Alta', 'auto', 'ok'),
       c('INV-03', 'Publicar y dar de baja', 'Admin / Agente', ['Intentar publicar como agente.', 'Publicar como admin.', 'Dar de baja sin motivo.'], 'El agente no puede publicar; la baja exige motivo; todo queda en el historial.', 'Alta', 'auto', 'ok'),
       c('INV-04', 'Cambio de precio con historial', 'Gerencia', ['Cambiar el precio de venta.'], 'Exige permiso; el historial muestra valor anterior, nuevo y quién.', 'Media', 'auto', 'ok'),
-      c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Marcar el pin exacto.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'pendiente'),
+      c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Marcar el pin exacto.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'falla', 'El portal muestra un punto corrido y nunca la dirección (verificado el 14/12/2026), pero no hay pantalla para marcar el pin: ver D-30.'),
     ],
   },
   {
@@ -119,7 +119,7 @@ const MODULOS: Modulo[] = [
     resumen: 'Excel (.xlsx) o CSV con la plantilla propia; revisión fila por fila y confirmación en un segundo paso.',
     archivos: 'tests/integracion/importaciones.test.ts · tests/unit/importacion.test.ts',
     casos: [
-      c('IMP-01', 'Importar una cartera real', 'Admin', ['Descargar la plantilla.', 'Completar 20 filas con errores a propósito.', 'Subir y revisar.'], 'Cada fila muestra sus errores y advertencias; no se crea nada hasta confirmar.', 'Alta', 'ambas', 'pendiente'),
+      c('IMP-01', 'Importar una cartera real', 'Admin', ['Descargar la plantilla.', 'Completar 20 filas con errores a propósito.', 'Subir y revisar.'], 'Cada fila muestra sus errores y advertencias; no se crea nada hasta confirmar.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 con 20 filas inventadas; falta probar con la cartera de un cliente.'),
       c('IMP-02', 'Confirmar no se repite', 'Admin', ['Confirmar la importación.', 'Confirmar otra vez.'], 'Crea las filas listas, omite las de revisar y la segunda vez se rechaza.', 'Alta', 'auto', 'ok'),
       c('IMP-03', 'Archivos inválidos', 'Admin', ['Subir un .xls viejo, un archivo vacío y uno sin columnas obligatorias.'], 'Cada caso se informa con el motivo.', 'Media', 'auto', 'ok'),
     ],
@@ -129,9 +129,9 @@ const MODULOS: Modulo[] = [
     resumen: 'Fotos en WebP sin GPS, con marca de agua, portada y orden; llaveros con retiro, devolución, extravío y aviso de vencidas.',
     archivos: 'tests/integracion/medios-llaves.test.ts · tests/unit/imagenes.test.ts',
     casos: [
-      c('MED-01', 'Subir fotos desde el celular', 'Agente', ['Desde el celular, abrir la ficha y subir 3 fotos.'], 'La primera queda de portada; se guardan sin GPS y con marca de agua.', 'Alta', 'ambas', 'pendiente'),
+      c('MED-01', 'Subir fotos desde el celular', 'Agente', ['Desde el celular, abrir la ficha y subir 3 fotos.'], 'La primera queda de portada; se guardan sin GPS y con marca de agua.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 a 375 px en el navegador, con fotos con GPS de prueba. Con un teléfono, en APP-10.'),
       c('MED-02', 'Borrar la portada', 'Agente', ['Borrar la foto de portada.'], 'La siguiente pasa a ser portada y se borran los archivos.', 'Media', 'auto', 'ok'),
-      c('MED-03', 'Retiro y devolución de llave', 'Agente', ['Retirar una llave sin decir quién.', 'Retirarla bien con devolución prevista para ayer.'], 'Sin responsable se rechaza; la vencida aparece primero en el tablero y avisa una sola vez.', 'Alta', 'ambas', 'pendiente'),
+      c('MED-03', 'Retiro y devolución de llave', 'Agente', ['Retirar una llave sin decir quién.', 'Retirarla bien con devolución prevista para ayer.'], 'Sin responsable se rechaza; la vencida aparece primero en el tablero y avisa una sola vez.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026. Una devolución prevista para ayer no se deja cargar, así que el vencimiento se simuló en la base.'),
       c('MED-04', 'El portal no sirve fotos de no publicadas', 'Visitante', ['Pedir la URL de una foto de una propiedad en borrador.'], '404.', 'Alta', 'auto', 'ok'),
     ],
   },
@@ -140,12 +140,12 @@ const MODULOS: Modulo[] = [
     resumen: 'Inicio, búsqueda con filtros, lista y mapa con clustering, ficha con galería, WhatsApp, SEO, cuentas del portal e ingreso con Google.',
     archivos: 'tests/integracion/portal-busqueda.test.ts · portal.test.ts · google.test.ts · tests/unit/portal-busqueda.test.ts',
     casos: [
-      c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'pendiente'),
+      c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'pendiente', 'Filtros, URL compartible y datos del mapa iguales a la lista, verificados el 14/12/2026. Falta mover el mapa: necesita la clave de MapTiler en .env.local.'),
       c('POR-02', 'Solo lo publicado, sin dirección', 'Visitante', ['Abrir una ficha.', 'Probar la URL de una propiedad en borrador.'], 'Nunca aparece la dirección exacta; la no publicada da 404.', 'Alta', 'auto', 'ok'),
-      c('POR-03', 'Ficha en el celular', 'Visitante', ['Abrir una ficha a 375 px.', 'Tocar WhatsApp.'], 'Galería y datos legibles sin desplazamiento horizontal; WhatsApp abre con el código prellenado.', 'Alta', 'manual', 'pendiente'),
+      c('POR-03', 'Ficha en el celular', 'Visitante', ['Abrir una ficha a 375 px.', 'Tocar WhatsApp.'], 'Galería y datos legibles sin desplazamiento horizontal; WhatsApp abre con el código prellenado.', 'Alta', 'manual', 'ok', 'Verificado el 14/12/2026 a 375 px; el enlace de WhatsApp lleva el código.'),
       c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'ok', 'Registro y enlace del correo verificados en el navegador el 13/12/2026; el ingreso sin verificar, por la prueba automática.'),
       c('POR-05', 'Ingreso con Google', 'Visitante', ['Continuar con Google.'], 'La primera vez crea la cuenta verificada; la siguiente entra a la misma.', 'Media', 'ambas', 'pendiente', 'Necesita GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en .env.local.'),
-      c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'pendiente'),
+      c('POR-06', 'SEO', 'Visitante', ['Abrir /sitemap.xml y /robots.txt.'], 'El sitemap lista solo fichas publicadas.', 'Baja', 'manual', 'ok', 'Verificado el 14/12/2026. Fuera de producción, robots.txt bloquea todo a propósito.'),
       c('POR-07', 'Ficha en PDF', 'Visitante', ['Ficha de una propiedad publicada › "Ver la ficha en PDF".', 'Escanear el QR.', 'Pedir el PDF de una propiedad sin publicar.'], 'PDF con la marca: portada, precios, características, descripción, hasta 6 fotos más y 2 planos, contacto en el pie y QR a la ficha. Nunca la dirección exacta. Sin publicar responde 404. Cuenta una descarga por visitante y día.', 'Alta', 'ambas', 'ok', 'Revisado a la vista el 13/12/2026 con fotos de muestra; falta escanear el QR con un teléfono.'),
       c('POR-08', 'Ficha en PDF desde el panel', 'Agente', ['Propiedades › una publicada › "Ficha en PDF".'], 'Es la misma ficha, sin sumar a las estadísticas. Respeta el alcance de cada rol; el botón aparece solo si está publicada.', 'Media', 'ambas', 'ok'),
       c('POR-09', 'Orden por precio con pesos y dólares', 'Visitante', ['/buscar › alquiler, con avisos en pesos y en dólares.', 'Ordenar por menor y por mayor precio.'], 'Compara las dos monedas con el dólar MEP vigente. Las que no muestran precio quedan al final. Sin cotización cargada no se mezclan: primero dólares, después pesos.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
@@ -162,11 +162,11 @@ const MODULOS: Modulo[] = [
       c('CRM-03', 'La misma persona escrita distinto no se duplica', 'Visitante / Agente', ['Consultar con "221 555-0101".', 'Consultar otra vez con "+54 9 221 5550101".'], 'Una sola persona; la segunda consulta se suma a la oportunidad abierta. A mano: "Ya existe…".', 'Alta', 'ambas', 'ok'),
       c('CRM-04', 'Robots y abuso', 'Visitante', ['Completar el campo trampa.', 'Enviar 6 consultas en una hora.'], 'El robot recibe "ok" sin guardar nada; la sexta consulta se rechaza.', 'Alta', 'auto', 'ok'),
       c('CRM-05', 'Tablero Kanban de Demanda y Captación', 'Agente', ['Abrir /captacion.', 'Mover una tarjeta a "Tasación agendada".'], 'La tarjeta cambia de columna, queda en el historial y cuenta como primer contacto. El tablero no desborda la página.', 'Alta', 'ambas', 'ok', 'Verificado a 1280 px el 08/12/2026.'),
-      c('CRM-06', 'Perdida exige motivo', 'Agente', ['Mover a Perdida sin motivo.'], 'Pide el motivo; sin motivo no se mueve.', 'Media', 'ambas', 'pendiente'),
+      c('CRM-06', 'Perdida exige motivo', 'Agente', ['Mover a Perdida sin motivo.'], 'Pide el motivo; sin motivo no se mueve.', 'Media', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026.'),
       c('CRM-07', 'Alcance: otro agente no la ve', 'Agente', ['Abrir la ficha de una persona de otro agente por URL.'], '404 (no revela que existe).', 'Alta', 'auto', 'ok'),
       c('CRM-08', 'Reasignar solo con permiso', 'Agente / Admin', ['Como agente, intentar reasignar.', 'Como admin, reasignar.'], 'El agente no tiene la opción; el admin sí y el nuevo responsable recibe el aviso.', 'Alta', 'auto', 'ok'),
       c('CRM-09', 'Ficha 360', 'Agente', ['Abrir una persona.', 'Registrar una llamada saliente.', 'Agregar qué busca.'], 'Datos, consentimientos, línea de tiempo y consultas; la llamada marca primer contacto; WhatsApp abre wa.me con el número normalizado.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 08/12/2026.'),
-      c('CRM-10', 'SLA de primera respuesta', 'Sistema', ['Dejar una consulta sin responder más allá del plazo.', 'Correr pnpm worker.'], 'Se crea una sola tarea de seguimiento y se avisa; el primer contacto la cierra.', 'Alta', 'ambas', 'pendiente', 'Requiere el worker corriendo.'),
+      c('CRM-10', 'SLA de primera respuesta', 'Sistema', ['Dejar una consulta sin responder más allá del plazo.', 'Correr pnpm worker.'], 'Se crea una sola tarea de seguimiento y se avisa; el primer contacto la cierra.', 'Alta', 'ambas', 'ok', 'Verificado con el worker el 14/12/2026.'),
       c('CRM-11', 'Panel con lo pendiente', 'Agente / Admin', ['Abrir /panel en escritorio y en celular.'], 'KPIs, consultas sin responder con el semáforo del plazo, tareas y embudo de 30 días.', 'Media', 'manual', 'ok', 'Verificado en escritorio y 375 px el 08/12/2026.'),
       c('CRM-12', 'Reglas de asignación', 'Admin', ['Asignación y plazos › agregar una regla por canal sin responsable.', 'Completar el responsable y guardar.'], 'Sin responsable avisa al lado de la regla; guardada, las consultas de ese canal van a esa persona. El agente no la ve.', 'Alta', 'ambas', 'ok'),
       c('CRM-13', 'API de entrada (n8n, Zernio)', 'Integración', ['Integraciones › crear token.', 'POST /api/v1/entrada/consultas con Bearer.', 'Repetir con la misma Idempotency-Key.', 'Revocar el token.'], '201 la primera vez, la misma respuesta sin duplicar al repetir, 401/403 sin token o sin alcance, 401 revocado. El token se muestra una sola vez.', 'Alta', 'ambas', 'ok', 'Probado con datos simulados; Zernio real todavía no.'),
@@ -186,8 +186,8 @@ const MODULOS: Modulo[] = [
       c('AGE-05', 'El interesado cancela desde el enlace', 'Interesado', ['"No voy a poder ir" › "Sí, cancelar la visita".'], 'Pide confirmar antes de cancelar; la visita queda cancelada por el interesado y se avisa al agente.', 'Alta', 'ambas', 'ok', 'Paso de confirmación revisado a 375 px; la cancelación la cubre la prueba automática.'),
       c('AGE-06', 'Reprogramar invalida el enlace anterior', 'Agente', ['Reprogramar una visita avisando por correo.', 'Abrir el enlace viejo.'], 'El enlace viejo dice que no es válido; el correo nuevo trae otro.', 'Alta', 'auto', 'ok'),
       c('AGE-07', 'Cancelar desde el equipo exige motivo', 'Agente', ['Detalle de la visita › Cancelar visita sin motivo.'], 'Pide el motivo; con motivo se cancela y, si se marcó, se avisa por correo.', 'Media', 'auto', 'ok'),
-      c('AGE-08', 'Devolución post-visita', 'Agente', ['Pasada la hora, abrir la visita › Cargar devolución.', 'Elegir "Fue" con interés y devolución para el dueño.'], 'Sin interés no deja guardar; la oportunidad pasa a "Visita realizada". "No vino" no pide interés.', 'Alta', 'ambas', 'pendiente', 'Cubierto por la prueba automática; falta en el navegador con una visita pasada.'),
-      c('AGE-09', 'Recordatorio antes de la visita', 'Sistema', ['Agendar una visita para dentro de menos de 24 h (y más de 3 h).', 'Correr pnpm worker.'], 'Sale un solo recordatorio, con el mismo enlace del primer correo.', 'Media', 'ambas', 'pendiente', 'Requiere el worker corriendo.'),
+      c('AGE-08', 'Devolución post-visita', 'Agente', ['Pasada la hora, abrir la visita › Cargar devolución.', 'Elegir "Fue" con interés y devolución para el dueño.'], 'Sin interés no deja guardar; la oportunidad pasa a "Visita realizada". "No vino" no pide interés.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador el 14/12/2026; "No vino", por la prueba automática.'),
+      c('AGE-09', 'Recordatorio antes de la visita', 'Sistema', ['Agendar una visita para dentro de menos de 24 h (y más de 3 h).', 'Correr pnpm worker.'], 'Sale un solo recordatorio, con el mismo enlace del primer correo.', 'Media', 'ambas', 'ok', 'Verificado con el worker el 14/12/2026.'),
       c('AGE-10', 'Panel: visitas de hoy y sin devolución', 'Agente', ['Abrir /panel.'], 'Lista las visitas del día y las que esperan devolución, con enlace a la agenda.', 'Media', 'manual', 'ok', 'Verificado el 08/12/2026.'),
       c('AGE-11', 'Alcance de la agenda', 'Agente', ['Como agente, pedir la agenda de otro agente o actuar sobre su visita.'], 'Solo ve y gestiona lo propio; agendar para otro requiere permiso de asignar.', 'Alta', 'auto', 'ok'),
     ],
@@ -227,7 +227,7 @@ const MODULOS: Modulo[] = [
     archivos: 'tests/integracion/app-agente.test.ts · tests/unit/app-agente.test.ts',
     casos: [
       c('APP-01', 'Mi día muestra solo lo propio', 'Agente', ['Entrar a Mi día en el celular.', 'Cambiar de día con ‹ y ›.'], 'Visitas y tasaciones a su cargo, en orden y con la que sigue abierta; las canceladas no aparecen. Arriba, las devoluciones que faltan.', 'Alta', 'ambas', 'ok', 'Verificado a 375 px el 13/12/2026.'),
-      c('APP-02', 'Cómo llegar, WhatsApp y llamar', 'Agente', ['Abrir una visita › tocar cada botón.'], 'Abre el mapa con la dirección (o el punto, si la posición exacta está confirmada), el chat con el interesado y el teléfono.', 'Alta', 'ambas', 'pendiente', 'Los enlaces están probados por código; falta abrirlos en un teléfono.'),
+      c('APP-02', 'Cómo llegar, WhatsApp y llamar', 'Agente', ['Abrir una visita › tocar cada botón.'], 'Abre el mapa con la dirección (o el punto, si la posición exacta está confirmada), el chat con el interesado y el teléfono.', 'Alta', 'ambas', 'pendiente', 'Los tres enlaces llevan al punto, al chat y al teléfono correctos (verificado el 14/12/2026); falta abrirlos en un teléfono.'),
       c('APP-03', 'Fotos desde el celular', 'Agente', ['"Sacar foto" o "De la galería".'], 'Se suben a la propiedad sin la ubicación GPS y avisa cuántas se sumaron.', 'Alta', 'ambas', 'ok', 'Galería verificada en el navegador; falta la cámara en un teléfono (APP-10).'),
       c('APP-04', 'Retirar y devolver la llave', 'Agente', ['"La retiré" antes de la visita.', '"La devolví" al volver.'], 'Queda a su nombre con plazo de 3 horas después de la visita; al devolver, vuelve a la oficina. En una propiedad que captó otra persona ve dónde está, pero no la mueve.', 'Alta', 'ambas', 'ok', 'Verificado en el navegador y en la base.'),
       c('APP-05', 'Devolución al salir', 'Agente', ['"Cargar devolución" › Guardar sin elegir interés.', 'Elegir interés, marcar que devolvió la llave y guardar.'], 'Pide el interés; después guarda, registra la llave y vuelve a Mi día con la siguiente visita abierta.', 'Alta', 'ambas', 'ok', 'La casilla de la llave viene sin marcar.'),
@@ -270,6 +270,9 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-25', caso: 'MAE-06', descripcion: 'El pie del portal y el informe de tasación no mostraban la matrícula del corredor.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-26', caso: 'POR-09', descripcion: 'El orden por precio comparaba solo el número: un alquiler de $ 950.000 aparecía como más caro que uno de USD 1.800.', severidad: 'Alta', estado: 'Corregido' },
   { id: 'D-27', caso: 'POR-10', descripcion: 'Al buscar alquileres, una propiedad también en venta mostraba en grande el precio de venta.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-28', caso: 'MAR-02', descripcion: 'La opción "Bordes" del manual de marca no se aplicaba en botones, tarjetas, campos y fotos: tenían el redondeo fijo.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-29', caso: 'USR-01', descripcion: 'Al invitar a alguien, el mensaje decía "fue invitado" sin importar el género de la persona.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-30', caso: 'INV-05', descripcion: 'No hay pantalla para marcar el punto exacto de la propiedad: el servidor lo guarda, pero la ficha no lo ofrece. Mientras tanto, "Cómo llegar" usa la dirección escrita.', severidad: 'Media', estado: 'Abierto' },
 ];
 
 // ——— Render ———
