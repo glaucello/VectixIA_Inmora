@@ -232,11 +232,11 @@ export function segunBusqueda<T extends OperacionPublica>(ops: T[], f: Pick<Filt
   return [...ops.filter(cumple), ...ops.filter((o) => !cumple(o))];
 }
 
-/** Precio abreviado para el pin del mapa. */
+/** Precio abreviado para el pin del mapa. Los alquileres (menos de 10.000) van enteros: 1.800 no es "2k". */
 export function precioCorto(o: OperacionPublica | null): string {
   if (!o || o.precio === null || !o.precioVisible) return 'Consultar';
   const p = o.precio;
-  const n = p >= 1e6 ? `${(p / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 })}M` : p >= 1e3 ? `${Math.round(p / 1e3)}k` : String(p);
+  const n = p >= 999_500 ? `${(p / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 2 })}M` : p >= 1e4 ? `${Math.round(p / 1e3)}k` : p.toLocaleString('es-AR', { maximumFractionDigits: 0 });
   return `${o.moneda === 'USD' ? 'USD' : '$'} ${n}`;
 }
 

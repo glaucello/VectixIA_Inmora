@@ -60,6 +60,10 @@ describe('WhatsApp y precios', () => {
     expect(precioCorto(o(128000))).toBe('USD 128k');
     expect(precioCorto(o(1500000, 'ARS'))).toBe('$ 1,5M');
     expect(precioCorto(o(950))).toBe('USD 950');
+    // Un alquiler no se redondea a miles; casi un millón no dice "1000k".
+    expect(precioCorto(o(1800))).toBe('USD 1.800');
+    expect(precioCorto(o(999_900, 'ARS'))).toBe('$ 1M');
+    expect(precioCorto(o(1_650_000))).toBe('USD 1,65M');
     expect(precioCorto(o(null))).toBe('Consultar');
     expect(precioCorto(o(100000, 'USD', false))).toBe('Consultar');
     expect(precioCorto(null)).toBe('Consultar');

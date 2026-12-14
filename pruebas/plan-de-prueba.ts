@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.9';
+const VERSION = '0.10';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -111,7 +111,7 @@ const MODULOS: Modulo[] = [
       c('INV-02', 'Cada agente ve solo las suyas', 'Agente', ['Ingresar con dos agentes distintos.'], 'Cada uno ve sus propiedades; administración ve todas sin editar.', 'Alta', 'auto', 'ok'),
       c('INV-03', 'Publicar y dar de baja', 'Admin / Agente', ['Intentar publicar como agente.', 'Publicar como admin.', 'Dar de baja sin motivo.'], 'El agente no puede publicar; la baja exige motivo; todo queda en el historial.', 'Alta', 'auto', 'ok'),
       c('INV-04', 'Cambio de precio con historial', 'Gerencia', ['Cambiar el precio de venta.'], 'Exige permiso; el historial muestra valor anterior, nuevo y quién.', 'Media', 'auto', 'ok'),
-      c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Propiedad › Punto en el mapa › Marcar el punto: mover el mapa o pegar las coordenadas de Google Maps.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en escritorio y a 375 px: pegando coordenadas y moviendo el mapa con un fondo simulado. Falta verlo con el fondo real de MapTiler.'),
+      c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Propiedad › Punto en el mapa › Marcar el punto: mover el mapa o pegar las coordenadas de Google Maps.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en escritorio y a 375 px: pegando coordenadas y marcando en el mapa de MapTiler.'),
     ],
   },
   {
@@ -140,7 +140,7 @@ const MODULOS: Modulo[] = [
     resumen: 'Inicio, búsqueda con filtros, lista y mapa con clustering, ficha con galería, WhatsApp, SEO, cuentas del portal e ingreso con Google.',
     archivos: 'tests/integracion/portal-busqueda.test.ts · portal.test.ts · google.test.ts · tests/unit/portal-busqueda.test.ts',
     casos: [
-      c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'pendiente', 'Filtros, URL compartible y datos del mapa iguales a la lista, verificados el 14/12/2026. Falta mover el mapa: la clave de MapTiler está cargada, pero sus orígenes permitidos rechazan localhost (403).'),
+      c('POR-01', 'Buscar con filtros y mapa', 'Visitante', ['/buscar › venta, departamento, 2 ambientes, hasta USD 150.000.', 'Mover el mapa.'], 'Lista y mapa coinciden; la URL guarda los filtros y se puede compartir.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 con el mapa de MapTiler, en escritorio y a 375 px: grupos, pines, "Buscar en esta zona" y filtros en la URL.'),
       c('POR-02', 'Solo lo publicado, sin dirección', 'Visitante', ['Abrir una ficha.', 'Probar la URL de una propiedad en borrador.'], 'Nunca aparece la dirección exacta; la no publicada da 404.', 'Alta', 'auto', 'ok'),
       c('POR-03', 'Ficha en el celular', 'Visitante', ['Abrir una ficha a 375 px.', 'Tocar WhatsApp.'], 'Galería y datos legibles sin desplazamiento horizontal; WhatsApp abre con el código prellenado.', 'Alta', 'manual', 'ok', 'Verificado el 14/12/2026 a 375 px; el enlace de WhatsApp lleva el código.'),
       c('POR-04', 'Registro y verificación de cuenta', 'Visitante', ['Registrarse.', 'Intentar ingresar sin verificar.', 'Abrir el enlace del correo.'], 'Sin verificar no ingresa; con el enlace queda con sesión.', 'Media', 'ambas', 'ok', 'Registro y enlace del correo verificados en el navegador el 13/12/2026; el ingreso sin verificar, por la prueba automática.'),
@@ -275,6 +275,8 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-30', caso: 'INV-05', descripcion: 'No hay pantalla para marcar el punto exacto de la propiedad: el servidor lo guarda, pero la ficha no lo ofrece. Se agregó "Punto en el mapa".', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-31', caso: 'POR-01', descripcion: 'Si el servicio de mapas rechazaba la clave o no respondía, el buscador quedaba en "Cargando el mapa…" y la ficha mostraba un recuadro vacío, sin aviso.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-32', caso: 'POR-01', descripcion: 'Los textos propios del mapa (acercar, mover con dos dedos) aparecían en inglés.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-33', caso: 'POR-01', descripcion: 'El pin redondeaba los precios bajos: un alquiler de USD 1.800 decía "USD 2k".', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-34', caso: 'POR-01', descripcion: 'El botón "Buscar en esta zona" seguía a la vista después de buscar.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

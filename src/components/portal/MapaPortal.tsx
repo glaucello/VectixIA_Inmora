@@ -244,6 +244,7 @@ export function MapaPortal({ clave, query, zona, resaltado, onResaltar, onBuscar
           className="btn sm dk mapa-zona"
           onClick={() => {
             const b = mapa.current?.getBounds();
+            setMovido(false);
             if (b) callbacks.current.onBuscarZona({ sur: b.getSouth(), oeste: b.getWest(), norte: b.getNorth(), este: b.getEast() });
           }}
         >
