@@ -404,6 +404,7 @@ dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
 .portal .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--azul); }
 .portal .error-campo { color: var(--azul); font-size: 13px; font-weight: 600; }
 .portal .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 14px; }
+.portal .pie.equipo { display: block; border-top: 1px solid var(--borde); padding-top: 14px; color: var(--pizarra); }
 .portal .pie a, .portal .enlace { color: var(--azul); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .portal .enlace { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .portal .datos { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }

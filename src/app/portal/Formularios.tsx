@@ -177,6 +177,10 @@ export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?
           ¿No tenés cuenta? <Link href="/portal/registro">Creala acá</Link>
         </span>
       </p>
+      {/* El equipo usa otra cuenta: sin esto, prueban acá con su usuario y "no existe". */}
+      <p className="pie equipo">
+        ¿Sos del equipo de la inmobiliaria? <a href="/login">Ingresá al panel</a>
+      </p>
     </>
   );
 }
@@ -318,6 +322,9 @@ export function PedirRecuperacion() {
       </form>
       <p className="pie">
         <Link href="/portal/ingresar">Volver a ingresar</Link>
+      </p>
+      <p className="pie equipo">
+        ¿Sos del equipo? Esta recuperación es solo para clientes del sitio. <a href="/login">Ingresá al panel</a>
       </p>
     </>
   );

@@ -44,7 +44,7 @@ export async function encolarCorreo(ex: Ejecutor, d: DatosCorreo): Promise<numbe
 /** Carpeta de los correos que no salen por SMTP en la PC (se abren con doble clic). */
 export const carpetaCorreosLocales = () => process.env.CORREO_CARPETA || path.join(/* turbopackIgnore: true */ carpetaAdjuntos(), 'correos-locales');
 
-function transporteSmtp(s: repo.SmtpFila) {
+export function transporteSmtp(s: repo.SmtpFila) {
   return nodemailer.createTransport({
     host: s.servidor!,
     port: s.puerto,

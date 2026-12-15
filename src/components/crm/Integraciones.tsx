@@ -14,8 +14,8 @@ const ALCANCE: Record<string, string> = {
   'interacciones.crear': 'Agregar mensajes a la línea de tiempo',
 };
 
-/** Integraciones: tokens de la API de entrada y cómo usarla. */
-export function Integraciones({ tokens, base }: { tokens: TokenApi[]; base: string }) {
+/** Integraciones: correo saliente, tokens de la API de entrada y cómo usarla. */
+export function Integraciones({ tokens, base, correo }: { tokens: TokenApi[]; base: string; correo?: React.ReactNode }) {
   const router = useRouter();
   const f = useEnvio();
   const [nuevo, setNuevo] = useState(false);
@@ -58,16 +58,19 @@ export function Integraciones({ tokens, base }: { tokens: TokenApi[]; base: stri
       <div className="bar">
         <div>
           <h1 className="pt">Integraciones</h1>
-          <p className="note">Tokens para que n8n, Zernio u otro sistema carguen consultas y mensajes de WhatsApp o Instagram en el CRM.</p>
+          <p className="note">El correo con el que sale todo lo que manda el sistema, y los tokens para que n8n, Zernio u otro sistema carguen consultas y mensajes en el CRM.</p>
         </div>
-        <button type="button" className="btn p" onClick={() => (f.limpiar(), setNuevo(true))}>
-          + Nuevo token
-        </button>
       </div>
+      {correo}
       {error && <AvisoError>{error}</AvisoError>}
 
-      <section className="card" aria-labelledby="t-tokens">
-        <h2 id="t-tokens">Tokens</h2>
+      <section className="card stk" aria-labelledby="t-tokens">
+        <div className="bar">
+          <h2 id="t-tokens">Tokens de la API</h2>
+          <button type="button" className="btn p" onClick={() => (f.limpiar(), setNuevo(true))}>
+            + Nuevo token
+          </button>
+        </div>
         {tokens.length === 0 ? (
           <p className="note">Todavía no hay tokens.</p>
         ) : (

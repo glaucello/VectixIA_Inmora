@@ -15,6 +15,31 @@ export async function smtp(ex: Ejecutor): Promise<SmtpFila> {
   return (await fila<SmtpFila>(ex, 'SELECT servidor, puerto, seguro, usuario, clave, remitente_email, remitente_nombre FROM configuracion_smtp WHERE id = 1'))!;
 }
 
+export interface SmtpEstado extends SmtpFila {
+  ultimo_estado: 'sin_probar' | 'ok' | 'error';
+  ultimo_resultado: string | null;
+  ultimo_intento: Date | null;
+}
+
+export async function smtpConEstado(ex: Ejecutor): Promise<SmtpEstado> {
+  const r = await fila<SmtpEstado>(ex, 'SELECT servidor, puerto, seguro, usuario, clave, remitente_email, remitente_nombre, ultimo_estado, ultimo_resultado, ultimo_intento FROM configuracion_smtp WHERE id = 1');
+  return { ...r!, puerto: Number(r!.puerto) };
+}
+
+/** clave: undefined = no tocar la guardada; null = borrarla. Guardar deja la conexión "sin probar". */
+export async function guardarSmtp(
+  ex: Ejecutor,
+  d: { servidor: string | null; puerto: number; seguro: boolean; usuario: string | null; clave?: Buffer | null; remitenteEmail: string | null; remitenteNombre: string | null },
+): Promise<void> {
+  const sets = ['servidor = ?', 'puerto = ?', 'seguro = ?', 'usuario = ?', 'remitente_email = ?', 'remitente_nombre = ?', "ultimo_estado = 'sin_probar'", 'ultimo_resultado = NULL'];
+  const vals: unknown[] = [d.servidor, d.puerto, d.seguro ? 1 : 0, d.usuario, d.remitenteEmail, d.remitenteNombre];
+  if (d.clave !== undefined) {
+    sets.push('clave = ?');
+    vals.push(d.clave);
+  }
+  await ejecutar(ex, `UPDATE configuracion_smtp SET ${sets.join(', ')} WHERE id = 1`, vals);
+}
+
 export async function registrarResultadoSmtp(ex: Ejecutor, ok: boolean, detalle: string): Promise<void> {
   await ejecutar(ex, 'UPDATE configuracion_smtp SET ultimo_estado = ?, ultimo_resultado = ?, ultimo_intento = UTC_TIMESTAMP(3) WHERE id = 1', [
     ok ? 'ok' : 'error',

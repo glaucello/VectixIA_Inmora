@@ -82,3 +82,32 @@ export type ClavePlantilla = keyof typeof PLANTILLAS;
 export const rellenar = (texto: string, v: Record<string, string>) => texto.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, k: string) => v[k] ?? '');
 
 export const faltantes = (p: Plantilla, v: Record<string, string>) => p.variables.filter((k) => !v[k]);
+
+/** Correo saliente (Integraciones). La contraseña nunca sale del servidor: solo si hay una guardada. */
+export interface SmtpConfig {
+  servidor: string | null;
+  puerto: number;
+  seguro: boolean;
+  usuario: string | null;
+  tieneClave: boolean;
+  remitenteEmail: string | null;
+  remitenteNombre: string | null;
+  ultimoEstado: 'sin_probar' | 'ok' | 'error';
+  ultimoResultado: string | null;
+  ultimoIntento: string | null;
+}
+
+/** Traduce los errores habituales del servidor SMTP a algo que se pueda corregir; deja el detalle técnico al final. */
+export function explicarErrorSmtp(e: { code?: string; responseCode?: number; message?: string }): string {
+  const tecnico = (e.message ?? 'Error desconocido.').slice(0, 160);
+  const c = e.code ?? '';
+  const m = tecnico.toLowerCase();
+  let claro: string | null = null;
+  if (c === 'EAUTH' || e.responseCode === 535) claro = 'El servidor rechazó el usuario o la contraseña.';
+  else if (c === 'EDNS' || m.includes('enotfound') || m.includes('eai_again')) claro = 'No encontramos ese servidor. Revisá cómo está escrito.';
+  else if (m.includes('econnrefused')) claro = 'El servidor no acepta conexiones en ese puerto. Revisá el servidor y el puerto.';
+  else if (c === 'ETIMEDOUT' || m.includes('timeout')) claro = 'El servidor no respondió a tiempo. Revisá el puerto y la opción SSL.';
+  else if (m.includes('wrong version number') || m.includes('ssl') || m.includes('tls')) claro = 'No coincide la conexión segura: con el puerto 465 marcá SSL; con el 587, desmarcala.';
+  else if (c === 'EENVELOPE' || e.responseCode === 550 || e.responseCode === 553) claro = 'El servidor no aceptó el remitente o el destinatario.';
+  return claro ? `${claro} (${tecnico})` : tecnico;
+}
