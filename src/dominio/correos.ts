@@ -32,6 +32,19 @@ export const PLANTILLAS = {
     boton: { texto: 'Recuperar mi contraseña', url: '{{enlace}}' },
     variables: ['enlace'],
   },
+  'equipo.recuperar_clave': {
+    asunto: 'Elegí una contraseña nueva para el panel de {{marca}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\nRecibimos un pedido para cambiar tu contraseña del panel. Elegí una nueva con el botón de abajo. El enlace vence en {{minutos}} minutos y sirve una sola vez. Para entrar después te vamos a pedir igual el código de tu app de autenticación.\n\nSi no lo pediste vos, ignorá este mensaje: tu contraseña actual sigue funcionando.',
+    boton: { texto: 'Elegir contraseña nueva', url: '{{enlace}}' },
+    variables: ['nombre', 'enlace', 'minutos'],
+  },
+  'equipo.clave_cambiada': {
+    asunto: 'Cambió tu contraseña del panel de {{marca}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\nTu contraseña del panel se cambió el {{cuando}} con un enlace de recuperación, y cerramos todas tus sesiones abiertas.\n\nSi no fuiste vos, avisale ya a un administrador de la inmobiliaria para que te restablezca el acceso.',
+    variables: ['nombre', 'cuando'],
+  },
   'crm.consulta_nueva': {
     asunto: 'Nueva consulta de {{persona}}',
     cuerpo:

@@ -10,6 +10,7 @@ import { hashearClave, obtenerHashSenuelo, verificarClave } from '../seguridad/p
 import type { Contexto } from './auth';
 import { encolarCorreo } from './correo';
 import { ErrorApp } from './errores';
+import { pedirRecuperacionEquipo } from './recuperar-clave';
 
 // Cuentas del portal (P-9): correo + contraseña, con verificación del correo y recuperación por
 // enlace. "Ingresar con Google" se suma en la Fase 2. Reglas de seguridad:
@@ -197,11 +198,17 @@ export async function reenviarVerificacion(emailIngresado: string): Promise<void
   });
 }
 
-/** "Olvidé mi contraseña": manda un enlace si la cuenta existe. Responde siempre lo mismo. */
-export async function pedirRecuperacion(emailIngresado: string): Promise<void> {
+/**
+ * "Olvidé mi contraseña": manda un enlace si la cuenta existe. Responde siempre lo mismo. Si el
+ * correo no tiene cuenta de cliente pero es de alguien del equipo, le llega el enlace del panel.
+ */
+export async function pedirRecuperacion(emailIngresado: string, ip: string | null = null): Promise<void> {
   await enTransaccion(async (cx) => {
     const c = await repo.cuentaPorEmail(cx, normalizarEmail(emailIngresado), true);
-    if (!c || !c.activa || c.eliminado_en) return;
+    if (!c || !c.activa || c.eliminado_en) {
+      await pedirRecuperacionEquipo(cx, emailIngresado, ip);
+      return;
+    }
     if (!(await puedeMandar(cx, c.id, 'recuperar_clave'))) return;
     const token = nuevoTokenOpaco();
     await repo.crearEnlace(cx, { cuentaId: c.id, proposito: 'recuperar_clave', tokenHash: hash(token), minutos: MINUTOS_RECUPERACION });

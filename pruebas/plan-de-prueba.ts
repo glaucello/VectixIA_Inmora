@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.11';
+const VERSION = '0.12';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -52,6 +52,7 @@ const MODULOS: Modulo[] = [
       c('ACC-05', 'Renovación de sesión y robo de refresh', 'Cualquiera', ['Renovar la sesión.', 'Reusar el refresh anterior.'], 'Reusar un refresh ya rotado revoca toda la sesión. Dos pestañas a la vez no se cortan entre sí.', 'Alta', 'auto', 'ok'),
       c('ACC-06', 'Cerrar sesión corta el acceso al instante', 'Cualquiera', ['Cerrar sesión.', 'Repetir un pedido a la API con la cookie anterior.'], '401.', 'Alta', 'auto', 'ok'),
       c('ACC-07', 'Pedidos de otro origen (CSRF)', 'Cualquiera', ['Enviar una mutación con Origin ajeno o sin Origin.'], 'Se rechaza aunque la cookie sea válida.', 'Alta', 'auto', 'ok'),
+      c('ACC-09', 'Olvidé mi contraseña (equipo)', 'Cualquier usuario', ['Ingreso › Olvidé mi contraseña.', 'Pedir el enlace con un correo del equipo y con uno que no lo es.', 'Abrir el enlace del correo y elegir una contraseña nueva.', 'Volver a abrir el mismo enlace.', 'Ingresar con la contraseña nueva.'], 'La pantalla responde lo mismo exista o no el correo. El enlace sirve una vez, vence a los 60 minutos y uno nuevo anula el anterior. Se cierran las sesiones abiertas, llega el aviso de cambio y el ingreso sigue pidiendo el segundo factor. Desde la recuperación del portal, un correo del equipo recibe el enlace del panel.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en la copia de pruebas (sin correos reales).'),
       c('ACC-08', 'Matriz de permisos de todas las rutas', 'Todos los roles', ['La prueba descubre cada ruta de /api/v1 y la llama sin sesión, con token falso y con cada rol.'], 'Ninguna ruta privada responde sin sesión; cada una exige su permiso.', 'Alta', 'auto', 'ok'),
       c('ACC-09', 'Los cambios de rol rigen en el próximo pedido', 'Admin', ['Quitarle un permiso a un rol con una sesión abierta.', 'Repetir la acción con esa persona.'], '403 sin volver a iniciar sesión.', 'Media', 'auto', 'ok'),
     ],
@@ -281,6 +282,7 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-34', caso: 'POR-01', descripcion: 'El botón "Buscar en esta zona" seguía a la vista después de buscar.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-35', caso: 'POR-04', descripcion: 'El ingreso y la recuperación del portal no indicaban que el equipo entra por otro lado: con su usuario, "no existe" y el correo de recuperación nunca llega.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-36', caso: 'OPS-05', descripcion: 'Gmail mostraba el logo de los correos como adjunto (logo.png) en la bandeja de entrada.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-37', caso: 'ACC-09', descripcion: 'El panel del equipo no tenía recuperación de contraseña por correo: solo un administrador podía darla, y desde el portal el pedido no llegaba a ningún lado.', severidad: 'Alta', estado: 'Corregido' },
 ];
 
 // ——— Render ———

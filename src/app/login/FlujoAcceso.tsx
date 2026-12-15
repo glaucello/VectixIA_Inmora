@@ -159,6 +159,9 @@ export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
               {enviando ? 'Verificando…' : 'Continuar'}
             </button>
           </form>
+          <p className="pie">
+            <a href="/login/recuperar">Olvidé mi contraseña</a>
+          </p>
         </>
       )}
 

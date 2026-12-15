@@ -324,7 +324,7 @@ export function PedirRecuperacion() {
         <Link href="/portal/ingresar">Volver a ingresar</Link>
       </p>
       <p className="pie equipo">
-        ¿Sos del equipo? Esta recuperación es solo para clientes del sitio. <a href="/login">Ingresá al panel</a>
+        ¿Sos del equipo de la inmobiliaria? <a href="/login/recuperar">Recuperá la contraseña del panel</a>
       </p>
     </>
   );
