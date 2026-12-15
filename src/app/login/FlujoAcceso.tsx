@@ -27,8 +27,14 @@ const mensajeDe = (e: unknown) => (e instanceof ErrorApi ? e.message : 'No pudim
 /** Desde la app instalada se entra a Mi día (si la persona no hace visitas, esa página la lleva al panel). */
 const irA = (destino: string) => window.location.assign(destino === '/panel' && window.matchMedia('(display-mode: standalone)').matches ? '/hoy' : destino);
 
-export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
-  const [paso, setPaso] = useState<Paso>('clave');
+export type Continuar = 'cambiar-clave' | 'mfa' | 'alta-mfa';
+
+/**
+ * `continuar`: la contraseña ya se aceptó en otra pantalla (el ingreso del portal con datos del equipo)
+ * y el ingreso sigue en ese paso. Si el paso venció, el servidor responde paso_vencido y se vuelve al inicio.
+ */
+export function FlujoAcceso({ logo, marca, continuar }: { logo: string; marca: string; continuar?: Continuar }) {
+  const [paso, setPaso] = useState<Paso>(continuar === 'mfa' ? 'mfa' : continuar === 'cambiar-clave' ? 'nueva-clave' : 'clave');
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [alta, setAlta] = useState<Alta | null>(null);
@@ -39,15 +45,20 @@ export function FlujoAcceso({ logo, marca }: { logo: string; marca: string }) {
   const titulo = useRef<HTMLHeadingElement>(null);
 
   // Al cambiar de paso, el foco va al título: los lectores de pantalla anuncian el paso nuevo.
-  // En la primera carga se respeta el foco en el campo de correo.
-  const primeraCarga = useRef(true);
+  // Al cargar se respeta el foco del primer campo (correo, o el código si se llega con la contraseña ya aceptada).
+  const pasoAnterior = useRef(paso);
   useEffect(() => {
-    if (primeraCarga.current) {
-      primeraCarga.current = false;
-      return;
-    }
+    if (pasoAnterior.current === paso) return;
+    pasoAnterior.current = paso;
     titulo.current?.focus();
   }, [paso]);
+
+  useEffect(() => {
+    if (!continuar) return;
+    window.history.replaceState(null, '', '/login'); // al recargar, empieza de nuevo
+    if (continuar === 'alta-mfa') void accion(() => seguir('alta-mfa'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al llegar
+  }, []);
 
   async function accion(fn: () => Promise<void>) {
     setError(null);

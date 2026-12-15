@@ -133,8 +133,18 @@ export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?
     const f = new FormData(ev.currentTarget);
     setEmail(texto(f, 'email'));
     setReenviado(false);
+    const datos = { email: texto(f, 'email'), clave: texto(f, 'clave') };
     void accion(async () => {
-      await enviarA('/api/v1/portal/ingresar', { email: texto(f, 'email'), clave: texto(f, 'clave') });
+      try {
+        await enviarA('/api/v1/portal/ingresar', datos);
+      } catch (e) {
+        if (!(e instanceof ErrorApi && e.codigo === 'cuenta_equipo')) throw e;
+        // Una sola puerta: son los datos de alguien del equipo, así que sigue el ingreso del panel
+        // (contraseña ya aceptada) y pasa directo al código, sin volver a escribir nada.
+        const r = await enviarA<{ siguiente: string }>('/api/v1/auth/login', datos);
+        router.replace(`/login?continuar=${r.siguiente}`);
+        await new Promise(() => {}); // el botón queda en "Ingresando…" hasta que cambia la página
+      }
       router.replace('/portal/mi-cuenta');
       router.refresh();
     });

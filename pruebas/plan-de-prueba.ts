@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.12';
+const VERSION = '0.13';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -52,7 +52,7 @@ const MODULOS: Modulo[] = [
       c('ACC-05', 'Renovación de sesión y robo de refresh', 'Cualquiera', ['Renovar la sesión.', 'Reusar el refresh anterior.'], 'Reusar un refresh ya rotado revoca toda la sesión. Dos pestañas a la vez no se cortan entre sí.', 'Alta', 'auto', 'ok'),
       c('ACC-06', 'Cerrar sesión corta el acceso al instante', 'Cualquiera', ['Cerrar sesión.', 'Repetir un pedido a la API con la cookie anterior.'], '401.', 'Alta', 'auto', 'ok'),
       c('ACC-07', 'Pedidos de otro origen (CSRF)', 'Cualquiera', ['Enviar una mutación con Origin ajeno o sin Origin.'], 'Se rechaza aunque la cookie sea válida.', 'Alta', 'auto', 'ok'),
-      c('ACC-09', 'Olvidé mi contraseña (equipo)', 'Cualquier usuario', ['Ingreso › Olvidé mi contraseña.', 'Pedir el enlace con un correo del equipo y con uno que no lo es.', 'Abrir el enlace del correo y elegir una contraseña nueva.', 'Volver a abrir el mismo enlace.', 'Ingresar con la contraseña nueva.'], 'La pantalla responde lo mismo exista o no el correo. El enlace sirve una vez, vence a los 60 minutos y uno nuevo anula el anterior. Se cierran las sesiones abiertas, llega el aviso de cambio y el ingreso sigue pidiendo el segundo factor. Desde la recuperación del portal, un correo del equipo recibe el enlace del panel. En el ingreso del portal, el correo y la contraseña correctos de alguien del equipo muestran "Ir al panel"; con la contraseña mal, el mismo mensaje que cualquier correo, y cuenta como intento fallido del equipo.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en la copia de pruebas (sin correos reales) y por el usuario con su cuenta.'),
+      c('ACC-09', 'Olvidé mi contraseña (equipo)', 'Cualquier usuario', ['Ingreso › Olvidé mi contraseña.', 'Pedir el enlace con un correo del equipo y con uno que no lo es.', 'Abrir el enlace del correo y elegir una contraseña nueva.', 'Volver a abrir el mismo enlace.', 'Ingresar con la contraseña nueva.'], 'La pantalla responde lo mismo exista o no el correo. El enlace sirve una vez, vence a los 60 minutos y uno nuevo anula el anterior. Se cierran las sesiones abiertas, llega el aviso de cambio y el ingreso sigue pidiendo el segundo factor. Desde la recuperación del portal, un correo del equipo recibe el enlace del panel. En el ingreso del portal (botón Ingresar del sitio), el correo y la contraseña correctos de alguien del equipo pasan directo al código del panel (o a configurarlo), sin volver a escribirlos y con el cursor en el código; con la contraseña mal, el mismo mensaje que cualquier correo, y cuenta como intento fallido del equipo.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en la copia de pruebas (sin correos reales) y por el usuario con su cuenta.'),
       c('ACC-08', 'Matriz de permisos de todas las rutas', 'Todos los roles', ['La prueba descubre cada ruta de /api/v1 y la llama sin sesión, con token falso y con cada rol.'], 'Ninguna ruta privada responde sin sesión; cada una exige su permiso.', 'Alta', 'auto', 'ok'),
       c('ACC-09', 'Los cambios de rol rigen en el próximo pedido', 'Admin', ['Quitarle un permiso a un rol con una sesión abierta.', 'Repetir la acción con esa persona.'], '403 sin volver a iniciar sesión.', 'Media', 'auto', 'ok'),
     ],
@@ -284,6 +284,7 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-36', caso: 'OPS-05', descripcion: 'Gmail mostraba el logo de los correos como adjunto (logo.png) en la bandeja de entrada.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-37', caso: 'ACC-09', descripcion: 'El panel del equipo no tenía recuperación de contraseña por correo: solo un administrador podía darla, y desde el portal el pedido no llegaba a ningún lado.', severidad: 'Alta', estado: 'Corregido' },
   { id: 'D-38', caso: 'ACC-09', descripcion: 'Con el usuario del equipo en el ingreso del portal solo aparecía "Correo o contraseña incorrectos", sin indicar que el equipo entra por el panel.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-39', caso: 'ACC-09', descripcion: 'Entrar al panel desde el sitio público llevaba demasiados pasos: aviso, enlace al panel y volver a escribir correo y contraseña. Ahora una sola puerta: con datos del equipo pasa directo al código.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———
