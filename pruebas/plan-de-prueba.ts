@@ -88,7 +88,7 @@ const MODULOS: Modulo[] = [
       c('OPS-02', 'Reintentos con espera creciente', 'Sistema', ['Forzar un error transitorio en un trabajo.'], 'Se reintenta con espera creciente; un error definitivo falla de una.', 'Media', 'auto', 'ok'),
       c('OPS-03', 'Respaldo y restauración', 'Técnico', ['pnpm respaldar.', 'pnpm restaurar <archivo> --base inmora_restaurada.'], 'La base y los archivos quedan idénticos; sin la clave no se abre.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026: 132 tablas y los archivos, idénticos. Los correos locales no entran en el respaldo.'),
       c('OPS-04', 'Correo saliente (SMTP)', 'Administrador', ['Integraciones › Correo saliente: cargar servidor, puerto, usuario, contraseña y remitente.', 'Guardar sin remitente.', 'Guardar completo y tocar "Probar conexión".', 'Volver a guardar sin escribir la contraseña.'], 'Sin remitente avisa en el campo. La contraseña se guarda cifrada, nunca vuelve al navegador y se conserva si se deja vacía. Probar conexión informa el resultado en palabras claras; un agente no ve la sección.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en la copia con un servidor ficticio (escritorio y 375 px). En inmora_dev quedó la cuenta de Hostinger del CRM VectixIA; la conexión real con Hostinger dio "Conexión y autenticación correctas".'),
-      c('OPS-05', 'Correo de prueba', 'Administrador', ['Integraciones › Correo saliente › Mandar correo de prueba.', 'Elegir la dirección y mandar.'], 'Llega un correo con la marca aplicada; si falla, se muestra el motivo y el estado pasa a "Con error".', 'Media', 'ambas', 'pendiente', 'El error se verificó con un servidor ficticio. Falta el envío real: lo hace el usuario desde su panel.'),
+      c('OPS-05', 'Correo de prueba', 'Administrador', ['Integraciones › Correo saliente › Mandar correo de prueba.', 'Elegir la dirección y mandar.'], 'Llega un correo con la marca aplicada; si falla, se muestra el motivo y el estado pasa a "Con error".', 'Media', 'ambas', 'ok', 'Verificado el 14/12/2026: el correo real llegó a Gmail por Hostinger con la marca aplicada; el error, con un servidor ficticio.'),
     ],
   },
   {
@@ -280,6 +280,7 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-33', caso: 'POR-01', descripcion: 'El pin redondeaba los precios bajos: un alquiler de USD 1.800 decía "USD 2k".', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-34', caso: 'POR-01', descripcion: 'El botón "Buscar en esta zona" seguía a la vista después de buscar.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-35', caso: 'POR-04', descripcion: 'El ingreso y la recuperación del portal no indicaban que el equipo entra por otro lado: con su usuario, "no existe" y el correo de recuperación nunca llega.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-36', caso: 'OPS-05', descripcion: 'Gmail mostraba el logo de los correos como adjunto (logo.png) en la bandeja de entrada.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

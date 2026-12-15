@@ -14,7 +14,8 @@ import { rutaSegura } from './archivos';
 export interface CorreoArmado {
   html: string;
   texto: string;
-  adjuntos: { filename: string; content: Buffer; contentType: string; cid: string }[];
+  /** Imágenes en línea (cid). Sin nombre de archivo: con nombre, Gmail las lista como adjuntos. */
+  adjuntos: { filename: false; contentDisposition: 'inline'; content: Buffer; contentType: string; cid: string }[];
 }
 
 const CID_LOGO = 'logo@inmora';
@@ -46,7 +47,7 @@ export async function correoConMarca(t: Tema, d: { mensaje: string; boton?: { te
     const alto = 40;
     const ancho = Math.min(240, Math.round((medidas.ancho / medidas.alto) * alto));
     const altoReal = Math.round((medidas.alto / medidas.ancho) * ancho);
-    adjuntos.push({ filename: `logo.${medidas.formato}`, content: contenido, contentType: medidas.formato === 'png' ? 'image/png' : 'image/jpeg', cid: CID_LOGO });
+    adjuntos.push({ filename: false, contentDisposition: 'inline', content: contenido, contentType: medidas.formato === 'png' ? 'image/png' : 'image/jpeg', cid: CID_LOGO });
     logo = `<img src="cid:${CID_LOGO}" width="${ancho}" height="${altoReal}" alt="${escapar(t.nombreComercial)}" style="display:block;border:0;height:${altoReal}px;width:${ancho}px">`;
   }
   const boton = d.boton
