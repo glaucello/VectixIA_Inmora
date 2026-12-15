@@ -3,11 +3,12 @@ import { config } from '../config';
 import { enTransaccion, pool } from '../db';
 import * as auditoria from '../repos/auditoria';
 import * as repo from '../repos/portal';
+import * as usuarios from '../repos/usuarios';
 import type { Ejecutor } from '../repos/tipos';
 import { hashToken, nuevoTokenOpaco } from '../seguridad/azar';
 import { DIAS_SESION_PORTAL } from '../seguridad/cookies';
 import { hashearClave, obtenerHashSenuelo, verificarClave } from '../seguridad/password';
-import type { Contexto } from './auth';
+import { MAX_INTENTOS as MAX_INTENTOS_EQUIPO, MINUTOS_BLOQUEO as MINUTOS_BLOQUEO_EQUIPO, type Contexto } from './auth';
 import { encolarCorreo } from './correo';
 import { ErrorApp } from './errores';
 import { pedirRecuperacionEquipo } from './recuperar-clave';
@@ -128,11 +129,30 @@ export async function verificarEmail(token: string, ctx: Contexto): Promise<stri
   });
 }
 
+/**
+ * Alguien del equipo que entra por el portal con su usuario del panel: con la contraseña correcta se
+ * le indica que ingrese por el panel (no revela nada a quien no la sabe). Con la incorrecta cuenta
+ * como intento fallido del usuario del equipo, para que el portal no sirva para probar contraseñas
+ * sin bloqueo. Sin usuario del equipo, el mismo tiempo que con una cuenta real.
+ */
+async function credencialesDelEquipo(ex: Ejecutor, email: string, clave: string): Promise<void> {
+  const u = await usuarios.buscarPorEmail(ex, email);
+  const bloqueado = !!u?.bloqueado_hasta && u.bloqueado_hasta.getTime() > Date.now();
+  if (!u || !u.activo || u.es_soporte || bloqueado) {
+    await verificarClave(await obtenerHashSenuelo(), clave);
+    return;
+  }
+  if (await verificarClave(u.password_hash, clave)) {
+    throw new ErrorApp(409, 'cuenta_equipo', 'Ese correo y esa contraseña son de tu usuario del equipo de la inmobiliaria. El equipo ingresa por el panel.');
+  }
+  await usuarios.registrarFallo(ex, u.id, MAX_INTENTOS_EQUIPO, MINUTOS_BLOQUEO_EQUIPO);
+}
+
 export async function ingresar(emailIngresado: string, clave: string, ctx: Contexto): Promise<string> {
   const db = pool();
   const c = await repo.cuentaPorEmail(db, normalizarEmail(emailIngresado));
   if (!c || !c.password_hash || !c.activa || c.eliminado_en) {
-    await verificarClave(await obtenerHashSenuelo(), clave); // mismo tiempo que con una cuenta real
+    await credencialesDelEquipo(db, normalizarEmail(emailIngresado), clave);
     throw credencialesMal();
   }
   if (c.bloqueada_hasta && c.bloqueada_hasta.getTime() > Date.now()) {

@@ -153,6 +153,14 @@ export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?
       {error && (
         <Aviso>
           {error.mensaje}
+          {error.codigo === 'cuenta_equipo' && (
+            <>
+              {' '}
+              <a className="enlace" href="/login">
+                Ir al panel
+              </a>
+            </>
+          )}
           {error.codigo === 'email_sin_verificar' && (
             <>
               {' '}

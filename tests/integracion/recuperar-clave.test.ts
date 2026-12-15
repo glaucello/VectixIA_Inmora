@@ -4,6 +4,7 @@ import * as login from '@/app/api/v1/auth/login/route';
 import * as mfa from '@/app/api/v1/auth/mfa/route';
 import * as confirmarRuta from '@/app/api/v1/auth/recuperar/confirmar/route';
 import * as recuperarRuta from '@/app/api/v1/auth/recuperar/route';
+import * as ingresarPortal from '@/app/api/v1/portal/ingresar/route';
 import * as recuperarPortal from '@/app/api/v1/portal/recuperar/route';
 import { codigoTotp, consulta, Navegador, sesionCon } from './ayudas';
 
@@ -101,5 +102,20 @@ describe('recuperar la contraseña del panel', () => {
     const r = await pedir(recuperarPortal.POST, '/api/v1/portal/recuperar', { email: otro.email });
     expect(r.estado).toBe(202);
     expect((await correosPara(otro.email)).map((c) => c.plantilla)).toEqual(['equipo.recuperar_clave']);
+  });
+
+  it('en el ingreso del portal, el usuario del equipo con su contraseña correcta recibe el aviso de ir al panel', async () => {
+    const otro = await sesionCon('agente');
+    const bien = await pedir(ingresarPortal.POST, '/api/v1/portal/ingresar', { email: otro.email, clave: otro.clave });
+    expect([bien.estado, bien.datos.error.codigo]).toEqual([409, 'cuenta_equipo']);
+    // Con la contraseña mal, lo mismo que cualquier correo inexistente, y cuenta como intento fallido del equipo.
+    const mal = await pedir(ingresarPortal.POST, '/api/v1/portal/ingresar', { email: otro.email, clave: 'no-es-la-clave' });
+    const nadie = await pedir(ingresarPortal.POST, '/api/v1/portal/ingresar', { email: 'nadie-del-equipo@ejemplo.com', clave: 'no-es-la-clave' });
+    expect([mal.estado, mal.datos.error.codigo]).toEqual([nadie.estado, nadie.datos.error.codigo]);
+    const [f] = await consulta<{ intentos_fallidos: number }>('SELECT intentos_fallidos FROM usuarios WHERE id = ?', [otro.id]);
+    expect(Number(f!.intentos_fallidos)).toBe(1);
+    // Bloqueado, el portal no dice nada distinto aunque la contraseña sea correcta.
+    await consulta('UPDATE usuarios SET bloqueado_hasta = UTC_TIMESTAMP(3) + INTERVAL 10 MINUTE WHERE id = ?', [otro.id]);
+    expect((await pedir(ingresarPortal.POST, '/api/v1/portal/ingresar', { email: otro.email, clave: otro.clave })).datos.error.codigo).toBe('credenciales');
   });
 });
