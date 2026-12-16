@@ -438,3 +438,19 @@ export async function agentes(ex: Ejecutor): Promise<{ id: number; nombre: strin
 export async function esAgente(ex: Ejecutor, id: number): Promise<boolean> {
   return (await agentes(ex)).some((a) => a.id === id);
 }
+
+/** Titulares de una propiedad copiados a otra (al duplicarla). */
+export async function copiarTitulares(ex: Ejecutor, desde: number, hacia: number): Promise<void> {
+  await ejecutar(ex, 'INSERT INTO propiedad_titulares (propiedad_id, persona_id, porcentaje, principal) SELECT ?, persona_id, porcentaje, principal FROM propiedad_titulares WHERE propiedad_id = ?', [hacia, desde]);
+}
+
+export async function fijarResponsable(ex: Ejecutor, id: number, responsableId: number | null): Promise<void> {
+  await ejecutar(ex, 'UPDATE propiedades SET responsable_id = ? WHERE id = ?', [responsableId, id]);
+}
+
+/** Código de cada propiedad (para informar el resultado de una acción masiva). */
+export async function codigos(ex: Ejecutor, ids: number[]): Promise<Map<number, string>> {
+  if (!ids.length) return new Map();
+  const r = await filas<{ id: number; codigo: string }>(ex, `SELECT id, codigo FROM propiedades WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
+  return new Map(r.map((x) => [x.id, x.codigo]));
+}

@@ -1,19 +1,24 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AutorizacionesPropiedad } from '@/components/propiedades/AutorizacionesPropiedad';
 import { CambiarEstado } from '@/components/propiedades/CambiarEstado';
+import { DuplicarPropiedad } from '@/components/propiedades/DuplicarPropiedad';
 import { EstadoPropiedad } from '@/components/propiedades/EstadoPropiedad';
 import { FormPropiedad } from '@/components/propiedades/FormPropiedad';
 import { FotosPropiedad } from '@/components/propiedades/FotosPropiedad';
 import { LlavesPropiedad } from '@/components/propiedades/LlavesPropiedad';
 import { PuntoPropiedad } from '@/components/propiedades/PuntoPropiedad';
+import { TitularesPropiedad } from '@/components/propiedades/TitularesPropiedad';
 import { direccionTexto, NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
+import { deLaPropiedad as autorizacionesDe } from '@/server/servicios/autorizaciones';
 import { ErrorApp } from '@/server/servicios/errores';
 import { deLaPropiedad as llavesDe } from '@/server/servicios/llaves';
 import { leer } from '@/server/servicios/maestros';
 import { listar as mediosDe } from '@/server/servicios/medios';
-import { alcanceDe } from '@/server/servicios/permisos';
+import { alcanceDe, tienePermiso } from '@/server/servicios/permisos';
 import { claveMapa, ficha as fichaPublica } from '@/server/servicios/portal-busqueda';
 import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
+import { deLaPropiedad as titularesDe } from '@/server/servicios/titulares';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 
 export const metadata = { title: 'Propiedad' };
@@ -21,7 +26,7 @@ export const metadata = { title: 'Propiedad' };
 const cuando = (iso: string) => new Date(iso).toLocaleString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 // Ficha de la propiedad en el backoffice: estado, datos editables e historial.
-export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ creada?: string }> }) {
+export default async function Pagina({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ creada?: string; copia?: string }> }) {
   const u = await requerirSesionPagina('propiedades.ver');
   const { id } = await params;
   if (!/^\d{1,15}$/.test(id)) notFound();
@@ -32,7 +37,15 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     if (e instanceof ErrorApp && e.estado === 404) notFound();
     throw e;
   }
-  const [maestros, equipo, { creada }, medios, llaves] = await Promise.all([leer(), agentes(u), searchParams, mediosDe(u, Number(id)), llavesDe(u, Number(id))]);
+  const [maestros, equipo, { creada, copia }, medios, llaves, titulares, autorizaciones] = await Promise.all([
+    leer(),
+    agentes(u),
+    searchParams,
+    mediosDe(u, Number(id)),
+    llavesDe(u, Number(id)),
+    titularesDe(u, Number(id)),
+    autorizacionesDe(u, Number(id)),
+  ]);
   const x = d.propiedad;
   // El PDF sale de la ficha del portal: existe solo si está publicada.
   const publicada = (await fichaPublica(x.codigo)) !== null;
@@ -60,9 +73,16 @@ export default async function Pagina({ params, searchParams }: { params: Promise
               Ficha en PDF
             </a>
           )}
+          {tienePermiso(u, 'propiedades.crear') && <DuplicarPropiedad id={x.id} codigo={x.codigo} />}
           {d.puede.editar && <CambiarEstado id={x.id} estado={x.estado} puedePublicar={d.puede.publicar} puedeBaja={d.puede.baja} motivosBaja={maestros.motivos.filter((m) => m.tipo === 'baja_propiedad' && m.activo)} />}
         </div>
       </div>
+
+      {copia && x.estado === 'borrador' && (
+        <div className="aviso-ok" role="status">
+          Propiedad {x.codigo} creada como copia de {copia.slice(0, 20)}, en borrador. Cambiá lo que sea distinto y cargá sus fotos.
+        </div>
+      )}
 
       {creada && x.estado === 'borrador' && (
         <div className="aviso-ok" role="status">
@@ -95,6 +115,21 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             direccion={direccionTexto({ ...x, piso: null, depto: null })}
             clave={claveMapa()}
             puedeEditar={d.puede.editar}
+          />
+          <TitularesPropiedad
+            propiedadId={x.id}
+            titulares={titulares.titulares}
+            puedeEditar={titulares.puedeEditar}
+            puedeVerPersonas={tienePermiso(u, 'personas.ver')}
+            puedeCrearPersonas={tienePermiso(u, 'personas.editar')}
+          />
+          <AutorizacionesPropiedad
+            propiedadId={x.id}
+            autorizaciones={autorizaciones.autorizaciones}
+            puedeEditar={autorizaciones.puedeEditar}
+            puedeDocumentos={autorizaciones.puedeDocumentos}
+            hoy={autorizaciones.hoy}
+            operaciones={x.operaciones.map((o) => o.operacion)}
           />
           <LlavesPropiedad propiedadId={x.id} llaves={llaves.llaves} puedeGestionar={llaves.puedeGestionar} equipo={equipo} />
           <section className="card" aria-labelledby="h-estados">

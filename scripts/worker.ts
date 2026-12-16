@@ -1,5 +1,5 @@
 // pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, PDF y matching), avisa
-// las llaves que no volvieron a tiempo, vigila el plazo de primera respuesta de las consultas (SLA) y
+// las llaves que no volvieron a tiempo y las autorizaciones por vencer, vigila el plazo de primera respuesta de las consultas (SLA) y
 // recuerda las visitas al interesado.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
@@ -16,6 +16,7 @@ async function main() {
   const { MANEJADORES } = await import('../src/server/servicios/manejadores');
   const { programarMep } = await import('../src/server/servicios/cotizaciones');
   const { avisarVencidas } = await import('../src/server/servicios/llaves');
+  const { avisarVencimientos } = await import('../src/server/servicios/autorizaciones');
   const { vigilarSla } = await import('../src/server/servicios/crm');
   const { recordarVisitas } = await import('../src/server/servicios/visitas');
   const { limpiarIdempotencia } = await import('../src/server/repos/entrada');
@@ -49,6 +50,9 @@ async function main() {
         // Llaves que no volvieron en el plazo: un aviso por retiro (la marca en la base evita repetirlo).
         const llaves = await avisarVencidas();
         if (llaves) console.log(`[worker] ${llaves} aviso(s) de llave vencida`);
+        // Autorizaciones: aviso a 30, 15 y 5 días del vencimiento y, al pasar la fecha, vencida.
+        const autorizaciones = await avisarVencimientos();
+        if (autorizaciones) console.log(`[worker] ${autorizaciones} aviso(s) de autorización`);
         // Consultas sin primer contacto pasado el plazo: tarea y aviso (una vez por oportunidad).
         const sla = await vigilarSla();
         if (sla) console.log(`[worker] ${sla} consulta(s) con el plazo de primera respuesta vencido`);

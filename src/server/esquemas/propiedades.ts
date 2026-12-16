@@ -9,6 +9,7 @@ import {
   OPERACIONES,
   ORIENTACIONES,
   PERIODOS,
+  POR_PAGINA,
   UBICACIONES_PUBLICAS,
 } from '@/dominio/propiedades';
 
@@ -121,3 +122,11 @@ export const FiltrosPropiedades = z.object({
   agente: z.coerce.number().int().positive().optional(),
   pagina: z.coerce.number().int().min(1).max(10_000).optional(),
 });
+
+export const AccionMasiva = z.object({
+  ids: z.array(id).min(1, 'Elegí al menos una propiedad.').max(POR_PAGINA, `Como máximo ${POR_PAGINA} propiedades por vez.`),
+  cambio: z.discriminatedUnion('accion', [
+    z.object({ accion: z.literal('estado'), estado: z.enum(ESTADOS_PROPIEDAD), motivoId: id.nullable().default(null), comentario: texto(L.comentario) }).strict(),
+    z.object({ accion: z.literal('responsable'), responsableId: id.nullable() }).strict(),
+  ]),
+}).strict();

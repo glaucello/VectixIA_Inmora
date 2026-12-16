@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ESTADOS_PROPIEDAD, NOMBRE_ESTADO, NOMBRE_OPERACION, OPERACIONES, POR_PAGINA, precioTexto, type FilaPropiedad, type FiltrosPropiedades } from '@/dominio/propiedades';
-import { EstadoPropiedad } from './EstadoPropiedad';
+import { ESTADOS_PROPIEDAD, NOMBRE_ESTADO, NOMBRE_OPERACION, OPERACIONES, POR_PAGINA, type FilaPropiedad, type FiltrosPropiedades } from '@/dominio/propiedades';
+import { TablaPropiedades } from './TablaPropiedades';
 
 interface Props {
   filas: FilaPropiedad[];
@@ -10,12 +10,12 @@ interface Props {
   puedeCrear: boolean;
   puedeImportar: boolean;
   puedeLlaves: boolean;
+  /** Con permiso de edición: datos para las acciones masivas. */
+  masivo: Parameters<typeof TablaPropiedades>[0]['masivo'];
 }
 
-const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
-
 /** Listado de la cartera. Los filtros son un formulario GET: la dirección se puede guardar o compartir. */
-export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImportar, puedeLlaves }: Props) {
+export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImportar, puedeLlaves, masivo }: Props) {
   const pagina = filtros.pagina ?? 1;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const conPagina = (n: number) => {
@@ -114,43 +114,7 @@ export function Listado({ filas, total, filtros, agentes, puedeCrear, puedeImpor
             )}
           </div>
         ) : (
-          <div className="tw">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Propiedad</th>
-                  <th scope="col">Operación y precio</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Captador</th>
-                  <th scope="col">Actualizada</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((x) => (
-                  <tr key={x.id}>
-                    <td>
-                      <Link href={`/propiedades/${x.id}`} className="persona">
-                        <b>{x.codigo}</b> · {x.titulo}
-                      </Link>
-                      <div className="note">{[x.direccion, x.ubicacion].filter(Boolean).join(' · ')}</div>
-                    </td>
-                    <td>
-                      {x.operaciones.map((o) => (
-                        <div key={o.operacion}>
-                          <span className="note">{NOMBRE_OPERACION[o.operacion]}:</span> <b style={{ whiteSpace: 'nowrap' }}>{precioTexto(o)}</b>
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      <EstadoPropiedad estado={x.estado} />
-                    </td>
-                    <td>{x.captador ?? <span className="note">Sin captador</span>}</td>
-                    <td className="note">{fecha(x.actualizadoEn)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TablaPropiedades filas={filas} masivo={masivo} />
         )}
         {paginas > 1 && (
           <nav className="paginas" aria-label="Páginas">

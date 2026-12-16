@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.13';
+const VERSION = '0.14';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -115,6 +115,11 @@ const MODULOS: Modulo[] = [
       c('INV-03', 'Publicar y dar de baja', 'Admin / Agente', ['Intentar publicar como agente.', 'Publicar como admin.', 'Dar de baja sin motivo.'], 'El agente no puede publicar; la baja exige motivo; todo queda en el historial.', 'Alta', 'auto', 'ok'),
       c('INV-04', 'Cambio de precio con historial', 'Gerencia', ['Cambiar el precio de venta.'], 'Exige permiso; el historial muestra valor anterior, nuevo y quién.', 'Media', 'auto', 'ok'),
       c('INV-05', 'Ubicación pública aproximada', 'Agente', ['Propiedad › Punto en el mapa › Marcar el punto: mover el mapa o pegar las coordenadas de Google Maps.', 'Ver la propiedad en el portal.'], 'El portal muestra un área aproximada, nunca la dirección.', 'Alta', 'ambas', 'ok', 'Verificado el 14/12/2026 en escritorio y a 375 px: pegando coordenadas y marcando en el mapa de MapTiler.'),
+      c('INV-06', 'Duplicar una propiedad', 'Agente / Admin', ['Ficha › Duplicar › Duplicar.'], 'Se crea otra propiedad en borrador con código nuevo, los mismos datos, precio, punto del mapa y titulares, sin fotos, llaves ni autorizaciones. El agente queda como captador de la copia y no puede duplicar lo ajeno.', 'Media', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
+      c('INV-07', 'Titulares de la propiedad', 'Agente', ['Ficha › Titulares › + Titular: buscar en el CRM o cargar una persona nueva, con porcentaje.', 'Sumar un segundo titular y elegirlo como principal.', 'Quitar al principal.'], 'El primero queda principal y siempre hay uno; los porcentajes no pasan de 100 y la persona no se repite. No se pueden sumar personas que el usuario no ve.', 'Alta', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
+      c('INV-08', 'Autorizaciones con vencimiento', 'Agente', ['Ficha › Autorizaciones › + Autorización: operación, exclusiva, fechas y honorarios.', 'Subir el PDF firmado y abrirlo.', 'Renovar, corregir y revocar.'], 'No se cargan dos vigentes superpuestas para la misma operación. Renovar crea la siguiente desde el día posterior. El PDF solo acepta PDF y lo ve quien tiene documentación privada (administración no).', 'Alta', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
+      c('INV-09', 'Aviso de autorización por vencer', 'Sistema', ['Dejar el worker andando con una autorización que vence en menos de 30 días.'], 'Avisa en la campana al captador y al responsable una vez por tramo (30, 15 y 5 días) y crea la tarea "Renovar la autorización" en el primer aviso. Al pasar la fecha la marca vencida y avisa.', 'Alta', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
+      c('INV-10', 'Acciones masivas en el listado', 'Admin / Agente', ['Propiedades › elegir varias con las casillas.', 'Cambiar estado o asignar responsable.'], 'Cada propiedad se procesa con sus reglas y permisos: las que no pueden cambiar se informan con el motivo y quedan elegidas; las demás se cambian. Hasta 50 por vez.', 'Media', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
     ],
   },
   {
@@ -285,6 +290,8 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-37', caso: 'ACC-09', descripcion: 'El panel del equipo no tenía recuperación de contraseña por correo: solo un administrador podía darla, y desde el portal el pedido no llegaba a ningún lado.', severidad: 'Alta', estado: 'Corregido' },
   { id: 'D-38', caso: 'ACC-09', descripcion: 'Con el usuario del equipo en el ingreso del portal solo aparecía "Correo o contraseña incorrectos", sin indicar que el equipo entra por el panel.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-39', caso: 'ACC-09', descripcion: 'Entrar al panel desde el sitio público llevaba demasiados pasos: aviso, enlace al panel y volver a escribir correo y contraseña. Ahora una sola puerta: con datos del equipo pasa directo al código.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-40', caso: 'INV-10', descripcion: 'En el listado, las filas elegidas se dibujaban como tarjetas sueltas: la clase "elegida" ya existía con otro estilo. Se renombró a "fila-elegida".', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-41', caso: 'INV-08', descripcion: 'La ruta del PDF de la autorización declaraba "ver propiedades" y el servicio pedía "documentación privada"; lo detectó la matriz de permisos. La ruta pide ahora propiedades.documentos.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———

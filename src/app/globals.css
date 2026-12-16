@@ -451,11 +451,16 @@ dialog.dlg.ancho { width: min(820px, calc(100vw - 32px)); }
 .foto-acciones { display: flex; flex-wrap: wrap; gap: 4px; }
 .foto-acciones .btn.sm { min-height: 32px; padding: 0 8px; font-size: 12px; }
 progress { width: 100%; height: 8px; accent-color: var(--cian); }
-.llaves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.llaves > li { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--borde-suave); }
-.llaves > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.llaves, .titulares { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.llaves > li, .titulares > li { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--borde-suave); }
+.llaves > li:last-child, .titulares > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.barra-masiva { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; border: 2px solid var(--azul); border-radius: var(--radio-md); background: var(--blanco); position: sticky; top: 8px; z-index: 3; }
+.col-check { width: 44px; text-align: center; }
+.col-check input { width: 20px; height: 20px; cursor: pointer; }
+tr.fila-elegida td { background: var(--gris-claro); }
+.aviso ul, .aviso-ok ul { margin: 6px 0 0; padding-left: 18px; }
 .llave-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.llaves .acciones { flex-wrap: wrap; }
+.llaves .acciones, .titulares .acciones { flex-wrap: wrap; }
 button.enlace { align-self: flex-start; background: none; border: 0; padding: 4px 0; min-height: 32px; color: var(--azul); text-decoration: underline; font: inherit; font-size: 13px; cursor: pointer; }
 .opciones-quien { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .opciones-quien legend { font-size: 13px; font-weight: 600; color: var(--azul); margin-bottom: 4px; }
