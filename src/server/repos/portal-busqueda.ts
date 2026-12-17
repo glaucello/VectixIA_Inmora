@@ -95,6 +95,18 @@ function condiciones(f: FiltrosPortal): { where: string; params: unknown[]; opWh
 
 const DESDE = `FROM propiedades p JOIN tipos_propiedad t ON t.id = p.tipo_propiedad_id JOIN ubicaciones u ON u.id = p.ubicacion_id`;
 
+/** FROM y WHERE de la búsqueda pública (alias p), para las alertas de la cuenta del buscador. */
+export function sqlBusqueda(f: FiltrosPortal): { desde: string; where: string; params: unknown[] } {
+  const c = condiciones(f);
+  return { desde: DESDE, where: c.where, params: c.params };
+}
+
+/** Cuántas publicadas cumplen los filtros. */
+export async function contar(ex: Ejecutor, f: FiltrosPortal): Promise<number> {
+  const c = condiciones(f);
+  return Number((await fila<{ n: number }>(ex, `SELECT COUNT(*) AS n ${DESDE} WHERE ${c.where}`, c.params))?.n ?? 0);
+}
+
 interface FilaTarjeta {
   id: number;
   codigo: string;

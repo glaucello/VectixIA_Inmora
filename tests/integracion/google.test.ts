@@ -96,7 +96,7 @@ describe('protocolo', () => {
 
   it('solo acepta destinos internos', () => {
     expect(destinoSeguro('/propiedad/p-1')).toBe('/propiedad/p-1');
-    for (const malo of ['https://evil.test', '//evil.test', '/\\evil.test', '/api/v1/portal/salir', null]) expect(destinoSeguro(malo)).toBe('/portal/mi-cuenta');
+    for (const malo of ['https://evil.test', '//evil.test', '/\\evil.test', '/api/v1/portal/salir', null]) expect(destinoSeguro(malo)).toBe('/mi-cuenta');
   });
 });
 

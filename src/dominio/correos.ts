@@ -82,6 +82,13 @@ export const PLANTILLAS = {
     boton: { texto: 'Ver las propiedades', url: '{{enlace}}' },
     variables: ['nombre', 'agente', 'cantidad', 'mensaje', 'enlace'],
   },
+  'portal.alerta': {
+    asunto: '{{cantidad}} para tu búsqueda en {{marca}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\nHay {{cantidad}} para tu alerta "{{alerta}}":\n\n{{lista}}\n\nMirá las fotos y todos los datos con el botón de abajo.\n\nRecibís este correo porque creaste esta alerta en tu cuenta. Para dejar de recibirla, entrá acá: {{baja}}',
+    boton: { texto: 'Ver las propiedades', url: '{{enlace}}' },
+    variables: ['nombre', 'cantidad', 'alerta', 'lista', 'enlace', 'baja'],
+  },
   'sistema.prueba': {
     asunto: 'Correo de prueba de {{marca}}',
     cuerpo: 'Hola:\n\nEste es un correo de prueba. Si lo estás leyendo, el envío de correos de {{marca}} funciona.',

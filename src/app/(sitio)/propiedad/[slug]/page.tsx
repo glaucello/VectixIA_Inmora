@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
+import { BotonFavorito } from '@/components/portal/BotonFavorito';
 import { ContactoFicha } from '@/components/portal/ContactoFicha';
 import { FormularioConsulta } from '@/components/portal/FormularioConsulta';
 import { Galeria } from '@/components/portal/Galeria';
@@ -203,6 +204,7 @@ export default async function FichaPublica({ params }: Props) {
             </div>
           ))}
           {expensas && <div className="note">{expensas}</div>}
+          <BotonFavorito id={f.id} titulo={f.titulo} conTexto />
           <ContactoFicha propiedadId={f.id} whatsapp={whatsapp} telefono={datos.telefono} email={datos.email} asunto={`Consulta por ${f.codigo}: ${f.titulo}`} />
           <a className="btn pdf" href={`/api/v1/portal/propiedades/${f.codigo}/pdf`} target="_blank" rel="noopener nofollow">
             Ver la ficha en PDF

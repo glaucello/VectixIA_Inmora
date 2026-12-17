@@ -148,3 +148,7 @@ export const IconoCamara = (p: P) => <Trazo {...p} d="M4 7h3l2-3h6l2 3h3v13H4zM1
 export const IconoRuta = (p: P) => <Trazo {...p} d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />;
 export const IconoTelefono = (p: P) => <Trazo {...p} d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" />;
 export const IconoChat = (p: P) => <Trazo {...p} d="M4 20l1.3-4A8 8 0 1 1 8.5 19z" />;
+
+// ---------- Cuenta del buscador (portal) ----------
+export const IconoCorazon = (p: P) => <Trazo {...p} d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />;
+export const IconoCampana = (p: P) => <Trazo {...p} d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />;

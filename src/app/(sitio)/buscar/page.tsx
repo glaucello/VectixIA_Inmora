@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Busqueda } from '@/components/portal/Busqueda';
 import { aQuery, filtrosDeQuery } from '@/dominio/portal-busqueda';
 import { NOMBRE_OPERACION } from '@/dominio/propiedades';
+import { describir } from '@/server/servicios/cuenta-buscador';
 import { buscar, claveMapa, nombreUbicacion, opcionesFiltros } from '@/server/servicios/portal-busqueda';
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -24,7 +25,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function Buscar({ searchParams }: Props) {
   const { f, lugar, titulo } = await tituloDe(searchParams);
-  const [r, opciones] = await Promise.all([buscar(f), opcionesFiltros()]);
+  const [r, opciones, descripcion] = await Promise.all([buscar(f), opcionesFiltros(), describir(f)]);
   return (
     <div className="pagina-busqueda">
       <h1>{titulo}</h1>
@@ -38,6 +39,7 @@ export default async function Buscar({ searchParams }: Props) {
         tipos={opciones.tipos}
         amenities={opciones.amenities}
         claveMapa={claveMapa()}
+        descripcion={descripcion}
       />
     </div>
   );

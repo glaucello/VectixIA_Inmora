@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { aQuery, filtrosExtra, NOMBRE_ORDEN, ORDENES, type FiltrosPortal, type Orden, type TarjetaPortal, type Zona } from '@/dominio/portal-busqueda';
 import { NOMBRE_OPERACION, OPERACIONES, type Operacion } from '@/dominio/propiedades';
 import { CampoUbicacion, type UbicacionElegida } from './CampoUbicacion';
+import { CrearAlerta } from './CrearAlerta';
 import { MapaPortal } from './MapaPortal';
 import { Tarjeta } from './Tarjeta';
 
@@ -19,6 +20,8 @@ interface Props {
   tipos: { slug: string; nombre: string }[];
   amenities: { clave: string; nombre: string }[];
   claveMapa: string | null;
+  /** La búsqueda en palabras (para la alerta). */
+  descripcion: string;
 }
 
 const num = (v: FormDataEntryValue | null) => {
@@ -27,7 +30,7 @@ const num = (v: FormDataEntryValue | null) => {
 };
 const MINIMOS = [1, 2, 3, 4, 5];
 
-export function Busqueda({ filtros, ubicacion, tarjetas, total, pagina, paginas, tipos, amenities, claveMapa }: Props) {
+export function Busqueda({ filtros, ubicacion, tarjetas, total, pagina, paginas, tipos, amenities, claveMapa, descripcion }: Props) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [ubic, setUbic] = useState<UbicacionElegida | null>(ubicacion);
@@ -39,6 +42,21 @@ export function Busqueda({ filtros, ubicacion, tarjetas, total, pagina, paginas,
   const extra = filtrosExtra(filtros);
   const op = filtros.operacion;
   const monedaPorDefecto = !op || op === 'venta' ? 'USD' : 'ARS';
+  const { pagina: _pa, orden: _or, ...criterios } = filtros;
+  const consultaAlerta = aQuery(criterios);
+
+  // Demanda sin oferta: la búsqueda que no encontró nada se informa una vez por sesión (sin datos personales).
+  useEffect(() => {
+    if (total > 0 || !consultaAlerta) return;
+    const clave = `sin-resultado:${consultaAlerta}`;
+    try {
+      if (sessionStorage.getItem(clave)) return;
+      sessionStorage.setItem(clave, '1');
+    } catch {
+      // Sin sessionStorage (modo privado estricto): se informa igual; el servidor no la repite en el día.
+    }
+    void fetch('/api/v1/portal/sin-resultado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consulta: consultaAlerta }) }).catch(() => {});
+  }, [total, consultaAlerta]);
 
   function aplicar(form: HTMLFormElement) {
     const d = new FormData(form);
@@ -189,6 +207,7 @@ export function Busqueda({ filtros, ubicacion, tarjetas, total, pagina, paginas,
           )}
         </p>
         <div className="row">
+          {total > 0 && <CrearAlerta consulta={consultaAlerta} descripcion={descripcion} />}
           <label className="sl en-linea">
             Ordenar por
             <select value={filtros.orden ?? 'recientes'} onChange={(e) => ir({ ...filtros, orden: e.target.value as Orden, pagina: undefined })}>
@@ -211,10 +230,13 @@ export function Busqueda({ filtros, ubicacion, tarjetas, total, pagina, paginas,
         <div className="lista" aria-busy={pendiente}>
           {tarjetas.length === 0 ? (
             <div className="card vacio">
-              <p>Probá con menos filtros o con otra zona. También podés ver todo lo publicado.</p>
-              <Link href="/buscar" className="btn p">
-                Ver todas las propiedades
-              </Link>
+              <p>Probá con menos filtros o con otra zona. También podés dejar una alerta: te escribimos apenas se publique algo así.</p>
+              <div className="row">
+                <CrearAlerta consulta={consultaAlerta} descripcion={descripcion} destacado />
+                <Link href="/buscar" className="btn">
+                  Ver todas las propiedades
+                </Link>
+              </div>
             </div>
           ) : (
             <ul className="grilla-tarjetas" onMouseLeave={() => setResaltado(null)}>

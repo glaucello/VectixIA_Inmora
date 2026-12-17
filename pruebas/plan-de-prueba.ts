@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.15';
+const VERSION = '0.16';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -135,6 +135,21 @@ const MODULOS: Modulo[] = [
       c('MAT-06', 'Interesados en la ficha de la propiedad', 'Agente / Admin', ['Abrir una propiedad publicada.'], '"Interesados que coinciden" lista las oportunidades que quien mira puede ver, con puntaje, responsable, si ya se la mandaron y por qué coincide; las descartadas se cuentan aparte.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('MAT-07', 'Enviar propiedades sugiere por coincidencia', 'Agente', ['Oportunidad › Enviar propiedades.', 'Mandar una.'], 'Sugiere las coincidencias con su porcentaje; al mandarla queda como enviada. Si deja de estar publicada ya no se sugiere.', 'Media', 'auto', 'ok'),
       c('MAT-08', 'Búsquedas anteriores al matching', 'Sistema', ['Dejar el worker andando.'], 'Cruza de a 20 las búsquedas que nunca se calcularon, sin mandar avisos de golpe.', 'Baja', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'CTA', nombre: 'Cuenta del buscador', bloque: 'Fase 3 · bloque 3',
+    resumen: 'El visitante con cuenta guarda propiedades con notas, compara hasta 4, crea alertas por correo y las maneja desde Mi cuenta. Las búsquedas sin resultado se registran para la gerencia.',
+    archivos: 'tests/integracion/cuenta-buscador.test.ts · tests/unit/cuenta-buscador.test.ts · tests/integracion/proxy.test.ts',
+    casos: [
+      c('CTA-01', 'Guardar con el corazón', 'Visitante', ['Resultados, inicio o ficha › tocar el corazón.'], 'Con cuenta queda guardada al instante y el corazón se rellena en todas las tarjetas. Sin cuenta lleva a Ingresar y vuelve a la misma página. Solo se guardan propiedades publicadas.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-02', 'Mis guardadas con nota', 'Visitante', ['Mi cuenta › Propiedades guardadas.', 'Escribir una nota › Guardar nota.', 'Quitar.'], 'La nota la ve solo esa cuenta y queda guardada. Quitar la saca de la lista. Otra cuenta no ve las guardadas de esta.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-03', 'Comparar lado a lado', 'Visitante', ['Marcar de 2 a 4 guardadas › Comparar.'], 'Tabla con precio, precio por m² (marca el más bajo si están en la misma moneda), expensas, ubicación, superficies, ambientes y comodidades. Hasta 4, solo publicadas. En el celular se desliza de costado con los rótulos fijos.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-04', 'Crear alerta desde la búsqueda', 'Visitante', ['Buscar › Crear alerta.', 'Elegir nombre y frecuencia.'], 'Queda en Mi cuenta. La misma búsqueda dos veces avisa que ya existe; hasta 10 alertas por cuenta. Solo avisa lo publicado desde ese momento.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-05', 'Correo de la alerta', 'Sistema', ['Publicar una propiedad que cumple la alerta.', 'Dejar el worker andando.'], 'Llega un correo con la marca: cuántas hay, hasta 10 con precio, botón a la búsqueda y enlace para dejar de recibirla. No repite lo ya avisado. "Apenas se publique" sale en la pasada siguiente; diaria y semanal, desde las 9 de Argentina.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas, sin enviar: el correo quedó armado en la cola y se canceló.'),
+      c('CTA-06', 'Pausar desde el correo', 'Visitante', ['Correo de alerta › enlace "Para dejar de recibirla".', 'Dejar de recibirla.'], 'La alerta queda pausada sin pedir ingreso. Un enlace alterado no sirve. Se reactiva desde Mi cuenta y no manda lo publicado mientras estuvo pausada.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-07', 'Cambiar, pausar y borrar alertas', 'Visitante', ['Mi cuenta › Alertas › cambiar frecuencia, Pausar, Reactivar, Borrar.'], 'Cada cambio queda guardado. Otra cuenta recibe 404. Borrar elimina la alerta y lo que se le había avisado.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('CTA-08', 'Lo que buscan y no encuentran', 'Gerencia', ['Buscar algo sin resultados en el sitio.', 'Panel.'], '"Lo que buscan en el sitio y no encuentran" lista esas búsquedas de los últimos 30 días, agrupadas, con cuántas veces y un enlace. Cada visitante cuenta una vez por día; no cuentan robots, búsquedas sin filtros ni las que sí tienen resultados. Lo ve quien tiene permiso de reportes.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
     ],
   },
   {
@@ -308,6 +323,9 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-40', caso: 'INV-10', descripcion: 'En el listado, las filas elegidas se dibujaban como tarjetas sueltas: la clase "elegida" ya existía con otro estilo. Se renombró a "fila-elegida".', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-41', caso: 'INV-08', descripcion: 'La ruta del PDF de la autorización declaraba "ver propiedades" y el servicio pedía "documentación privada"; lo detectó la matriz de permisos. La ruta pide ahora propiedades.documentos.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-42', caso: 'MAT-02', descripcion: 'Dos barrios de CABA linderos (Palermo y Belgrano) cuelgan de comunas distintas, así que "vecina = mismo padre" no los acercaba y la propiedad quedaba afuera. Ahora también es vecina la zona con el centro a 4 km o menos.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-43', caso: 'CTA-02', descripcion: 'Las páginas nuevas del sitio (Mi cuenta, Comparar y la de dejar de recibir alertas) no estaban entre las públicas y mandaban al login del equipo.', severidad: 'Alta', estado: 'Corregido' },
+  { id: 'D-44', caso: 'CTA-01', descripcion: 'Cada página con tarjetas pedía las guardadas y el visitante sin cuenta veía un error 401 en la consola. Ahora responde "sin sesión" sin error.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-45', caso: 'CTA-03', descripcion: 'En el celular, el rótulo "Sin fotos" se encimaba con otra columna y los rótulos de filas ocupaban media pantalla. Ahora quedan dentro de su foto y angostos.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

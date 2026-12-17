@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ChipVisita } from '@/components/agenda/ChipVisita';
 import { ChipSla } from '@/components/crm/comun';
+import { DemandaSinOferta } from '@/components/crm/DemandaSinOferta';
 import { TareasPanel } from '@/components/crm/TareasPanel';
 import { fechaAr, fechaLegible, horaAr } from '@/dominio/agenda';
 import { detalleTarjeta } from '@/dominio/crm';
+import { demandaSinOferta } from '@/server/servicios/cuenta-buscador';
 import { resumenPanel } from '@/server/servicios/oportunidades';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 import { misPendientes } from '@/server/servicios/tareas';
@@ -18,7 +20,13 @@ const minutos = (m: number) => (m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.roun
 /** Panel del backoffice: tareas, consultas sin responder y el embudo de los últimos 30 días. */
 export default async function Panel() {
   const u = await requerirSesionPagina();
-  const [tema, resumen, tareas, agenda] = await Promise.all([temaDelSitio(), resumenPanel(u), tienePermiso(u, 'oportunidades.ver') ? misPendientes(u) : Promise.resolve([]), resumenHoy(u)]);
+  const [tema, resumen, tareas, agenda, sinOferta] = await Promise.all([
+    temaDelSitio(),
+    resumenPanel(u),
+    tienePermiso(u, 'oportunidades.ver') ? misPendientes(u) : Promise.resolve([]),
+    resumenHoy(u),
+    tienePermiso(u, 'reportes.ver') ? demandaSinOferta() : Promise.resolve(null),
+  ]);
   const nombre = u.nombre.split(/\s+/)[0];
   const ahora = new Date();
   const vencidas = resumen?.sinContactar.filter((t) => t.sla?.estado === 'vencido').length ?? 0;
@@ -175,6 +183,7 @@ export default async function Panel() {
           </div>
         </>
       )}
+      {sinOferta && <DemandaSinOferta filas={sinOferta.filas} total={sinOferta.total} />}
     </>
   );
 }

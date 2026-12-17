@@ -22,11 +22,14 @@ const CID_LOGO = 'logo@inmora';
 
 const escapar = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Las direcciones sueltas del texto (ya escapado) quedan como enlace: no todos los clientes lo hacen solos. */
+const enlazar = (html: string) => html.replace(/https?:\/\/[^\s<"]+/g, (u) => `<a href="${u}" style="color:inherit">${u}</a>`);
+
 function parrafos(texto: string, color: string): string[] {
   return texto
     .trim()
     .split(/\n\s*\n/)
-    .map((p) => `<p style="margin:0 0 14px;font:15px/1.55 Arial,Helvetica,sans-serif;color:${color}">${escapar(p).replace(/\n/g, '<br>')}</p>`);
+    .map((p) => `<p style="margin:0 0 14px;font:15px/1.55 Arial,Helvetica,sans-serif;color:${color}">${enlazar(escapar(p)).replace(/\n/g, '<br>')}</p>`);
 }
 
 async function logoDe(t: Tema): Promise<Buffer | null> {

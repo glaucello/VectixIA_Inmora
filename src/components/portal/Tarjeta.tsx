@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { urlMedio } from '@/dominio/medios';
 import { NOMBRE_ESTADO_PORTAL, superficie, type TarjetaPortal } from '@/dominio/portal-busqueda';
 import { NOMBRE_OPERACION, precioTexto } from '@/dominio/propiedades';
+import { BotonFavorito } from './BotonFavorito';
 
 const m2 = (n: number) => `${n.toLocaleString('es-AR', { maximumFractionDigits: 0 })} m²`;
 
 /** Tarjeta de resultado. Sin hooks: se usa tanto en el servidor como dentro de la lista con mapa. */
-export function Tarjeta({ t, prioridad = false }: { t: TarjetaPortal; prioridad?: boolean }) {
+export function Tarjeta({ t, prioridad = false, favorito = true }: { t: TarjetaPortal; prioridad?: boolean; favorito?: boolean }) {
   const sup = superficie(t);
   const op = t.operaciones[0];
   const estado = NOMBRE_ESTADO_PORTAL[t.estado];
@@ -39,6 +40,7 @@ export function Tarjeta({ t, prioridad = false }: { t: TarjetaPortal; prioridad?
           {estado && <span className="chip alt">{estado}</span>}
         </div>
         {t.fotos > 1 && <span className="cnt" aria-label={`${t.fotos} fotos`}>{t.fotos} fotos</span>}
+        {favorito && <BotonFavorito id={t.id} titulo={t.titulo} />}
       </div>
       <div className="tarjeta-info">
         <div className="precio">{op ? precioTexto(op) : 'Consultar'}</div>

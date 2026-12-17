@@ -1,6 +1,6 @@
 // pnpm worker → procesa la cola de trabajos (correos, dólar MEP y matching de propiedades publicadas), avisa
 // las llaves que no volvieron a tiempo y las autorizaciones por vencer, vigila el plazo de primera respuesta de las consultas (SLA) y
-// recuerda las visitas al interesado.
+// recuerda las visitas al interesado. También manda las alertas por correo de los buscadores registrados.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
 import { existsSync } from 'node:fs';
@@ -18,6 +18,7 @@ async function main() {
   const { avisarVencidas } = await import('../src/server/servicios/llaves');
   const { avisarVencimientos } = await import('../src/server/servicios/autorizaciones');
   const { calcularPendientes } = await import('../src/server/servicios/matching');
+  const { revisarAlertas } = await import('../src/server/servicios/cuenta-buscador');
   const { vigilarSla } = await import('../src/server/servicios/crm');
   const { recordarVisitas } = await import('../src/server/servicios/visitas');
   const { limpiarIdempotencia } = await import('../src/server/repos/entrada');
@@ -63,6 +64,9 @@ async function main() {
         // Búsquedas que nunca se cruzaron con la cartera (las de antes del matching): de a 20.
         const busquedas = await calcularPendientes();
         if (busquedas) console.log(`[worker] ${busquedas} búsqueda(s) cruzada(s) con la cartera`);
+        // Alertas del portal: al instante en cada pasada; las diarias y semanales desde las 9.
+        const alertas = await revisarAlertas();
+        if (alertas) console.log(`[worker] ${alertas} alerta(s) del portal con novedades`);
         await limpiarIdempotencia(pool());
       }
       const r = await procesarUno(MANEJADORES);

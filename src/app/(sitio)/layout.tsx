@@ -39,7 +39,7 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
         </nav>
         <div className="sitio-cuenta">
           {cuenta ? (
-            <Link href="/portal/mi-cuenta" className="btn sm">
+            <Link href="/mi-cuenta" className="btn sm">
               {cuenta.nombre.split(' ')[0] || 'Mi cuenta'}
             </Link>
           ) : (

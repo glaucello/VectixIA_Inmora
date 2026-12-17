@@ -45,7 +45,7 @@ export const urlVuelta = (c: ClienteGoogle) => `${c.base}/api/v1/portal/google/v
 
 /** Solo destinos internos del portal (evita usar el ingreso como redirección abierta). */
 export function destinoSeguro(v: string | null | undefined): string {
-  if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\') || v.startsWith('/api/')) return '/portal/mi-cuenta';
+  if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\') || v.startsWith('/api/')) return '/mi-cuenta';
   return v.slice(0, 300);
 }
 

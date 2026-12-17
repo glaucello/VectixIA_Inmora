@@ -102,10 +102,10 @@ const MENSAJES_GOOGLE: Record<string, string> = {
 export const mensajeGoogle = (codigo: string) => MENSAJES_GOOGLE[codigo] ?? 'No pudimos completar el ingreso con Google. Probá de nuevo.';
 
 /** "Continuar con Google": un enlace común (la ruta redirige a Google y vuelve con la sesión abierta). */
-function OpcionGoogle({ registro = false }: { registro?: boolean }) {
+function OpcionGoogle({ registro = false, siguiente }: { registro?: boolean; siguiente?: string }) {
   return (
     <>
-      <a className="btn google" href="/api/v1/portal/google">
+      <a className="btn google" href={`/api/v1/portal/google${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ''}`}>
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
           <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
@@ -122,7 +122,7 @@ function OpcionGoogle({ registro = false }: { registro?: boolean }) {
   );
 }
 
-export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?: boolean; errorGoogle?: string | null }) {
+export function Ingresar({ conGoogle = false, errorGoogle = null, siguiente = '/mi-cuenta' }: { conGoogle?: boolean; errorGoogle?: string | null; siguiente?: string }) {
   const router = useRouter();
   const { error, enviando, accion } = useEnvio();
   const [email, setEmail] = useState('');
@@ -145,7 +145,7 @@ export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?
         router.replace(`/login?continuar=${r.siguiente}`);
         await new Promise(() => {}); // el botón queda en "Ingresando…" hasta que cambia la página
       }
-      router.replace('/portal/mi-cuenta');
+      router.replace(siguiente);
       router.refresh();
     });
   };
@@ -159,7 +159,7 @@ export function Ingresar({ conGoogle = false, errorGoogle = null }: { conGoogle?
     <>
       <h1>Ingresá a tu cuenta</h1>
       {errorGoogle && !error && <Aviso>{mensajeGoogle(errorGoogle)}</Aviso>}
-      {conGoogle && <OpcionGoogle />}
+      {conGoogle && <OpcionGoogle siguiente={siguiente} />}
       {error && (
         <Aviso>
           {error.mensaje}
@@ -283,7 +283,7 @@ export function Verificar() {
     usado.current = true; // un solo intento: el enlace es de un solo uso
     enviarA('/api/v1/portal/verificar', { token })
       .then(() => {
-        router.replace('/portal/mi-cuenta?bienvenida=1');
+        router.replace('/mi-cuenta?bienvenida=1');
         router.refresh();
       })
       .catch((e) => setFallo(mensajeDe(e)));
@@ -362,7 +362,7 @@ export function NuevaClave() {
     if (clave !== texto(f, 'repetida')) return;
     void accion(async () => {
       await enviarA('/api/v1/portal/recuperar/confirmar', { token, clave });
-      router.replace('/portal/mi-cuenta?clave=1');
+      router.replace('/mi-cuenta?clave=1');
       router.refresh();
     });
   };
