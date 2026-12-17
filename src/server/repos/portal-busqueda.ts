@@ -415,8 +415,8 @@ export async function propiedadPublicadaId(ex: Ejecutor, id: number): Promise<bo
  * simple y después la inserción (sin INSERT … SELECT, que toma bloqueos de rango y choca cuando
  * llegan dos iguales a la vez); en ese caso raro puede quedar un duplicado, que para contar no importa.
  */
-export async function registrarEvento(ex: Ejecutor, e: { tipo: string; propiedadId: number; visitante: string; origen: string | null; esBot: boolean }): Promise<boolean> {
-  const ya = await fila(ex, 'SELECT id FROM eventos_portal WHERE propiedad_id = ? AND tipo = ? AND visitante = ? AND creado_en >= CURRENT_DATE() LIMIT 1', [e.propiedadId, e.tipo, e.visitante]);
+export async function registrarEvento(ex: Ejecutor, e: { tipo: string; propiedadId: number; visitante: string; origen: string | null; esBot: boolean; desde: Date }): Promise<boolean> {
+  const ya = await fila(ex, 'SELECT id FROM eventos_portal WHERE propiedad_id = ? AND tipo = ? AND visitante = ? AND creado_en >= ? LIMIT 1', [e.propiedadId, e.tipo, e.visitante, e.desde]);
   if (ya) return false;
   await ejecutar(ex, 'INSERT INTO eventos_portal (tipo, propiedad_id, visitante, origen, es_bot) VALUES (?, ?, ?, ?, ?)', [e.tipo, e.propiedadId, e.visitante, e.origen, e.esBot ? 1 : 0]);
   return true;

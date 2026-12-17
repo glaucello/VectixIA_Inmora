@@ -101,7 +101,7 @@ export function Agenda({ d, usuarioId, ahoraIso, abrirId = null }: { d: DatosAge
           </nav>
           {d.puede.verTodos && (
             <label className="sl">
-              <span>De</span>
+              <span className="sr-only">Agenda de</span>
               <select value={d.agenteId ?? ''} onChange={(e) => router.push(qs(d.desde, e.target.value ? Number(e.target.value) : null))}>
                 <option value="">Todo el equipo</option>
                 {d.equipo.map((e) => (

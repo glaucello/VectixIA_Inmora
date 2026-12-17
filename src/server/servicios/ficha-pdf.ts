@@ -84,11 +84,11 @@ async function generar(f: FichaPortal): Promise<Buffer> {
 const archivo = async (f: FichaPortal): Promise<ArchivoFicha> => ({ contenido: await generar(f), nombre: `${f.slug}.pdf` });
 
 /** Descarga desde el portal, sin sesión: solo propiedades publicadas. Cuenta en las estadísticas. */
-export async function fichaPdfPublica(codigo: string, ctx: Contexto): Promise<ArchivoFicha> {
+export async function fichaPdfPublica(codigo: string, ctx: Contexto, contar = true): Promise<ArchivoFicha> {
   const f = await portalRepo.ficha(pool(), codigo);
   if (!f) throw new ErrorApp(404, 'no_encontrado', 'No encontramos esa propiedad.');
   const r = await archivo(f);
-  await registrarEvento('descarga_pdf', f.id, ctx, null);
+  if (contar) await registrarEvento('descarga_pdf', f.id, ctx, null);
   return r;
 }
 

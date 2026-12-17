@@ -11,6 +11,8 @@ import { InteresadosPropiedad } from '@/components/propiedades/InteresadosPropie
 import { interesados as interesadosDe } from '@/server/servicios/matching';
 import { ESTADOS_PORTAL } from '@/dominio/portal-busqueda';
 import { PuntoPropiedad } from '@/components/propiedades/PuntoPropiedad';
+import { RendimientoPropiedad } from '@/components/propiedades/RendimientoPropiedad';
+import { rendimiento } from '@/server/servicios/estadisticas';
 import { TitularesPropiedad } from '@/components/propiedades/TitularesPropiedad';
 import { direccionTexto, NOMBRE_ESTADO, NOMBRE_OPERACION, precioTexto, tituloPorDefecto } from '@/dominio/propiedades';
 import { deLaPropiedad as autorizacionesDe } from '@/server/servicios/autorizaciones';
@@ -40,7 +42,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     if (e instanceof ErrorApp && e.estado === 404) notFound();
     throw e;
   }
-  const [maestros, equipo, { creada, copia }, medios, llaves, titulares, autorizaciones, interesados] = await Promise.all([
+  const [maestros, equipo, { creada, copia }, medios, llaves, titulares, autorizaciones, interesados, rend] = await Promise.all([
     leer(),
     agentes(u),
     searchParams,
@@ -49,6 +51,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     titularesDe(u, Number(id)),
     autorizacionesDe(u, Number(id)),
     interesadosDe(u, Number(id)),
+    rendimiento(u, Number(id)),
   ]);
   const x = d.propiedad;
   // El PDF sale de la ficha del portal: existe solo si está publicada.
@@ -138,6 +141,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
           {interesados && (
             <InteresadosPropiedad interesados={interesados} publicada={(ESTADOS_PORTAL as readonly string[]).includes(x.estado) && x.operaciones.some((o) => o.publicada)} />
           )}
+          <RendimientoPropiedad dias={rend.dias} actual={rend.actual} anterior={rend.anterior} tasa={rend.tasa} publicada={publicada} />
           <LlavesPropiedad propiedadId={x.id} llaves={llaves.llaves} puedeGestionar={llaves.puedeGestionar} equipo={equipo} />
           <section className="card" aria-labelledby="h-estados">
             <h2 id="h-estados">Historial de estados</h2>

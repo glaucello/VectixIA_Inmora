@@ -74,10 +74,10 @@ export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|headless|lighthouse|curl|wget|python|httpclient/i;
 
 /**
- * Visitante anónimo: hash del día + IP + navegador con un secreto. Sirve para no contar dos veces la
- * misma vista en el día; no se guarda la IP ni se puede seguir a alguien de un día al otro.
+ * Visitante anónimo: hash del día (de Argentina) + IP + navegador con un secreto. Sirve para no contar
+ * dos veces la misma vista en el día; no se guarda la IP ni se puede seguir a alguien de un día al otro.
  */
-export function visitanteAnonimo(ctx: Contexto, dia = new Date().toISOString().slice(0, 10)): string {
+export function visitanteAnonimo(ctx: Contexto, dia = fechaAr(new Date())): string {
   return createHmac('sha256', config().JWT_REFRESH_SECRET)
     .update(`${dia}|${ctx.ip ?? ''}|${ctx.agente ?? ''}`)
     .digest('hex')
@@ -86,7 +86,9 @@ export function visitanteAnonimo(ctx: Contexto, dia = new Date().toISOString().s
 
 export async function registrarEvento(tipo: TipoEvento | 'descarga_pdf', propiedadId: number, ctx: Contexto, origen: string | null): Promise<void> {
   if (!(await repo.propiedadPublicadaId(pool(), propiedadId))) throw new ErrorApp(404, 'no_encontrado', 'No encontramos esa propiedad.');
+  const hoy = fechaAr(new Date());
   await repo.registrarEvento(pool(), {
+    desde: new Date(`${hoy}T00:00:00-03:00`),
     tipo,
     propiedadId,
     visitante: visitanteAnonimo(ctx),

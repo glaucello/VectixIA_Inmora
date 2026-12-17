@@ -1,6 +1,7 @@
 // pnpm worker → procesa la cola de trabajos (correos, dólar MEP y matching de propiedades publicadas), avisa
 // las llaves que no volvieron a tiempo y las autorizaciones por vencer, vigila el plazo de primera respuesta de las consultas (SLA) y
-// recuerda las visitas al interesado. También manda las alertas por correo de los buscadores registrados.
+// recuerda las visitas al interesado. También manda las alertas por correo de los buscadores registrados
+// y consolida las estadísticas diarias de cada propiedad en el sitio.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
 // termina el trabajo en curso y sale.
 import { existsSync } from 'node:fs';
@@ -10,6 +11,7 @@ for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f
 const ESPERA_SIN_TRABAJO_MS = 2000;
 const RESCATE_CADA_MS = 60_000;
 const PROGRAMAR_CADA_MS = 60_000;
+const ESTADISTICAS_CADA_MS = 10 * 60_000;
 
 async function main() {
   const { procesarUno, rescatarVencidos } = await import('../src/server/servicios/cola');
@@ -19,6 +21,8 @@ async function main() {
   const { avisarVencimientos } = await import('../src/server/servicios/autorizaciones');
   const { calcularPendientes } = await import('../src/server/servicios/matching');
   const { revisarAlertas } = await import('../src/server/servicios/cuenta-buscador');
+  const estadisticas = await import('../src/server/servicios/estadisticas');
+  const { DIAS_AL_ARRANCAR, DIAS_RECALCULO } = await import('../src/dominio/estadisticas');
   const { vigilarSla } = await import('../src/server/servicios/crm');
   const { recordarVisitas } = await import('../src/server/servicios/visitas');
   const { limpiarIdempotencia } = await import('../src/server/repos/entrada');
@@ -37,6 +41,10 @@ async function main() {
   console.log(`[worker] en marcha. Tipos: ${Object.keys(MANEJADORES).join(', ')}`);
   let ultimoRescate = 0;
   let ultimaProgramacion = 0;
+  // Estadísticas: al arrancar se rehacen los últimos 90 días (por si estuvo apagado); después, hoy y
+  // ayer cada 10 minutos. Borrar y volver a insertar el día hace que repetir no sume dos veces.
+  let ultimasEstadisticas = 0;
+  let diasEstadisticas = DIAS_AL_ARRANCAR;
   while (seguir) {
     try {
       if (Date.now() - ultimoRescate > RESCATE_CADA_MS) {
@@ -67,6 +75,15 @@ async function main() {
         // Alertas del portal: al instante en cada pasada; las diarias y semanales desde las 9.
         const alertas = await revisarAlertas();
         if (alertas) console.log(`[worker] ${alertas} alerta(s) del portal con novedades`);
+        if (Date.now() - ultimasEstadisticas > ESTADISTICAS_CADA_MS) {
+          const filas = await estadisticas.consolidar(diasEstadisticas);
+          if (diasEstadisticas > DIAS_RECALCULO) console.log(`[worker] estadísticas de ${diasEstadisticas} días: ${filas} fila(s)`);
+          // Eventos crudos de más de 400 días (lo consolidado queda). Casi siempre no hay nada.
+          const viejos = await estadisticas.purgarEventos();
+          if (viejos) console.log(`[worker] ${viejos} evento(s) del portal viejos borrados`);
+          ultimasEstadisticas = Date.now();
+          diasEstadisticas = DIAS_RECALCULO;
+        }
         await limpiarIdempotencia(pool());
       }
       const r = await procesarUno(MANEJADORES);

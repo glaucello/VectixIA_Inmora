@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { fechaAr } from '@/dominio/agenda';
 import { enArgentina } from '@/dominio/cotizaciones';
 import {
   cantidadNuevas,
@@ -56,7 +57,7 @@ export async function guardarFavorito(c: CuentaPortal, propiedadId: number, nota
       if ((await repo.contarFavoritos(cx, c.id)) >= MAX_FAVORITOS) throw new ErrorApp(409, 'limite_favoritos', `Podés guardar hasta ${MAX_FAVORITOS} propiedades. Quitá alguna para sumar otra.`);
       await repo.agregarFavorito(cx, c.id, propiedadId);
       // Para las estadísticas de la propiedad: cuenta una vez por día y sin decir quién.
-      await busqueda.registrarEvento(cx, { tipo: 'favorito', propiedadId, visitante: visitanteAnonimo(ctx), origen: null, esBot: false });
+      await busqueda.registrarEvento(cx, { tipo: 'favorito', propiedadId, visitante: visitanteAnonimo(ctx), origen: null, esBot: false, desde: new Date(`${fechaAr(new Date())}T00:00:00-03:00`) });
     }
     if (nota !== undefined) await repo.notaFavorito(cx, c.id, propiedadId, nota?.trim() || null);
   });

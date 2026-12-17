@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.16';
+const VERSION = '0.17';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -150,6 +150,18 @@ const MODULOS: Modulo[] = [
       c('CTA-06', 'Pausar desde el correo', 'Visitante', ['Correo de alerta › enlace "Para dejar de recibirla".', 'Dejar de recibirla.'], 'La alerta queda pausada sin pedir ingreso. Un enlace alterado no sirve. Se reactiva desde Mi cuenta y no manda lo publicado mientras estuvo pausada.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('CTA-07', 'Cambiar, pausar y borrar alertas', 'Visitante', ['Mi cuenta › Alertas › cambiar frecuencia, Pausar, Reactivar, Borrar.'], 'Cada cambio queda guardado. Otra cuenta recibe 404. Borrar elimina la alerta y lo que se le había avisado.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('CTA-08', 'Lo que buscan y no encuentran', 'Gerencia', ['Buscar algo sin resultados en el sitio.', 'Panel.'], '"Lo que buscan en el sitio y no encuentran" lista esas búsquedas de los últimos 30 días, agrupadas, con cuántas veces y un enlace. Cada visitante cuenta una vez por día; no cuentan robots, búsquedas sin filtros ni las que sí tienen resultados. Lo ve quien tiene permiso de reportes.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+    ],
+  },
+  {
+    clave: 'EST', nombre: 'Estadísticas diarias', bloque: 'Fase 3 · bloque 4',
+    resumen: 'Cuántos miran y consultan cada propiedad en el sitio, día por día, para el equipo y más adelante para el propietario. Sin datos de quién la miró.',
+    archivos: 'tests/integracion/estadisticas.test.ts · tests/unit/estadisticas.test.ts',
+    casos: [
+      c('EST-01', 'Consolidación diaria', 'Sistema', ['Dejar el worker andando.'], 'Al arrancar rehace los últimos 90 días y después hoy y ayer cada 10 minutos, por día de Argentina. Junta vistas, personas distintas, clics en WhatsApp, PDF, veces que la guardaron, consultas y pedidos de visita de cualquier canal, y visitas realizadas. Repetir no suma dos veces.', 'Alta', 'auto', 'ok'),
+      c('EST-02', 'Qué no cuenta', 'Sistema', ['Mirar la ficha varias veces en el día, como robot y con la sesión del equipo abierta.'], 'Cada persona cuenta una vez por día. Los robots y quien tiene la sesión del equipo abierta no suman vistas, clics ni descargas.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('EST-03', 'En el sitio, en la ficha de la propiedad', 'Agente / Admin', ['Panel › Propiedades › abrir una publicada.'], '"En el sitio, últimos 30 días" muestra las cifras con la variación contra los 30 días anteriores, las consultas cada 100 vistas, un gráfico de vistas por día (con el detalle al pasar el mouse o con el teclado) y la tabla día por día. Quien no tiene acceso a la propiedad no la ve.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('EST-04', 'Las más vistas, en el Panel', 'Gerencia', ['Panel.'], '"Las más vistas en el sitio" lista las de más vistas de los últimos 30 días con consultas y consultas cada 100 vistas, al lado de "Lo que buscan y no encuentran". Lo ve quien tiene permiso de reportes.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('EST-05', 'Eventos viejos', 'Sistema', ['Dejar el worker andando.'], 'Los eventos crudos de más de 400 días se borran; lo consolidado por día queda.', 'Baja', 'auto', 'ok'),
     ],
   },
   {
@@ -326,6 +338,9 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-43', caso: 'CTA-02', descripcion: 'Las páginas nuevas del sitio (Mi cuenta, Comparar y la de dejar de recibir alertas) no estaban entre las públicas y mandaban al login del equipo.', severidad: 'Alta', estado: 'Corregido' },
   { id: 'D-44', caso: 'CTA-01', descripcion: 'Cada página con tarjetas pedía las guardadas y el visitante sin cuenta veía un error 401 en la consola. Ahora responde "sin sesión" sin error.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-45', caso: 'CTA-03', descripcion: 'En el celular, el rótulo "Sin fotos" se encimaba con otra columna y los rótulos de filas ocupaban media pantalla. Ahora quedan dentro de su foto y angostos.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-46', caso: 'AGE-03', descripcion: 'En la cabecera de la agenda, el rótulo "De" bajaba el selector del equipo y los controles de arriba a la derecha quedaban a distinta altura. Ahora los tres miden 44 px y están alineados (el rótulo queda para lectores de pantalla).', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-47', caso: 'EST-02', descripcion: 'El día de cada visitante y el "una vez por día" se tomaban en hora UTC: de 21 a 24 de Argentina una misma persona podía contar dos veces. Ahora es el día de Argentina.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-48', caso: 'EST-02', descripcion: 'Las vistas y descargas del propio equipo revisando el sitio contaban como interés de clientes. Ahora no cuentan con la sesión del equipo abierta.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———
