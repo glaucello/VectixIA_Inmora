@@ -1111,6 +1111,26 @@ details.sugeridos summary { cursor: pointer; min-height: 44px; display: flex; al
 .mas-vistas td { padding: 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
 .mas-vistas tbody tr:last-child td { border-bottom: 0; }
 .mas-vistas td a { font-weight: 600; color: var(--azul); }
+/* Termómetro (Fase 3, bloque 6): tarjeta de la ficha y "Para revisar" del panel. */
+.para-revisar { margin-top: 16px; }
+.para-revisar td .st { white-space: nowrap; }
+.termometro { display: flex; flex-direction: column; gap: 12px; }
+.termometro h3 { font-size: 15px; margin: 0 0 4px; color: var(--azul); }
+.term-sugerencias { border-left: 3px solid var(--marca-secundario); background: var(--gris-claro); border-radius: var(--radio-md); padding: 10px 14px; }
+.term-sugerencias ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.term-precio { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.term-precio p { margin: 0; }
+.term-banda { position: relative; height: 18px; margin: 4px 8px; }
+.term-banda::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--borde); border-radius: 2px; }
+.term-rango { position: absolute; top: 4px; height: 10px; border-radius: 4px; background: color-mix(in srgb, var(--marca-primario) 30%, var(--blanco)); }
+.term-mediana { position: absolute; top: 0; width: 2px; height: 18px; margin-left: -1px; background: var(--azul); }
+.term-esta { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--marca-secundario); box-shadow: 0 0 0 2px var(--blanco), 0 0 0 3px var(--azul); }
+.term-leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--pizarra); margin: 0; }
+.term-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.term-leyenda i { display: inline-block; }
+.term-leyenda .l-rango { width: 18px; height: 10px; border-radius: 4px; background: color-mix(in srgb, var(--marca-primario) 30%, var(--blanco)); }
+.term-leyenda .l-mediana { width: 2px; height: 14px; background: var(--azul); }
+.term-leyenda .l-esta { width: 12px; height: 12px; border-radius: 50%; background: var(--marca-secundario); box-shadow: 0 0 0 1px var(--azul); }
 .rend-cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 8px 0 0; }
 .rend-cifras dt { font-size: 12px; color: var(--marca-texto-suave); }
 .rend-cifras dd { margin: 2px 0 0; display: flex; flex-direction: column; }

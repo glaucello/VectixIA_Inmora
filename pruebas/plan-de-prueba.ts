@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.18';
+const VERSION = '0.19';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -162,6 +162,19 @@ const MODULOS: Modulo[] = [
       c('EST-03', 'En el sitio, en la ficha de la propiedad', 'Agente / Admin', ['Panel › Propiedades › abrir una publicada.'], '"En el sitio, últimos 30 días" muestra las cifras con la variación contra los 30 días anteriores, las consultas cada 100 vistas, un gráfico de vistas por día (con el detalle al pasar el mouse o con el teclado) y la tabla día por día. Quien no tiene acceso a la propiedad no la ve.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('EST-04', 'Las más vistas, en el Panel', 'Gerencia', ['Panel.'], '"Las más vistas en el sitio" lista las de más vistas de los últimos 30 días con consultas y consultas cada 100 vistas, al lado de "Lo que buscan y no encuentran". Lo ve quien tiene permiso de reportes.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('EST-05', 'Eventos viejos', 'Sistema', ['Dejar el worker andando.'], 'Los eventos crudos de más de 400 días se borran; lo consolidado por día queda.', 'Baja', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'TER', nombre: 'Termómetro de la cartera', bloque: 'Fase 3 · bloque 6',
+    resumen: 'Cómo viene cada propiedad publicada (la miran y no consultan, sin movimiento, con movimiento o recién publicada) y su precio por m² frente a las parecidas de la cartera, con qué hacer en cada caso.',
+    archivos: 'tests/integracion/termometro.test.ts · tests/unit/termometro.test.ts',
+    casos: [
+      c('TER-01', 'Diagnóstico diario', 'Sistema', ['Dejar el worker andando con publicadas de distinto movimiento.'], 'Después de consolidar las estadísticas, cada publicada queda en un estado según los parámetros termometro.dias_sin_actividad (30) y termometro.vistas_por_consulta (80). Las que dejan de estar publicadas salen del termómetro.', 'Alta', 'auto', 'ok'),
+      c('TER-02', 'Aviso al responsable', 'Agente', ['Que una propiedad suya entre en "La miran y no consultan" o "Sin movimiento".'], 'Le llega un aviso en la campana con el motivo y el enlace a la ficha. No se repite el mismo aviso antes de 14 días.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('TER-03', 'Termómetro en la ficha', 'Agente', ['Abrir una publicada con muchas vistas y una consulta, y con al menos 3 parecidas.'], 'Muestra el estado, el porqué con números, qué hacer, y el precio por m² contra la mediana de las parecidas, con la banda de la mitad de ellas y el precio que la dejaría en la mediana. Sin superficie o sin parecidas suficientes, lo dice.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('TER-04', 'No insistir con el precio', 'Agente', ['Bajar el precio y volver a mirar el termómetro.'], 'Durante 14 días sugiere esperar en vez de otro cambio de precio.', 'Media', 'auto', 'ok'),
+      c('TER-05', 'Para revisar, en el Panel', 'Agente / Gerencia', ['Panel.'], '"Propiedades para revisar" lista las publicadas en alerta, las más viejas en ese estado primero. Cada agente ve las suyas; gerencia y administración, todas con su responsable.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('TER-06', 'En el celular', 'Agente', ['Ficha a 375 px.'], 'La tarjeta se lee sin desplazamiento lateral.', 'Baja', 'manual', 'ok', 'Verificado el 17/12/2026 a 375 px en el navegador; falta un teléfono real.'),
     ],
   },
   {
