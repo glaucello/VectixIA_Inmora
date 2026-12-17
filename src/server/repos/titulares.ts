@@ -10,13 +10,17 @@ interface FilaTitular {
   telefono: string | null;
   porcentaje: string | null;
   principal: number;
+  es_propietario: number | null;
+  verificada: number | null;
 }
 
 export async function deLaPropiedad(ex: Ejecutor, propiedadId: number, paraActualizar = false): Promise<Titular[]> {
   const r = await filas<FilaTitular>(
     ex,
-    `SELECT t.persona_id, p.nombre, p.apellido, p.email, p.telefono, t.porcentaje, t.principal
+    `SELECT t.persona_id, p.nombre, p.apellido, p.email, p.telefono, t.porcentaje, t.principal,
+            c.es_propietario, c.email_verificado_en IS NOT NULL AS verificada
        FROM propiedad_titulares t JOIN personas p ON p.id = t.persona_id
+       LEFT JOIN cuentas_portal c ON c.persona_id = t.persona_id AND c.activa = 1 AND c.eliminado_en IS NULL
       WHERE t.propiedad_id = ?
       ORDER BY t.principal DESC, p.nombre, p.apellido${paraActualizar ? ' FOR UPDATE' : ''}`,
     [propiedadId],
@@ -27,6 +31,8 @@ export async function deLaPropiedad(ex: Ejecutor, propiedadId: number, paraActua
     contacto: [f.email, f.telefono].filter(Boolean).join(' · '),
     porcentaje: f.porcentaje === null ? null : Number(f.porcentaje),
     principal: f.principal === 1,
+    tieneEmail: !!f.email,
+    portal: f.es_propietario !== 1 ? 'no' : Number(f.verificada) === 1 ? 'activo' : 'invitado',
   }));
 }
 

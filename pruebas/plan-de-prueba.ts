@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.17';
+const VERSION = '0.18';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -162,6 +162,22 @@ const MODULOS: Modulo[] = [
       c('EST-03', 'En el sitio, en la ficha de la propiedad', 'Agente / Admin', ['Panel › Propiedades › abrir una publicada.'], '"En el sitio, últimos 30 días" muestra las cifras con la variación contra los 30 días anteriores, las consultas cada 100 vistas, un gráfico de vistas por día (con el detalle al pasar el mouse o con el teclado) y la tabla día por día. Quien no tiene acceso a la propiedad no la ve.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('EST-04', 'Las más vistas, en el Panel', 'Gerencia', ['Panel.'], '"Las más vistas en el sitio" lista las de más vistas de los últimos 30 días con consultas y consultas cada 100 vistas, al lado de "Lo que buscan y no encuentran". Lo ve quien tiene permiso de reportes.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
       c('EST-05', 'Eventos viejos', 'Sistema', ['Dejar el worker andando.'], 'Los eventos crudos de más de 400 días se borran; lo consolidado por día queda.', 'Baja', 'auto', 'ok'),
+    ],
+  },
+  {
+    clave: 'PROP', nombre: 'Portal de propietarios', bloque: 'Fase 3 · bloque 5',
+    resumen: 'El dueño sigue su propiedad desde su cuenta del sitio (estado, rendimiento, visitas con la devolución que el agente decide mostrar y documentos privados) y puede cargar una propiedad nueva para que el equipo la revise.',
+    archivos: 'tests/integracion/propietarios.test.ts · tests/unit/propietarios.test.ts',
+    casos: [
+      c('PROP-01', 'Dar acceso al titular', 'Agente', ['Ficha de una propiedad › Titulares › "Dar acceso al sitio" en un titular con correo.', 'Repetir enseguida.'], 'Le llega un correo para elegir su contraseña (enlace de 7 días) y el titular pasa a "Invitado al sitio". Si ya tenía cuenta verificada recibe un aviso en vez de la invitación. Repetir dentro del minuto no manda otro correo. Sin correo, o con un correo de otra cuenta, se informa el motivo.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-02', 'Primer ingreso del dueño', 'Propietario', ['Abrir el enlace del correo.', 'Elegir contraseña.'], 'Entra a Mi cuenta con el aviso de bienvenida y ve "Tus propiedades". En la ficha del equipo el titular pasa a "Sigue la propiedad en el sitio".', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-03', 'Tablero de la propiedad', 'Propietario', ['Mi cuenta › tocar su propiedad.'], 'Ve estado explicado, precio, su agente, el rendimiento de los últimos 30 días y las visitas de 6 meses. De cada visita ve fecha, estado y solo la devolución marcada para mostrar; nunca quién visitó ni notas internas. No puede abrir propiedades de otro (404).', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-04', 'Devolución visible o no', 'Agente', ['Cerrar una visita con devolución, una vez con "Mostrársela al propietario" y otra sin.'], 'El dueño solo ve la marcada.', 'Media', 'auto', 'ok'),
+      c('PROP-05', 'Sus vistas no cuentan', 'Propietario', ['Con su sesión, mirar la ficha pública de su propiedad.'], 'No suma vistas ni clics en las estadísticas.', 'Media', 'auto', 'ok'),
+      c('PROP-06', 'Documentos privados', 'Propietario / Agente', ['Subir un PDF con acentos en el nombre desde Mi cuenta.', 'Verlo desde la ficha del equipo.', 'Subir un archivo que no es PDF ni imagen.'], 'Se guarda fuera de lo público, se descarga con su nombre original y lo ven el dueño y el equipo con permiso de documentos. Un archivo de otro tipo, o más de 15 MB, se rechaza.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-07', 'Publicá tu propiedad', 'Propietario', ['Sin sesión, ir a /publicar.', 'Ingresar y completar los 5 pasos, con errores a propósito.'], 'Sin sesión pide ingresar. Cada paso marca sus errores junto al campo. Al enviar queda "En revisión" en Mi cuenta, con el dueño como titular y en el embudo de captación como alta del propietario. Si la dirección ya existe, la consulta lo avisa. Más de 3 pendientes por cuenta se rechaza.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-08', 'Revisión y publicación', 'Agente', ['Abrir la propiedad cargada por el dueño.', 'Publicarla.'], 'La ficha avisa que la cargó el propietario. Al publicarla por primera vez se le manda un correo al dueño con cuenta.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('PROP-09', 'En el celular', 'Propietario', ['Mi cuenta, tablero y asistente a 375 px.'], 'Se lee sin desplazamiento lateral; los pasos muestran solo el nombre del actual.', 'Media', 'manual', 'ok', 'Verificado el 17/12/2026 a 375 px en el navegador; falta un teléfono real.'),
     ],
   },
   {
@@ -341,6 +357,9 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-46', caso: 'AGE-03', descripcion: 'En la cabecera de la agenda, el rótulo "De" bajaba el selector del equipo y los controles de arriba a la derecha quedaban a distinta altura. Ahora los tres miden 44 px y están alineados (el rótulo queda para lectores de pantalla).', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-47', caso: 'EST-02', descripcion: 'El día de cada visitante y el "una vez por día" se tomaban en hora UTC: de 21 a 24 de Argentina una misma persona podía contar dos veces. Ahora es el día de Argentina.', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-48', caso: 'EST-02', descripcion: 'Las vistas y descargas del propio equipo revisando el sitio contaban como interés de clientes. Ahora no cuentan con la sesión del equipo abierta.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-49', caso: 'PROP-01', descripcion: 'En los diálogos de acceso al sitio, quitar titular y revocar autorización el texto quedaba pegado al borde. Ahora tiene su margen.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-50', caso: 'PROP-07', descripcion: 'El indicador de pasos del asistente tomaba el estilo de los pasos del ingreso del equipo y se veía como píldoras. Ahora tiene su propio estilo.', severidad: 'Baja', estado: 'Corregido' },
+  { id: 'D-51', caso: 'PROP-02', descripcion: 'Al entrar a Mi cuenta por un enlace a una sección, el título quedaba tapado por la cabecera fija. Ahora deja el espacio.', severidad: 'Baja', estado: 'Corregido' },
 ];
 
 // ——— Render ———

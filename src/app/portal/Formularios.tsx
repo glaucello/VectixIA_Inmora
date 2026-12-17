@@ -348,7 +348,7 @@ export function PedirRecuperacion() {
   );
 }
 
-export function NuevaClave() {
+export function NuevaClave({ titulo = 'Elegí tu contraseña nueva', destino = '/mi-cuenta?clave=1' }: { titulo?: string; destino?: string } = {}) {
   const router = useRouter();
   const token = useTokenDelEnlace();
   const { error, enviando, accion } = useEnvio();
@@ -362,7 +362,7 @@ export function NuevaClave() {
     if (clave !== texto(f, 'repetida')) return;
     void accion(async () => {
       await enviarA('/api/v1/portal/recuperar/confirmar', { token, clave });
-      router.replace('/mi-cuenta?clave=1');
+      router.replace(destino);
       router.refresh();
     });
   };
@@ -380,7 +380,7 @@ export function NuevaClave() {
 
   return (
     <>
-      <h1>Elegí tu contraseña nueva</h1>
+      <h1>{titulo}</h1>
       {error && <Aviso>{error.mensaje}</Aviso>}
       <form method="post" onSubmit={enviar} noValidate>
         <Campo etiqueta="Contraseña nueva" name="clave" type="password" autoComplete="new-password" minLength={10} required autoFocus ayuda="Al menos 10 caracteres." error={error?.campos?.clave} />

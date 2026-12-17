@@ -23,6 +23,7 @@ import type { Ejecutor } from '../repos/tipos';
 import { exigir } from './acceso';
 import { ErrorApp, prohibido } from './errores';
 import { programar as programarMatching } from './matching';
+import { avisarPublicacion } from './propietarios';
 import type { Usuario } from './sesion';
 
 // Inventario (M3). Alcance de los permisos: el agente ve y edita las suyas (captadas, a su cargo o
@@ -267,6 +268,8 @@ export async function cambiarEstado(u: Usuario, id: number, d: { estado: EstadoP
     await repo.registrarEstado(cx, { propiedadId: id, anterior: p.estado, nuevo: d.estado, motivoId, comentario: d.comentario, usuarioId: u.id });
     const visible = (e: EstadoPropiedad) => (ESTADOS_PORTAL as readonly string[]).includes(e);
     if (visible(d.estado) && !visible(p.estado)) await programarMatching(cx, id, 'publicacion');
+    // Primera publicación: aviso a los dueños que la siguen desde su cuenta.
+    if (publica && d.estado === 'activa' && !p.publicadaEn) await avisarPublicacion(cx, id);
     await auditoria.registrar(cx, { usuarioId: u.id, accion: 'propiedades.estado', entidad: 'propiedades', entidadId: id, antes: { estado: p.estado }, despues: { estado: d.estado, motivoId, comentario: d.comentario }, ip });
   });
 }

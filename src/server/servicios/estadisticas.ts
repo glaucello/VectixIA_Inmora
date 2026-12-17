@@ -54,6 +54,12 @@ export interface Rendimiento {
 export async function rendimiento(u: Usuario, propiedadId: number, ahora = new Date()): Promise<Rendimiento> {
   const db = pool();
   await exigirAcceso(db, u, propiedadId);
+  return rendimientoDe(propiedadId, ahora);
+}
+
+/** Lo mismo sin controlar permisos: lo usa el portal del propietario, que ya verificó que es titular. */
+export async function rendimientoDe(propiedadId: number, ahora = new Date()): Promise<Rendimiento> {
+  const db = pool();
   const hasta = hoyAr(ahora);
   const desde = sumarDias(hasta, -(DIAS_PERIODO - 1));
   const [filas, anterior] = await Promise.all([

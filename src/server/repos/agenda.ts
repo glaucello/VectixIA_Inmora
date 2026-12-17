@@ -184,11 +184,11 @@ export async function cancelar(ex: Ejecutor, id: number, d: { motivoId: number |
   );
 }
 
-export async function guardarResultado(ex: Ejecutor, id: number, d: { estado: 'realizada' | 'ausente'; interes: number | null; notaInterna: string | null; devolucion: string | null }): Promise<void> {
+export async function guardarResultado(ex: Ejecutor, id: number, d: { estado: 'realizada' | 'ausente'; interes: number | null; notaInterna: string | null; devolucion: string | null; visible: boolean }): Promise<void> {
   await ejecutar(
     ex,
-    `UPDATE visitas SET estado = ?, interes = ?, nota_interna = ?, devolucion_propietario = ?, resultado_en = CURRENT_TIMESTAMP(3), token_hash = NULL WHERE id = ?`,
-    [d.estado, d.interes, d.notaInterna, d.devolucion, id],
+    `UPDATE visitas SET estado = ?, interes = ?, nota_interna = ?, devolucion_propietario = ?, devolucion_visible = ?, resultado_en = CURRENT_TIMESTAMP(3), token_hash = NULL WHERE id = ?`,
+    [d.estado, d.interes, d.notaInterna, d.devolucion, d.visible ? 1 : 0, id],
   );
 }
 

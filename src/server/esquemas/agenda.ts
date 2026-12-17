@@ -44,6 +44,8 @@ export const AccionVisita = z.discriminatedUnion('accion', [
       interes: z.number().int().min(1).max(5).nullish().transform((v) => v ?? null),
       notaInterna: texto(1000),
       devolucion: texto(1000),
+      /** La devolución se ve en la cuenta del propietario (portal de propietarios). */
+      mostrarAlDueno: z.boolean().default(true),
     })
     .strict()
     .refine((v) => v.estado === 'ausente' || v.interes !== null, { message: 'Elegí cuánto le interesó.', path: ['interes'] }),

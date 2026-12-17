@@ -8,14 +8,28 @@ export interface UbicacionElegida {
 }
 interface Opcion extends UbicacionElegida {
   tipo: string;
-  cantidad: number;
+  /** Propiedades publicadas en el lugar; null cuando se ofrecen todos los lugares. */
+  cantidad: number | null;
 }
 
 /**
  * Autocompletar de barrio o localidad (patrón combobox de ARIA): flechas para recorrer, Enter para
  * elegir, Escape para cerrar. Solo ofrece lugares con propiedades publicadas, con cuántas hay.
  */
-export function CampoUbicacion({ inicial, onCambio, etiqueta = 'Barrio o localidad' }: { inicial: UbicacionElegida | null; onCambio: (u: UbicacionElegida | null) => void; etiqueta?: string }) {
+export function CampoUbicacion({
+  inicial,
+  onCambio,
+  etiqueta = 'Barrio o localidad',
+  todas = false,
+  error,
+}: {
+  inicial: UbicacionElegida | null;
+  onCambio: (u: UbicacionElegida | null) => void;
+  etiqueta?: string;
+  /** Ofrece todos los lugares (para cargar una propiedad), no solo los que tienen oferta. */
+  todas?: boolean;
+  error?: string;
+}) {
   const id = useId();
   const [texto, setTexto] = useState(inicial?.ruta ?? '');
   const [opciones, setOpciones] = useState<Opcion[]>([]);
@@ -36,7 +50,7 @@ export function CampoUbicacion({ inicial, onCambio, etiqueta = 'Barrio o localid
       pedido.current = c;
       setBuscando(true);
       try {
-        const r = await fetch(`/api/v1/portal/ubicaciones?q=${encodeURIComponent(q)}`, { signal: c.signal });
+        const r = await fetch(`/api/v1/portal/ubicaciones?q=${encodeURIComponent(q)}${todas ? '&todas=1' : ''}`, { signal: c.signal });
         if (r.ok) {
           const d = (await r.json()) as { ubicaciones: Opcion[] };
           setOpciones(d.ubicaciones);
@@ -50,7 +64,7 @@ export function CampoUbicacion({ inicial, onCambio, etiqueta = 'Barrio o localid
       }
     }, 200);
     return () => clearTimeout(t);
-  }, [texto, elegida]);
+  }, [texto, elegida, todas]);
 
   function elegir(o: Opcion) {
     setElegida(o.ruta);
@@ -75,6 +89,8 @@ export function CampoUbicacion({ inicial, onCambio, etiqueta = 'Barrio o localid
         aria-controls={lista}
         aria-autocomplete="list"
         aria-activedescendant={abierto && activa >= 0 ? `${id}-op-${activa}` : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         autoComplete="off"
         placeholder="Ej.: Palermo, City Bell, Gonnet"
         value={texto}
@@ -106,14 +122,19 @@ export function CampoUbicacion({ inicial, onCambio, etiqueta = 'Barrio o localid
           // El foco queda en el campo; se elige con el mouse sin que el blur cierre la lista antes.
           <li key={o.id} id={`${id}-op-${i}`} role="option" aria-selected={i === activa} onMouseDown={(e) => e.preventDefault()} onClick={() => elegir(o)}>
             <span>{o.ruta}</span>
-            <span className="note">{o.cantidad === 1 ? '1 propiedad' : `${o.cantidad} propiedades`}</span>
+            {o.cantidad !== null && <span className="note">{o.cantidad === 1 ? '1 propiedad' : `${o.cantidad} propiedades`}</span>}
           </li>
         ))}
       </ul>
       <span className="sr-only" role="status">
-        {sinResultados ? 'No hay propiedades publicadas en ese lugar.' : abierto && visibles.length ? `${visibles.length} lugares encontrados.` : ''}
+        {sinResultados ? (todas ? 'No encontramos ese lugar.' : 'No hay propiedades publicadas en ese lugar.') : abierto && visibles.length ? `${visibles.length} lugares encontrados.` : ''}
       </span>
-      {sinResultados && <span className="note">No hay propiedades publicadas en ese lugar.</span>}
+      {error && (
+        <span id={`${id}-error`} className="error">
+          {error}
+        </span>
+      )}
+      {sinResultados && <span className="note">{todas ? 'No encontramos ese lugar. Probá con el barrio o la localidad.' : 'No hay propiedades publicadas en ese lugar.'}</span>}
     </div>
   );
 }

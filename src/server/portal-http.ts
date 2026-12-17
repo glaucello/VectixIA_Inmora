@@ -19,6 +19,9 @@ export async function esDelEquipo(req: NextRequest): Promise<boolean> {
   return (await sesionDesdeToken(req.cookies.get(COOKIE_ACCESO)?.value)) !== null;
 }
 
+/** Cuenta del portal de un pedido a la API, o null si no hay sesión. */
+export const cuentaDePedido = (req: NextRequest) => cuentaDeSesion(req.cookies.get(COOKIE_PORTAL)?.value);
+
 /** Cuenta del portal de un pedido a la API, o 401. */
 export async function exigirCuentaPortal(req: NextRequest): Promise<CuentaPortal> {
   const c = await cuentaDeSesion(req.cookies.get(COOKIE_PORTAL)?.value);

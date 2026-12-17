@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AutorizacionesPropiedad } from '@/components/propiedades/AutorizacionesPropiedad';
+import { DocumentosPropiedad } from '@/components/propiedades/DocumentosPropiedad';
 import { CambiarEstado } from '@/components/propiedades/CambiarEstado';
 import { DuplicarPropiedad } from '@/components/propiedades/DuplicarPropiedad';
 import { EstadoPropiedad } from '@/components/propiedades/EstadoPropiedad';
@@ -23,6 +24,7 @@ import { listar as mediosDe } from '@/server/servicios/medios';
 import { alcanceDe, tienePermiso } from '@/server/servicios/permisos';
 import { claveMapa, ficha as fichaPublica } from '@/server/servicios/portal-busqueda';
 import { agentes, detalle, type Detalle } from '@/server/servicios/propiedades';
+import { documentosEquipo } from '@/server/servicios/propietarios';
 import { deLaPropiedad as titularesDe } from '@/server/servicios/titulares';
 import { requerirSesionPagina } from '@/server/servicios/sesion';
 
@@ -42,7 +44,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     if (e instanceof ErrorApp && e.estado === 404) notFound();
     throw e;
   }
-  const [maestros, equipo, { creada, copia }, medios, llaves, titulares, autorizaciones, interesados, rend] = await Promise.all([
+  const [maestros, equipo, { creada, copia }, medios, llaves, titulares, autorizaciones, interesados, rend, documentos] = await Promise.all([
     leer(),
     agentes(u),
     searchParams,
@@ -52,6 +54,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
     autorizacionesDe(u, Number(id)),
     interesadosDe(u, Number(id)),
     rendimiento(u, Number(id)),
+    tienePermiso(u, 'propiedades.documentos') ? documentosEquipo(u, Number(id)) : null,
   ]);
   const x = d.propiedad;
   // El PDF sale de la ficha del portal: existe solo si está publicada.
@@ -97,6 +100,12 @@ export default async function Pagina({ params, searchParams }: { params: Promise
         </div>
       )}
 
+      {x.origen === 'portal_propietario' && (x.estado === 'pendiente_revision' || x.estado === 'pendiente_tasacion') && (
+        <div className="aviso" role="status">
+          La cargó el propietario desde el sitio{x.estado === 'pendiente_tasacion' ? ' y pide que se la tasemos' : ''}. Revisá los datos, sumá las fotos y, cuando esté lista, publicala: le avisamos por correo.
+        </div>
+      )}
+
       <FotosPropiedad propiedadId={x.id} medios={medios} puedeEditar={d.puede.editar} titulo={titulo} />
 
       <div className="g2" style={{ alignItems: 'start' }}>
@@ -138,6 +147,7 @@ export default async function Pagina({ params, searchParams }: { params: Promise
             hoy={autorizaciones.hoy}
             operaciones={x.operaciones.map((o) => o.operacion)}
           />
+          {documentos && <DocumentosPropiedad url={`/api/v1/propiedades/${x.id}/documentos`} documentos={documentos.documentos} puedeSubir={documentos.puedeSubir} enPortal={false} />}
           {interesados && (
             <InteresadosPropiedad interesados={interesados} publicada={(ESTADOS_PORTAL as readonly string[]).includes(x.estado) && x.operaciones.some((o) => o.publicada)} />
           )}

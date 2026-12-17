@@ -284,7 +284,7 @@ export type AccionVisita =
   | { accion: 'confirmar' }
   | { accion: 'cancelar'; motivoId: number; nota: string | null; avisar: boolean }
   | { accion: 'reprogramar'; fecha: string; hora: string; duracionMin: number; agenteId: number | null; avisar: boolean }
-  | { accion: 'resultado'; estado: 'realizada' | 'ausente'; interes: number | null; notaInterna: string | null; devolucion: string | null };
+  | { accion: 'resultado'; estado: 'realizada' | 'ausente'; interes: number | null; notaInterna: string | null; devolucion: string | null; mostrarAlDueno?: boolean };
 
 export async function actuar(u: Usuario, id: number, a: AccionVisita, ip: string | null): Promise<{ correo: boolean }> {
   return enTransaccion(async (cx) => {
@@ -296,7 +296,7 @@ export async function actuar(u: Usuario, id: number, a: AccionVisita, ip: string
       if (!admiteResultado({ estado: v.estado, inicio: v.inicio.toISOString() })) {
         throw new ErrorApp(409, 'sin_resultado', estaActiva(v) ? 'La devolución se carga cuando la visita ya empezó.' : 'Esta visita ya tiene resultado o está cancelada.');
       }
-      await repo.guardarResultado(cx, id, { estado: a.estado, interes: a.estado === 'realizada' ? a.interes : null, notaInterna: a.notaInterna, devolucion: a.estado === 'realizada' ? a.devolucion : null });
+      await repo.guardarResultado(cx, id, { estado: a.estado, interes: a.estado === 'realizada' ? a.interes : null, notaInterna: a.notaInterna, devolucion: a.estado === 'realizada' ? a.devolucion : null, visible: a.estado === 'realizada' && a.devolucion !== null && a.mostrarAlDueno !== false });
       resumen =
         a.estado === 'realizada'
           ? `Visitó ${detalle.propiedad.codigo}. Interés: ${NOMBRE_INTERES[a.interes!]?.toLowerCase()} (${a.interes}/5).${a.notaInterna ? ` ${a.notaInterna}` : ''}`

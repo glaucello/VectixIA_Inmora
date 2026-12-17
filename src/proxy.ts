@@ -11,7 +11,7 @@ import { verificarAcceso } from '@/server/seguridad/tokens';
 // El login del backoffice y el portal público, que vive en la raíz: inicio, resultados, fichas y las
 // cuentas de los visitantes (sesión propia, cookie inm_portal). El backoffice sigue en /panel, etc.
 // También los enlaces que recibe el interesado: confirmar su visita y ver la selección que le mandaron.
-const PUBLICAS = ['/login', '/portal', '/buscar', '/propiedad', '/tasar', '/visita', '/seleccion', '/mi-cuenta', '/comparar', '/alertas', '/sitemap.xml', '/robots.txt'];
+const PUBLICAS = ['/login', '/portal', '/buscar', '/propiedad', '/tasar', '/visita', '/seleccion', '/mi-cuenta', '/publicar', '/comparar', '/alertas', '/sitemap.xml', '/robots.txt'];
 
 function politicaCsp(nonce: string, https: boolean): string {
   const dev = process.env.NODE_ENV !== 'production';

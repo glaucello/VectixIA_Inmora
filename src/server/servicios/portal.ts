@@ -46,6 +46,7 @@ export interface CuentaPortal {
   id: number;
   email: string;
   nombre: string;
+  personaId: number;
 }
 
 async function nuevaSesion(ex: Ejecutor, cuentaId: number, ctx: Contexto): Promise<string> {
@@ -262,6 +263,65 @@ export async function confirmarRecuperacion(token: string, nueva: string, ctx: C
   });
 }
 
+// ── Acceso del propietario ────────────────────────────────────────────────────
+
+export const DIAS_INVITACION = 7;
+
+/**
+ * Da acceso al portal a un titular invitado desde la ficha de la propiedad. Si ya tiene cuenta, la
+ * marca como propietario y le avisa. Si no, le crea una sin contraseña usable y le manda un enlace
+ * para elegirla (vale 7 días). Devuelve qué pasó, para mostrarlo en el panel.
+ */
+export async function darAccesoPropietario(
+  cx: Ejecutor,
+  d: { personaId: number; email: string; nombre: string; agente: string; propiedad: string },
+): Promise<'invitada' | 'avisada' | 'reciente'> {
+  const email = normalizarEmail(d.email);
+  const propia = await repo.cuentaDePersona(cx, d.personaId);
+  if (propia) {
+    if (!propia.activa || propia.eliminado_en) throw new ErrorApp(409, 'cuenta_inactiva', 'Esa persona dio de baja su cuenta del sitio. Pedile que se registre de nuevo.');
+    await repo.marcarPropietario(cx, propia.id);
+    // Ya tiene contraseña o Google: alcanza con avisarle. Si nunca la eligió, se le reenvía el enlace.
+    if (!propia.email_verificado_en) return mandarInvitacion(cx, propia, d);
+    const s = await repo.segundosDesdeCorreo(cx, propia.id, 'propietario.acceso');
+    if (s !== null && s < SEGUNDOS_ENTRE_CORREOS) return 'reciente';
+    await encolarCorreo(cx, {
+      plantilla: 'propietario.acceso',
+      destinatario: propia.email,
+      personaId: d.personaId,
+      entidad: 'cuenta_portal',
+      entidadId: propia.id,
+      variables: { nombre: d.nombre, agente: d.agente, propiedad: d.propiedad, enlace: direccion('/mi-cuenta#propiedades') },
+    });
+    return 'avisada';
+  }
+  if (await repo.cuentaPorEmail(cx, email)) {
+    throw new ErrorApp(409, 'correo_en_uso', 'Ese correo ya tiene una cuenta del sitio a nombre de otra persona. Revisá el correo del titular.');
+  }
+  // Contraseña al azar que nadie conoce: la cuenta queda sin poder usarse hasta que elija la suya.
+  const id = await repo.crearCuenta(cx, { personaId: d.personaId, email, passwordHash: await hashearClave(nuevoTokenOpaco()) });
+  await repo.marcarPropietario(cx, id);
+  return mandarInvitacion(cx, (await repo.cuentaPorId(cx, id))!, d);
+}
+
+async function mandarInvitacion(cx: Ejecutor, c: repo.CuentaFila, d: { personaId: number; nombre: string; agente: string; propiedad: string }): Promise<'invitada' | 'reciente'> {
+  if (!(await puedeMandar(cx, c.id, 'recuperar_clave'))) return 'reciente';
+  const token = nuevoTokenOpaco();
+  await repo.crearEnlace(cx, { cuentaId: c.id, proposito: 'recuperar_clave', tokenHash: hash(token), minutos: DIAS_INVITACION * 24 * 60 });
+  await encolarCorreo(cx, {
+    plantilla: 'propietario.invitacion',
+    destinatario: c.email,
+    personaId: d.personaId,
+    entidad: 'cuenta_portal',
+    entidadId: c.id,
+    variables: { nombre: d.nombre, agente: d.agente, propiedad: d.propiedad, enlace: enlace('/portal/bienvenida', token), dias: String(DIAS_INVITACION) },
+  });
+  return 'invitada';
+}
+
+/** Enlace a una página del sitio, para los correos que arma otro servicio. */
+export const urlDelSitio = (ruta: string) => direccion(ruta);
+
 export async function salir(token: string | undefined): Promise<void> {
   if (token) await repo.revocarSesion(pool(), hash(token));
 }
@@ -274,5 +334,5 @@ export async function cuentaDeSesion(token: string | undefined): Promise<CuentaP
   if (!s) return null;
   await repo.tocarSesion(db, s.sesion_id);
   const c = await repo.cuentaPorId(db, s.cuenta_id);
-  return c && { id: c.id, email: c.email, nombre: c.nombre };
+  return c && { id: c.id, email: c.email, nombre: c.nombre, personaId: c.persona_id };
 }

@@ -6,6 +6,9 @@ export interface Titular {
   contacto: string;
   porcentaje: number | null;
   principal: boolean;
+  tieneEmail: boolean;
+  /** Acceso al portal de propietarios: sin acceso, invitado (todavía no eligió contraseña) o activo. */
+  portal: 'no' | 'invitado' | 'activo';
 }
 
 /** Suma de los porcentajes cargados (los vacíos no cuentan). */

@@ -8,6 +8,7 @@ import { pool } from '../db';
 import * as cotizaciones from '../repos/cotizaciones';
 import * as inmobiliaria from '../repos/inmobiliaria';
 import * as repo from '../repos/portal-busqueda';
+import * as ubicacionesRepo from '../repos/ubicaciones';
 import type { Contexto } from './auth';
 import { ErrorApp } from './errores';
 
@@ -56,9 +57,14 @@ export const contacto = () => inmobiliaria.datos(pool());
 /** Corredor que figura en el pie del portal. */
 export const matriculado = () => inmobiliaria.matriculadoPrincipal(pool());
 
-export async function ubicaciones(q: string) {
+export async function ubicaciones(q: string, todas = false) {
   const t = q.trim();
   if (t.length < 2) return [];
+  // "Publicá tu propiedad": cualquier barrio o localidad activa, haya o no propiedades publicadas.
+  if (todas) {
+    const r = await ubicacionesRepo.buscar(pool(), t.slice(0, 60), { soloActivas: true, limite: 8 });
+    return r.filter((u) => u.tipo !== 'provincia').map((u) => ({ id: u.id, ruta: u.ruta, tipo: u.tipo, cantidad: null }));
+  }
   return repo.ubicacionesConOferta(pool(), t.slice(0, 60));
 }
 

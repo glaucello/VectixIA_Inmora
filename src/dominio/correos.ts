@@ -45,6 +45,27 @@ export const PLANTILLAS = {
       'Hola {{nombre}}:\n\nTu contraseña del panel se cambió el {{cuando}} con un enlace de recuperación, y cerramos todas tus sesiones abiertas.\n\nSi no fuiste vos, avisale ya a un administrador de la inmobiliaria para que te restablezca el acceso.',
     variables: ['nombre', 'cuando'],
   },
+  'propietario.invitacion': {
+    asunto: 'Seguí tu propiedad en {{marca}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\n{{agente}} te invita a seguir {{propiedad}} desde tu cuenta en {{marca}}: cuántas personas la ven, las consultas, las visitas con lo que comentó tu agente, y los documentos que quieras compartir.\n\nPara entrar, elegí una contraseña con el botón de abajo. El enlace vence en {{dias}} días y sirve una sola vez.\n\nSi no esperabas este correo, ignoralo.',
+    boton: { texto: 'Elegir mi contraseña', url: '{{enlace}}' },
+    variables: ['nombre', 'agente', 'propiedad', 'enlace', 'dias'],
+  },
+  'propietario.acceso': {
+    asunto: 'Ya podés seguir {{propiedad}} desde tu cuenta',
+    cuerpo:
+      'Hola {{nombre}}:\n\n{{agente}} sumó {{propiedad}} a tu cuenta en {{marca}}. Desde ahí ves cuántas personas la miran, las consultas y las visitas, y podés compartir documentos con tu agente.\n\nEntrá con el mismo correo y contraseña de siempre.',
+    boton: { texto: 'Ver mis propiedades', url: '{{enlace}}' },
+    variables: ['nombre', 'agente', 'propiedad', 'enlace'],
+  },
+  'propietario.publicada': {
+    asunto: 'Tu propiedad ya está publicada en {{marca}}',
+    cuerpo:
+      'Hola {{nombre}}:\n\nRevisamos {{propiedad}} y ya está publicada. Desde tu cuenta vas a ver cada día cuántas personas la miran y cuántas consultan.',
+    boton: { texto: 'Ver mi propiedad', url: '{{enlace}}' },
+    variables: ['nombre', 'propiedad', 'enlace'],
+  },
   'crm.consulta_nueva': {
     asunto: 'Nueva consulta de {{persona}}',
     cuerpo:

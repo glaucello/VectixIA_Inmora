@@ -76,7 +76,7 @@ export interface Coordenadas {
   confirmadas: boolean;
 }
 
-export async function crear(ex: Ejecutor, d: DatosPropiedad, x: Coordenadas & { sucursalId: number; creadoPor: number; origen?: 'backoffice' | 'importacion' }): Promise<number> {
+export async function crear(ex: Ejecutor, d: DatosPropiedad, x: Coordenadas & { sucursalId: number; creadoPor: number | null; origen?: 'backoffice' | 'importacion' | 'portal_propietario' }): Promise<number> {
   const cols = CAMPOS.map(([, c]) => c);
   const r = await ejecutar(
     ex,
@@ -160,7 +160,7 @@ export async function quitarOperacion(ex: Ejecutor, operacionId: number): Promis
 
 export async function registrarPrecio(
   ex: Ejecutor,
-  d: { operacionId: number; anterior: number | null; nuevo: number | null; monedaAnterior: Moneda | null; monedaNueva: Moneda; usuarioId: number },
+  d: { operacionId: number; anterior: number | null; nuevo: number | null; monedaAnterior: Moneda | null; monedaNueva: Moneda; usuarioId: number | null },
 ): Promise<void> {
   await ejecutar(ex, 'INSERT INTO propiedad_precios_historial (operacion_id, precio_anterior, precio_nuevo, moneda_anterior, moneda_nueva, usuario_id) VALUES (?, ?, ?, ?, ?, ?)', [
     d.operacionId,
@@ -344,7 +344,7 @@ export async function cambiarEstado(ex: Ejecutor, id: number, estado: EstadoProp
 
 export async function registrarEstado(
   ex: Ejecutor,
-  d: { propiedadId: number; anterior: EstadoPropiedad | null; nuevo: EstadoPropiedad; motivoId: number | null; comentario: string | null; usuarioId: number },
+  d: { propiedadId: number; anterior: EstadoPropiedad | null; nuevo: EstadoPropiedad; motivoId: number | null; comentario: string | null; usuarioId: number | null },
 ): Promise<void> {
   await ejecutar(ex, 'INSERT INTO propiedad_estados_historial (propiedad_id, estado_anterior, estado_nuevo, motivo_id, comentario, usuario_id) VALUES (?, ?, ?, ?, ?, ?)', [
     d.propiedadId,

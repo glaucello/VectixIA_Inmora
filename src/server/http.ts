@@ -178,3 +178,34 @@ export function respuestaPdf(r: { contenido: Buffer; nombre: string }): NextResp
     },
   });
 }
+
+/** Documento privado (PDF o imagen ya verificados por su contenido), con su nombre original. */
+export function respuestaArchivo(r: { contenido: Buffer; nombre: string; mime: string }): NextResponse {
+  const ascii = r.nombre.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  return new NextResponse(new Uint8Array(r.contenido), {
+    headers: {
+      'Content-Type': r.mime,
+      'Content-Disposition': `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(r.nombre)}`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
+      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+    },
+  });
+}
+
+/** Un archivo de un formulario multipart (campo "archivo") más los demás campos de texto. */
+export async function leerArchivo(req: NextRequest, maximo: number, mensajeGrande: string): Promise<{ archivo: File; campos: FormData }> {
+  const grande = () => new ErrorApp(413, 'archivo_grande', mensajeGrande);
+  if (Number(req.headers.get('content-length') ?? 0) > maximo + 64 * 1024) throw grande();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    throw new ErrorApp(400, 'formulario_invalido', 'No se pudo leer el archivo enviado.');
+  }
+  const archivo = form.get('archivo');
+  if (!(archivo instanceof File) || archivo.size === 0) throw new ErrorApp(400, 'sin_archivo', 'Elegí el archivo que querés subir.');
+  if (archivo.size > maximo) throw grande();
+  return { archivo, campos: form };
+}

@@ -25,6 +25,8 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
   const [alta, setAlta] = useState(false);
   const [edicion, setEdicion] = useState<Titular | null>(null);
   const [quitar, setQuitar] = useState<Titular | null>(null);
+  const [acceso, setAcceso] = useState<Titular | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [resultados, setResultados] = useState<Elegida[]>([]);
   const [elegida, setElegida] = useState<Elegida | null>(null);
@@ -49,6 +51,7 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
     setAlta(false);
     setEdicion(null);
     setQuitar(null);
+    setAcceso(null);
     setQ('');
     setResultados([]);
     setElegida(null);
@@ -96,6 +99,8 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
                   <b>{t.nombre}</b>
                 )}
                 {t.principal && p.titulares.length > 1 && <EstadoChip tipo="pendiente">Principal</EstadoChip>}
+                {t.portal === 'activo' && <EstadoChip tipo="positivo">Sigue la propiedad en el sitio</EstadoChip>}
+                {t.portal === 'invitado' && <EstadoChip tipo="en-curso">Invitado al sitio</EstadoChip>}
               </div>
               <div className="note">
                 {[t.porcentaje !== null ? pct(t.porcentaje) : null, t.contacto].filter(Boolean).join(' · ') || 'Sin datos de contacto'}
@@ -108,6 +113,11 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
                   <button type="button" className="btn sm" onClick={() => (cerrar(), setQuitar(t))}>
                     Quitar
                   </button>
+                  {t.portal !== 'activo' && (
+                    <button type="button" className="btn sm" onClick={() => (cerrar(), setAviso(null), setAcceso(t))}>
+                      {t.portal === 'invitado' ? 'Reenviar invitación' : 'Dar acceso al sitio'}
+                    </button>
+                  )}
                 </div>
               )}
             </li>
@@ -115,6 +125,56 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
         </ul>
       )}
       {suma > 0 && suma !== 100 && <p className="note">Los porcentajes cargados suman {pct(suma)}.</p>}
+      {aviso && (
+        <p className="aviso-ok" role="status">
+          {aviso}
+        </p>
+      )}
+
+      <Dialogo abierto={acceso !== null} titulo={acceso ? `Acceso al sitio para ${acceso.nombre}` : ''} onCerrar={cerrar}>
+        {acceso && (
+          <div className="cuerpo">
+            {acceso.tieneEmail ? (
+              <>
+                <p>Le mandamos un correo para que elija su contraseña. Con su cuenta ve esta propiedad: estado, cuántas personas la miran y consultan, las visitas con la devolución que cargues para el propietario y los documentos.</p>
+                <p className="note">Nunca ve quién la visitó ni quién consultó.</p>
+              </>
+            ) : (
+              <p>Este titular no tiene correo cargado. Agregalo en su ficha del CRM y volvé a intentar.</p>
+            )}
+            {f.error && <AvisoError>{f.error}</AvisoError>}
+            <div className="acciones">
+              <button type="button" className="btn" onClick={cerrar}>
+                Cancelar
+              </button>
+              {acceso.tieneEmail && (
+                <button
+                  type="button"
+                  className="btn p"
+                  disabled={f.enviando}
+                  onClick={() =>
+                    void f.enviar(async () => {
+                      const r = await post<{ resultado: 'invitada' | 'avisada' | 'reciente' }>(`${url}/${acceso.personaId}/acceso`, {});
+                      const nombre = acceso.nombre;
+                      cerrar();
+                      setAviso(
+                        r.resultado === 'invitada'
+                          ? `Listo: le mandamos a ${nombre} el correo para elegir su contraseña. El enlace vale 7 días.`
+                          : r.resultado === 'avisada'
+                            ? `${nombre} ya tenía cuenta en el sitio: le avisamos por correo que puede seguir esta propiedad.`
+                            : 'Ya le mandamos un correo hace menos de un minuto. Esperá un momento antes de reenviarlo.',
+                      );
+                      router.refresh();
+                    })
+                  }
+                >
+                  {f.enviando ? 'Enviando…' : 'Mandar el correo'}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </Dialogo>
 
       <Dialogo abierto={alta} titulo="Sumar titular" onCerrar={cerrar}>
         <form onSubmit={agregar} noValidate className="stk">
@@ -232,7 +292,7 @@ export function TitularesPropiedad(p: { propiedadId: number; titulares: Titular[
 
       <Dialogo abierto={quitar !== null} titulo={quitar ? `Quitar a ${quitar.nombre}` : ''} onCerrar={cerrar}>
         {quitar && (
-          <div className="stk">
+          <div className="cuerpo">
             <p>Deja de figurar como titular de esta propiedad. La persona sigue en el CRM.</p>
             {f.error && <AvisoError>{f.error}</AvisoError>}
             <div className="acciones">

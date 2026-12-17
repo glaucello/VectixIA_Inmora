@@ -65,7 +65,7 @@ export default async function LayoutSitio({ children }: { children: React.ReactN
           {datos.textoLegal && <p className="note">{datos.textoLegal}</p>}
         </div>
         <div className="note">
-          © {anio} {tema.nombreComercial} · <Link href="/tasar">Tasá tu propiedad</Link> · <Link href="/login">Acceso del equipo</Link> · Desarrollado por VectixIA Inmora
+          © {anio} {tema.nombreComercial} · <Link href="/tasar">Tasá tu propiedad</Link> · <Link href="/publicar">Publicá tu propiedad</Link> · <Link href="/login">Acceso del equipo</Link> · Desarrollado por VectixIA Inmora
         </div>
       </footer>
     </div>

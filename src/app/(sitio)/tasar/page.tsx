@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { FormularioConsulta } from '@/components/portal/FormularioConsulta';
 import { tiposParaTasar } from '@/server/servicios/consultas-portal';
 import { temaDelSitio } from '@/server/servicios/tema';
@@ -25,6 +26,9 @@ export default async function Tasar() {
           <li>Fotos, publicación y difusión a cargo nuestro.</li>
           <li>Te acompañamos hasta la firma.</li>
         </ul>
+        <p className="note">
+          ¿Preferís cargarla vos? <Link href="/publicar">Publicá tu propiedad</Link> desde tu cuenta y seguí cuántos la miran.
+        </p>
       </div>
       <section className="caja-tasar" aria-label="Pedir tasación">
         <FormularioConsulta tipos={tipos} />

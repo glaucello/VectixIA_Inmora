@@ -22,7 +22,7 @@ export async function deLaPropiedad(u: Usuario, propiedadId: number): Promise<{ 
   return { titulares: await repo.deLaPropiedad(db, propiedadId), puedeEditar };
 }
 
-function revisarSuma(t: Titular[]) {
+function revisarSuma(t: Pick<Titular, 'porcentaje'>[]) {
   const s = sumaPorcentajes(t);
   if (s > 100) throw new ErrorApp(400, 'porcentaje_excedido', `Los porcentajes suman ${s.toLocaleString('es-AR')} %: no pueden pasar de 100 %.`);
 }
@@ -37,7 +37,7 @@ export async function agregar(u: Usuario, propiedadId: number, d: { personaId: n
     await verPersona(cx, u, d.personaId);
     const t = await repo.deLaPropiedad(cx, propiedadId, true);
     if (t.some((x) => x.personaId === d.personaId)) throw new ErrorApp(409, 'titular_repetido', 'Esa persona ya es titular de esta propiedad.');
-    revisarSuma([...t, { ...d, nombre: '', contacto: '' }]);
+    revisarSuma([...t, { porcentaje: d.porcentaje }]);
     await repo.agregar(cx, propiedadId, { ...d, principal: false });
     await repo.fijarPrincipal(cx, propiedadId, d.principal || t.length === 0 ? d.personaId : null);
     await auditar(cx, u, propiedadId, 'agregado', d, ip);

@@ -32,6 +32,24 @@ export async function cuentaPorId(ex: Ejecutor, id: number, paraActualizar = fal
   return normalizar(await fila<CuentaFila>(ex, `${SELECT_CUENTA} WHERE c.id = ?${paraActualizar ? ' FOR UPDATE' : ''}`, [id]));
 }
 
+export async function cuentaDePersona(ex: Ejecutor, personaId: number): Promise<CuentaFila | null> {
+  return normalizar(await fila<CuentaFila>(ex, `${SELECT_CUENTA} WHERE c.persona_id = ? FOR UPDATE`, [personaId]));
+}
+
+/** Segundos desde el último correo de esa plantilla a la cuenta (null si nunca se mandó). */
+export async function segundosDesdeCorreo(ex: Ejecutor, cuentaId: number, plantilla: string): Promise<number | null> {
+  const f = await fila<{ s: number | null }>(
+    ex,
+    "SELECT TIMESTAMPDIFF(SECOND, MAX(creado_en), UTC_TIMESTAMP(3)) AS s FROM correos_enviados WHERE entidad = 'cuenta_portal' AND entidad_id = ? AND plantilla = ?",
+    [cuentaId, plantilla],
+  );
+  return f?.s === null || f?.s === undefined ? null : Number(f.s);
+}
+
+export async function marcarPropietario(ex: Ejecutor, id: number): Promise<void> {
+  await ejecutar(ex, 'UPDATE cuentas_portal SET es_propietario = 1 WHERE id = ? AND es_propietario = 0', [id]);
+}
+
 /** Persona ya cargada con ese correo y sin cuenta (p. ej. dejó una consulta antes): se reusa. */
 export async function personaSinCuentaPorEmail(ex: Ejecutor, email: string): Promise<number | null> {
   const f = await fila<{ id: number }>(

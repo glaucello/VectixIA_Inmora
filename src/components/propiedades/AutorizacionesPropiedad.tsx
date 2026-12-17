@@ -203,7 +203,7 @@ export function AutorizacionesPropiedad(p: { propiedadId: number; autorizaciones
 
       <Dialogo abierto={dialogo?.tipo === 'revocar'} titulo="Revocar autorización" onCerrar={() => setDialogo(null)}>
         {dialogo?.tipo === 'revocar' && (
-          <div className="stk">
+          <div className="cuerpo">
             <p>
               La autorización de {NOMBRE_OPERACION[dialogo.a.operacion].toLowerCase()} deja de estar vigente desde hoy y no se avisa más su vencimiento. Usalo si el propietario
               la dejó sin efecto.

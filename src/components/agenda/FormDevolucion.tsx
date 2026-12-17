@@ -35,6 +35,7 @@ export function FormDevolucion({
         interes: estado === 'realizada' && d.get('interes') ? Number(d.get('interes')) : null,
         notaInterna: s('notaInterna'),
         devolucion: estado === 'realizada' ? s('devolucion') : null,
+        mostrarAlDueno: d.get('mostrarAlDueno') === 'on',
       });
       await onListo(d);
     });
@@ -71,6 +72,11 @@ export function FormDevolucion({
       <Campo etiqueta="Nota interna" nombre="notaInterna" tipo="area" rows={2} maxLength={1000} ayuda="Solo la ve el equipo." error={f.campos.notaInterna} />
       {estado === 'realizada' && (
         <Campo etiqueta="Devolución para el propietario" nombre="devolucion" tipo="area" rows={3} maxLength={1000} ayuda="Sin datos del interesado: qué le pareció la propiedad." error={f.campos.devolucion} />
+      )}
+      {estado === 'realizada' && (
+        <label className="check">
+          <input type="checkbox" name="mostrarAlDueno" defaultChecked /> Mostrársela al propietario en su cuenta del sitio
+        </label>
       )}
       {children}
       {f.error && <AvisoError>{f.error}</AvisoError>}
