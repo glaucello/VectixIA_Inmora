@@ -248,7 +248,19 @@ export function DialogoEditarOportunidad({ abierto, onCerrar, o }: { abierto: bo
 }
 
 /** "Qué busca": la búsqueda activa de una oportunidad de demanda (para cruzarla con la cartera). */
-export function DialogoBusqueda({ abierto, onCerrar, o, tipos }: { abierto: boolean; onCerrar: () => void; o: Oportunidad; tipos: { id: number; nombre: string }[] }) {
+export function DialogoBusqueda({
+  abierto,
+  onCerrar,
+  o,
+  tipos,
+  amenities = [],
+}: {
+  abierto: boolean;
+  onCerrar: () => void;
+  o: Oportunidad;
+  tipos: { id: number; nombre: string }[];
+  amenities?: { clave: string; nombre: string }[];
+}) {
   const router = useRouter();
   const f = useEnvio();
   const b = o.busquedaActiva;
@@ -269,6 +281,11 @@ export function DialogoBusqueda({ abierto, onCerrar, o, tipos }: { abierto: bool
         precioMaximo: s('precioMaximo'),
         ambientesMin: n('ambientesMin'),
         dormitorios: n('dormitorios'),
+        banosMin: n('banosMin'),
+        cocherasMin: n('cocherasMin'),
+        supMin: s('supMin'),
+        expensasMax: s('expensasMax'),
+        amenities: d.getAll('amenities').map(String),
         comentarios: s('comentarios'),
         tipos: d.getAll('tipos').map(Number),
         ubicaciones: ubicaciones.map((u) => u.id),
@@ -293,6 +310,14 @@ export function DialogoBusqueda({ abierto, onCerrar, o, tipos }: { abierto: bool
         <div className="f2">
           <Campo etiqueta="Ambientes (mínimo)" nombre="ambientesMin" inputMode="numeric" maxLength={2} defaultValue={b?.ambientesMin ?? ''} error={f.campos.ambientesMin} />
           <Campo etiqueta="Dormitorios (mínimo)" nombre="dormitorios" inputMode="numeric" maxLength={2} defaultValue={b?.dormitorios ?? ''} error={f.campos.dormitorios} />
+        </div>
+        <div className="f2">
+          <Campo etiqueta="Baños (mínimo)" nombre="banosMin" inputMode="numeric" maxLength={2} defaultValue={b?.banosMin ?? ''} error={f.campos.banosMin} />
+          <Campo etiqueta="Cocheras (mínimo)" nombre="cocherasMin" inputMode="numeric" maxLength={2} defaultValue={b?.cocherasMin ?? ''} error={f.campos.cocherasMin} />
+        </div>
+        <div className="f2">
+          <Campo etiqueta="Superficie cubierta mínima (m²)" nombre="supMin" inputMode="decimal" maxLength={10} defaultValue={b?.supMin ? String(Number(b.supMin)) : ''} error={f.campos.supMin} />
+          <Campo etiqueta="Expensas máximas" nombre="expensasMax" inputMode="decimal" maxLength={15} defaultValue={b?.expensasMax ? String(Number(b.expensasMax)) : ''} error={f.campos.expensasMax} ayuda="En la misma moneda que el precio." />
         </div>
         <fieldset className="grupo">
           <legend>Tipo de propiedad</legend>
@@ -330,7 +355,21 @@ export function DialogoBusqueda({ abierto, onCerrar, o, tipos }: { abierto: bool
             }}
           />
         </fieldset>
-        <Campo etiqueta="Comentarios" nombre="comentarios" tipo="area" rows={2} maxLength={1000} defaultValue={b?.comentarios ?? ''} error={f.campos.comentarios} placeholder="Con cochera, que acepte mascotas…" />
+        {amenities.length > 0 && (
+          <fieldset className="grupo">
+            <legend>Imprescindible</legend>
+            <p className="ayuda">Solo lo que no negocia: si a una propiedad le falta, baja su puntaje.</p>
+            <div className="checks">
+              {amenities.map((a) => (
+                <label key={a.clave} className="chk">
+                  <input type="checkbox" name="amenities" value={a.clave} defaultChecked={b?.amenities.includes(a.clave)} />
+                  {a.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <Campo etiqueta="Comentarios" nombre="comentarios" tipo="area" rows={2} maxLength={1000} defaultValue={b?.comentarios ?? ''} error={f.campos.comentarios} placeholder="Lo que no entra en los campos: que sea luminoso, cerca del colegio…" />
         <div className="acciones">
           <button type="button" className="btn" onClick={cerrar}>
             Cancelar

@@ -1,4 +1,4 @@
-// pnpm worker → procesa la cola de trabajos (correos, dólar MEP y, más adelante, PDF y matching), avisa
+// pnpm worker → procesa la cola de trabajos (correos, dólar MEP y matching de propiedades publicadas), avisa
 // las llaves que no volvieron a tiempo y las autorizaciones por vencer, vigila el plazo de primera respuesta de las consultas (SLA) y
 // recuerda las visitas al interesado.
 // En el servidor corre en su propio contenedor, al lado de la app. Se corta con Ctrl+C o SIGTERM:
@@ -17,6 +17,7 @@ async function main() {
   const { programarMep } = await import('../src/server/servicios/cotizaciones');
   const { avisarVencidas } = await import('../src/server/servicios/llaves');
   const { avisarVencimientos } = await import('../src/server/servicios/autorizaciones');
+  const { calcularPendientes } = await import('../src/server/servicios/matching');
   const { vigilarSla } = await import('../src/server/servicios/crm');
   const { recordarVisitas } = await import('../src/server/servicios/visitas');
   const { limpiarIdempotencia } = await import('../src/server/repos/entrada');
@@ -59,6 +60,9 @@ async function main() {
         // Visitas de mañana: recordatorio al interesado (una vez por visita).
         const recordadas = await recordarVisitas();
         if (recordadas) console.log(`[worker] ${recordadas} recordatorio(s) de visita`);
+        // Búsquedas que nunca se cruzaron con la cartera (las de antes del matching): de a 20.
+        const busquedas = await calcularPendientes();
+        if (busquedas) console.log(`[worker] ${busquedas} búsqueda(s) cruzada(s) con la cartera`);
         await limpiarIdempotencia(pool());
       }
       const r = await procesarUno(MANEJADORES);

@@ -161,6 +161,8 @@ export interface Candidata {
   ubicacion: string;
   precio: string;
   yaEnviada: boolean;
+  /** Puntaje del matching (0 a 100) cuando la sugerencia sale de lo que busca. */
+  puntaje?: number;
 }
 
 /** Lo que ve el interesado al abrir el enlace (solo datos públicos). */

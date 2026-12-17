@@ -21,6 +21,7 @@ import { exigir } from './acceso';
 import { ErrorApp, prohibido } from './errores';
 import { aTarjeta, conAcceso, cuentaContacto, motivosPerdida, puedeSobre } from './oportunidades';
 import { minutosSla } from './crm';
+import { deOportunidades as coincidenciasDe } from './matching';
 import type { Usuario } from './sesion';
 import * as visitas from './visitas';
 import * as tasacionesRepo from '../repos/tasaciones';
@@ -56,7 +57,7 @@ export async function listar(u: Usuario, f: { q: string | null; responsableId: n
 export async function ficha(u: Usuario, id: number): Promise<Ficha> {
   const db = pool();
   await verPersona(db, u, id);
-  const [persona, ops, interacciones, consultas, tareas, props, embudos, motivos, equipo, sla, tipos] = await Promise.all([
+  const [persona, ops, interacciones, consultas, tareas, props, embudos, motivos, equipo, sla, tipos, amenities] = await Promise.all([
     personas.porId(db, id),
     repo.dePersona(db, id),
     repo.interaccionesDePersona(db, id),
@@ -68,6 +69,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
     repo.agentes(db),
     minutosSla(db),
     maestros.tipos(db),
+    maestros.amenities(db),
   ]);
   if (!persona) throw noExiste();
   // Solo las oportunidades que entran en el alcance de quien mira.
@@ -75,7 +77,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
   for (const o of ops) {
     if (await conAcceso(db, u, o.id).then(() => true, () => false)) visibles.push(o);
   }
-  const [busquedas, enviadas, susVisitas, susTasaciones] = await Promise.all([
+  const [busquedas, enviadas, susVisitas, susTasaciones, coincidencias] = await Promise.all([
     repo.busquedasDe(
       db,
       visibles.map((o) => o.id),
@@ -89,6 +91,8 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
       db,
       visibles.filter((o) => o.embudo === 'captacion').map((o) => o.id),
     ),
+    // Matching: las propiedades publicadas que coinciden con lo que busca (solo demanda abierta).
+    coincidenciasDe(visibles.filter((o) => o.embudo === 'demanda' && !o.cerradaEn).map((o) => o.id)),
   ]);
   const conVisitas = tienePermiso(u, 'visitas.gestionar');
   const oportunidades = await Promise.all(
@@ -109,6 +113,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
         historial: await repo.historial(db, o.id),
         enviadas: enviadas.get(o.id) ?? [],
         tasacion: susTasaciones.get(o.id) ?? null,
+        coincidencias: coincidencias.get(o.id) ?? [],
       };
     }),
   );
@@ -127,6 +132,7 @@ export async function ficha(u: Usuario, id: number): Promise<Ficha> {
     motivos,
     equipo: equipo.map(({ id: i, nombre }) => ({ id: i, nombre })),
     tipos: tipos.filter((t) => t.activo).map(({ id: i, nombre }) => ({ id: i, nombre })),
+    amenities: amenities.filter((a) => a.activo && a.esFiltro).map(({ clave, nombre }) => ({ clave, nombre })),
     agenda: conVisitas
       ? {
           equipo: (await agendaRepo.agentesAgenda(db)).map(({ id: i, nombre }) => ({ id: i, nombre })),

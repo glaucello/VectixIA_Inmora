@@ -11,6 +11,8 @@ import { AvisoError } from '../ui/Formulario';
 import { ChipEtapa, ChipSla, fechaCorta, fechaHora, montoTexto } from './comun';
 import { DialogoBusqueda, DialogoEditarOportunidad } from './DialogosFicha';
 import { DialogoEnviar } from './DialogoEnviar';
+import { CoincidenciasOportunidad } from './Coincidencias';
+import type { CoincidenciaPropiedad } from '@/dominio/matching';
 import { plata, type TasacionResumen } from '@/dominio/tasaciones';
 import { ChipTasacion } from '../tasaciones/ChipTasacion';
 import { DialogoAgendarTasacion } from '../tasaciones/DialogosTasacion';
@@ -53,6 +55,7 @@ export function OportunidadFicha({
   embudo,
   equipo,
   tipos,
+  amenities = [],
   ahora,
   onMover,
   onInteraccion,
@@ -61,10 +64,12 @@ export function OportunidadFicha({
   tasacion = null,
   usuarioId = 0,
 }: {
-  o: Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion?: TasacionResumen | null };
+  o: Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion?: TasacionResumen | null; coincidencias?: CoincidenciaPropiedad[] };
   embudo: Embudo;
   equipo: { id: number; nombre: string }[];
   tipos: { id: number; nombre: string }[];
+  /** Lo que se puede marcar como imprescindible en "Qué busca". */
+  amenities?: { clave: string; nombre: string }[];
   ahora: Date;
   onMover: (etapa: Etapa) => void;
   onInteraccion: () => void;
@@ -241,6 +246,15 @@ export function OportunidadFicha({
         </div>
       )}
 
+      {o.embudo === 'demanda' && abierta && (
+        <CoincidenciasOportunidad
+          oportunidadId={o.id}
+          coincidencias={o.coincidencias ?? []}
+          conBusqueda={o.busquedaActiva !== null}
+          puedeEditar={o.puede.editar}
+        />
+      )}
+
       {o.enviadas.length > 0 && (
         <details className="historial enviadas" open={o.enviadas.some((e) => e.reaccion !== 'sin_respuesta')}>
           <summary>Propiedades enviadas ({o.enviadas.length})</summary>
@@ -279,7 +293,7 @@ export function OportunidadFicha({
         </details>
       )}
       {o.puede.editar && <DialogoEditarOportunidad abierto={editar} onCerrar={() => setEditar(false)} o={o} />}
-      {o.puede.editar && o.embudo === 'demanda' && <DialogoBusqueda abierto={busqueda} onCerrar={() => setBusqueda(false)} o={o} tipos={tipos} />}
+      {o.puede.editar && o.embudo === 'demanda' && <DialogoBusqueda abierto={busqueda} onCerrar={() => setBusqueda(false)} o={o} tipos={tipos} amenities={amenities} />}
       {puedeTasar && tasacion && (
         <DialogoAgendarTasacion
           abierto={tasar}

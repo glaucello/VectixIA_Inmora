@@ -330,7 +330,8 @@ export async function busquedasDe(ex: Ejecutor, oportunidades: number[]): Promis
   const marcas = oportunidades.map(() => '?').join(',');
   const bs = await filas<Record<string, unknown>>(
     ex,
-    `SELECT b.id, b.oportunidad_id, b.operacion, b.moneda, b.precio_minimo, b.precio_maximo, b.ambientes_min, b.dormitorios_min, b.comentarios
+    `SELECT b.id, b.oportunidad_id, b.operacion, b.moneda, b.precio_minimo, b.precio_maximo, b.ambientes_min, b.dormitorios_min,
+            b.banos_min, b.cocheras_min, b.sup_min_m2, b.expensas_maximas, b.amenities, b.comentarios
        FROM busquedas_activas b WHERE b.oportunidad_id IN (${marcas}) AND b.activa = 1 ORDER BY b.id`,
     oportunidades,
   );
@@ -357,6 +358,11 @@ export async function busquedasDe(ex: Ejecutor, oportunidades: number[]): Promis
       precioMaximo: s(b.precio_maximo),
       ambientesMin: n(b.ambientes_min),
       dormitorios: n(b.dormitorios_min),
+      banosMin: n(b.banos_min),
+      cocherasMin: n(b.cocheras_min),
+      supMin: s(b.sup_min_m2),
+      expensasMax: s(b.expensas_maximas),
+      amenities: ((typeof b.amenities === 'string' ? JSON.parse(b.amenities) : b.amenities) as string[] | null) ?? [],
       comentarios: s(b.comentarios),
       tipos: tipos.filter((t) => Number(t.busqueda_id) === id).map((t) => ({ id: Number(t.id), nombre: t.nombre })),
       ubicaciones: ubic.filter((u) => Number(u.busqueda_id) === id).map((u) => ({ id: Number(u.id), nombre: u.nombre })),
@@ -367,20 +373,23 @@ export async function busquedasDe(ex: Ejecutor, oportunidades: number[]): Promis
 
 export async function guardarBusqueda(
   ex: Ejecutor,
-  d: { personaId: number; oportunidadId: number; operacion: Operacion; moneda: Moneda; precioMinimo: string | null; precioMaximo: string | null; ambientesMin: number | null; dormitorios: number | null; comentarios: string | null; tipos: number[]; ubicaciones: number[] },
+  d: { personaId: number; oportunidadId: number } & DatosBusqueda,
 ): Promise<number> {
   const previa = await fila<{ id: number }>(ex, 'SELECT id FROM busquedas_activas WHERE oportunidad_id = ? AND activa = 1 ORDER BY id LIMIT 1 FOR UPDATE', [d.oportunidadId]);
-  const valores = [d.operacion, d.moneda, d.precioMinimo, d.precioMaximo, d.ambientesMin, d.dormitorios, d.comentarios];
+  const valores = [d.operacion, d.moneda, d.precioMinimo, d.precioMaximo, d.ambientesMin, d.dormitorios, d.banosMin, d.cocherasMin, d.supMin, d.expensasMax, d.amenities.length ? JSON.stringify(d.amenities) : null, d.comentarios];
   let id: number;
   if (previa) {
     id = Number(previa.id);
-    await ejecutar(ex, 'UPDATE busquedas_activas SET operacion = ?, moneda = ?, precio_minimo = ?, precio_maximo = ?, ambientes_min = ?, dormitorios_min = ?, comentarios = ? WHERE id = ?', [...valores, id]);
+    await ejecutar(ex, `UPDATE busquedas_activas SET operacion = ?, moneda = ?, precio_minimo = ?, precio_maximo = ?, ambientes_min = ?, dormitorios_min = ?,
+              banos_min = ?, cocheras_min = ?, sup_min_m2 = ?, expensas_maximas = ?, amenities = ?, comentarios = ? WHERE id = ?`, [...valores, id]);
     await ejecutar(ex, 'DELETE FROM busqueda_activa_tipos WHERE busqueda_id = ?', [id]);
     await ejecutar(ex, 'DELETE FROM busqueda_activa_ubicaciones WHERE busqueda_id = ?', [id]);
   } else {
     const r = await ejecutar(
       ex,
-      'INSERT INTO busquedas_activas (persona_id, oportunidad_id, operacion, moneda, precio_minimo, precio_maximo, ambientes_min, dormitorios_min, comentarios) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      `INSERT INTO busquedas_activas (persona_id, oportunidad_id, operacion, moneda, precio_minimo, precio_maximo, ambientes_min, dormitorios_min,
+                                      banos_min, cocheras_min, sup_min_m2, expensas_maximas, amenities, comentarios)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [d.personaId, d.oportunidadId, ...valores],
     );
     id = Number(r.insertId);
@@ -388,6 +397,31 @@ export async function guardarBusqueda(
   for (const t of d.tipos) await ejecutar(ex, 'INSERT INTO busqueda_activa_tipos (busqueda_id, tipo_propiedad_id) VALUES (?, ?)', [id, t]);
   for (const u of d.ubicaciones) await ejecutar(ex, 'INSERT INTO busqueda_activa_ubicaciones (busqueda_id, ubicacion_id) VALUES (?, ?)', [id, u]);
   return id;
+}
+
+/** Lo que se guarda de "Qué busca". */
+export interface DatosBusqueda {
+  operacion: Operacion;
+  moneda: Moneda;
+  precioMinimo: string | null;
+  precioMaximo: string | null;
+  ambientesMin: number | null;
+  dormitorios: number | null;
+  banosMin: number | null;
+  cocherasMin: number | null;
+  supMin: string | null;
+  expensasMax: string | null;
+  amenities: string[];
+  comentarios: string | null;
+  tipos: number[];
+  ubicaciones: number[];
+}
+
+/** Las claves existen entre los amenities activos. */
+export async function amenitiesValidos(ex: Ejecutor, claves: string[]): Promise<boolean> {
+  if (!claves.length) return true;
+  const r = await fila<{ c: number }>(ex, `SELECT COUNT(*) AS c FROM amenities WHERE activo = 1 AND clave IN (${claves.map(() => '?').join(',')})`, claves);
+  return Number(r?.c) === claves.length;
 }
 
 export async function tiposValidos(ex: Ejecutor, ids: number[]): Promise<boolean> {

@@ -7,6 +7,7 @@ import { enTransaccion, pool } from '../db';
 import * as repo from '../repos/agenda';
 import * as auditoria from '../repos/auditoria';
 import * as crmRepo from '../repos/crm';
+import * as matchingRepo from '../repos/matching';
 import * as parametros from '../repos/parametros';
 import * as personasRepo from '../repos/personas';
 import * as portal from '../repos/portal-busqueda';
@@ -15,6 +16,7 @@ import type { Contexto } from './auth';
 import { encolarCorreo } from './correo';
 import { marcarContacto } from './crm';
 import { ErrorApp } from './errores';
+import { deOportunidades as coincidenciasDe } from './matching';
 import { conAcceso } from './oportunidades';
 import type { Usuario } from './sesion';
 
@@ -33,6 +35,14 @@ export async function candidatas(u: Usuario, oportunidadId: number, q: string | 
   const o = await conAcceso(db, u, oportunidadId, 'oportunidades.editar');
   if (o.embudo !== 'demanda') throw new ErrorApp(400, 'no_es_demanda', 'Solo se mandan propiedades a quien busca comprar o alquilar.');
   const busqueda = (await crmRepo.busquedasDe(db, [o.id])).get(o.id);
+  // Con "Qué busca" cargado y sin texto: las coincidencias del matching, de mayor a menor puntaje.
+  if (busqueda && !q?.trim()) {
+    const c = (await coincidenciasDe([o.id])).get(o.id) ?? [];
+    return c
+      .filter((x) => x.estado !== 'descartada')
+      .slice(0, 30)
+      .map((x) => ({ id: x.propiedadId, codigo: x.codigo, titulo: x.titulo, ubicacion: x.ubicacion, precio: x.precio, yaEnviada: x.yaEnviada, puntaje: x.puntaje }));
+  }
   return repo.candidatas(db, {
     oportunidadId: o.id,
     q: q?.trim() || null,
@@ -71,6 +81,11 @@ export async function enviar(u: Usuario, oportunidadId: number, d: { propiedades
     const dias = await parametros.leer(cx, 'enviadas.dias_enlace', 30);
     const seleccionId = await repo.crearSeleccion(cx, { oportunidadId: o.id, canal: d.canal, mensaje: d.mensaje, tokenHash: hash(token), venceEn: new Date(Date.now() + Math.max(1, dias) * 86_400_000), enviadaPor: u.id });
     for (const p of publicadas) await repo.enviar(cx, { oportunidadId: o.id, propiedadId: p.id, seleccionId, canal: d.canal, enviadaPor: u.id });
+    await matchingRepo.marcarEnviadas(
+      cx,
+      o.id,
+      publicadas.map((p) => p.id),
+    );
 
     const enlace = `${raiz}/seleccion/${token}`;
     const cantidad = publicadas.length === 1 ? 'una propiedad' : `${publicadas.length} propiedades`;

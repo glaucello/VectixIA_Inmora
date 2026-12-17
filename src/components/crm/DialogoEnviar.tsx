@@ -129,7 +129,7 @@ export function DialogoEnviar({
           </div>
           <fieldset className="candidatas">
             <legend>
-              {q.trim() ? 'Resultados' : 'Sugeridas por lo que busca'} · elegidas {elegidas.size} de {MAX_POR_SELECCION}
+              {q.trim() ? 'Resultados' : 'Las que coinciden con lo que busca'} · elegidas {elegidas.size} de {MAX_POR_SELECCION}
             </legend>
             {lista === null && <p className="note">Buscando…</p>}
             {lista?.length === 0 && <p className="note">{q.trim() ? 'No hay propiedades publicadas con ese texto.' : 'No hay publicadas que coincidan. Buscá por código o barrio.'}</p>}
@@ -143,6 +143,7 @@ export function DialogoEnviar({
                         <b>{c.codigo}</b> · {c.titulo}
                       </span>
                       <span className="note">
+                        {c.puntaje !== undefined && `${c.puntaje} % de coincidencia · `}
                         {c.ubicacion} · {c.precio}
                         {c.yaEnviada && ' · ya se la mandaste'}
                       </span>

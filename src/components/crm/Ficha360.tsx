@@ -132,6 +132,7 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                 embudo={f.embudos.find((e) => e.clave === o.embudo)!}
                 equipo={f.equipo}
                 tipos={f.tipos}
+                amenities={f.amenities}
                 ahora={ahora}
                 onMover={(etapa) => void mover({ id: o.id, nombre }, etapa)}
                 onInteraccion={() => setInteraccion({ op: o.id })}
@@ -151,6 +152,7 @@ export function Ficha360({ f, usuarioId, puedeAsignarPersona }: { f: Ficha; usua
                     embudo={f.embudos.find((e) => e.clave === o.embudo)!}
                     equipo={f.equipo}
                     tipos={f.tipos}
+                    amenities={f.amenities}
                     ahora={ahora}
                     onMover={(etapa) => void mover({ id: o.id, nombre }, etapa)}
                     onInteraccion={() => setInteraccion({ op: o.id })}

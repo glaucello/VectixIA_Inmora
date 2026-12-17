@@ -117,6 +117,15 @@ export const BusquedaActiva = z
     precioMaximo: monto,
     ambientesMin: enteroChico,
     dormitorios: enteroChico,
+    banosMin: enteroChico,
+    cocherasMin: enteroChico,
+    supMin: monto,
+    expensasMax: monto,
+    amenities: z
+      .array(z.string().trim().regex(/^[a-z0-9_]{1,40}$/))
+      .max(30)
+      .nullish()
+      .transform((a) => [...new Set(a ?? [])]),
     comentarios: texto(1000),
     tipos: z.array(id).max(20).transform((a) => [...new Set(a)]),
     ubicaciones: z.array(id).max(30).transform((a) => [...new Set(a)]),

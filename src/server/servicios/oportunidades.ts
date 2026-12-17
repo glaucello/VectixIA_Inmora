@@ -14,7 +14,7 @@ import {
   type TipoConsulta,
 } from '@/dominio/crm';
 import { alcanceDe, tienePermiso, type Permiso } from '@/dominio/permisos';
-import type { Moneda, Operacion } from '@/dominio/propiedades';
+import type { Moneda } from '@/dominio/propiedades';
 import { enTransaccion, pool } from '../db';
 import * as auditoria from '../repos/auditoria';
 import * as repo from '../repos/crm';
@@ -23,6 +23,7 @@ import * as propiedades from '../repos/propiedades';
 import { filas as filasSql, type Ejecutor } from '../repos/tipos';
 import { exigir } from './acceso';
 import { marcarContacto, minutosSla, procesarConsulta } from './crm';
+import { calcularBusqueda } from './matching';
 import { ErrorApp, prohibido } from './errores';
 import type { Usuario } from './sesion';
 
@@ -181,7 +182,7 @@ export async function editar(
 export async function guardarBusqueda(
   u: Usuario,
   id: number,
-  d: { operacion: Operacion; moneda: Moneda; precioMinimo: string | null; precioMaximo: string | null; ambientesMin: number | null; dormitorios: number | null; comentarios: string | null; tipos: number[]; ubicaciones: number[] },
+  d: repo.DatosBusqueda,
   ip: string | null,
 ): Promise<void> {
   await enTransaccion(async (cx) => {
@@ -189,7 +190,10 @@ export async function guardarBusqueda(
     if (o.embudo !== 'demanda') throw new ErrorApp(400, 'solo_demanda', 'Qué busca se carga en las oportunidades de demanda.');
     if (!(await repo.tiposValidos(cx, d.tipos))) throw new ErrorApp(400, 'tipo_invalido', 'Elegí tipos de propiedad de la lista.');
     if (!(await repo.ubicacionesValidas(cx, d.ubicaciones))) throw new ErrorApp(400, 'ubicacion_invalida', 'Elegí ubicaciones de la lista.');
-    await repo.guardarBusqueda(cx, { personaId: o.personaId, oportunidadId: id, ...d });
+    if (!(await repo.amenitiesValidos(cx, d.amenities))) throw new ErrorApp(400, 'amenity_invalido', 'Elegí lo imprescindible de la lista.');
+    const busquedaId = await repo.guardarBusqueda(cx, { personaId: o.personaId, oportunidadId: id, ...d });
+    // Se cruza en el momento con la cartera publicada: la ficha muestra las coincidencias al volver.
+    await calcularBusqueda(cx, busquedaId);
     await repo.tocar(cx, id);
     await auditoria.registrar(cx, { usuarioId: u.id, accion: 'oportunidades.busqueda', entidad: 'oportunidades', entidadId: id, despues: d, ip });
   });

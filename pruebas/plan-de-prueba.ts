@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, '..');
 
-const VERSION = '0.14';
+const VERSION = '0.15';
 const FECHA = '14 de diciembre de 2026';
 
 type Cobertura = 'auto' | 'manual' | 'ambas';
@@ -120,6 +120,21 @@ const MODULOS: Modulo[] = [
       c('INV-08', 'Autorizaciones con vencimiento', 'Agente', ['Ficha › Autorizaciones › + Autorización: operación, exclusiva, fechas y honorarios.', 'Subir el PDF firmado y abrirlo.', 'Renovar, corregir y revocar.'], 'No se cargan dos vigentes superpuestas para la misma operación. Renovar crea la siguiente desde el día posterior. El PDF solo acepta PDF y lo ve quien tiene documentación privada (administración no).', 'Alta', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
       c('INV-09', 'Aviso de autorización por vencer', 'Sistema', ['Dejar el worker andando con una autorización que vence en menos de 30 días.'], 'Avisa en la campana al captador y al responsable una vez por tramo (30, 15 y 5 días) y crea la tarea "Renovar la autorización" en el primer aviso. Al pasar la fecha la marca vencida y avisa.', 'Alta', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
       c('INV-10', 'Acciones masivas en el listado', 'Admin / Agente', ['Propiedades › elegir varias con las casillas.', 'Cambiar estado o asignar responsable.'], 'Cada propiedad se procesa con sus reglas y permisos: las que no pueden cambiar se informan con el motivo y quedan elegidas; las demás se cambian. Hasta 50 por vez.', 'Media', 'ambas', 'ok', 'Verificado el 16/12/2026 en la copia de pruebas.'),
+    ],
+  },
+  {
+    clave: 'MAT', nombre: 'Matching de búsquedas y propiedades', bloque: 'Fase 3 · bloque 2',
+    resumen: 'Cruza "Qué busca" de cada oportunidad de demanda con la cartera publicada, con un puntaje de 0 a 100 explicado criterio por criterio. Solo avisa al agente; al interesado se le manda desde "Enviar propiedades".',
+    archivos: 'tests/integracion/matching.test.ts · tests/unit/matching.test.ts',
+    casos: [
+      c('MAT-01', 'Coincidencias al guardar "Qué busca"', 'Agente', ['Ficha de la persona › Cargar qué busca: operación, precio, ambientes, tipo, zonas e imprescindibles.', 'Guardar.'], 'En la oportunidad aparece "Coincidencias (N)" de mayor a menor puntaje, cada una con su porcentaje y el detalle: qué cumple, qué cumple a medias y qué le falta. Quien guarda no recibe avisos.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('MAT-02', 'Qué excluye y qué solo resta', 'Sistema', ['Buscar departamento en una zona hasta USD 100.000.'], 'No entran otra operación, otro tipo, zonas lejanas ni precios más de 10 % arriba del máximo. Una zona vecina (mismo partido o centro a 4 km o menos), un dato faltante o un imprescindible ausente restan puntos. Otras monedas se comparan al MEP del día. Hace falta 60 % para entrar.', 'Alta', 'auto', 'ok'),
+      c('MAT-03', 'Aviso al publicar', 'Sistema', ['Publicar una propiedad que coincide con búsquedas de dos agentes.'], 'Cada responsable recibe un solo aviso en la campana, que junta todas sus búsquedas y lleva a la oportunidad. Recalcular no repite el aviso.', 'Alta', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('MAT-04', 'Aviso por baja de precio', 'Gerencia', ['Bajar el precio de una propiedad publicada.'], 'Vuelve a avisar "bajó de precio y coincide…", salvo en las oportunidades donde la descartaron.', 'Media', 'auto', 'ok'),
+      c('MAT-05', 'Descartar y volver a mostrar', 'Agente', ['Coincidencias › Descartar.', 'Descartadas › Volver a mostrar.'], 'La descartada sale de la lista y de las sugeridas para enviar; vuelve con "Volver a mostrar". Otro agente sin acceso a la oportunidad recibe 404. Queda auditado.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('MAT-06', 'Interesados en la ficha de la propiedad', 'Agente / Admin', ['Abrir una propiedad publicada.'], '"Interesados que coinciden" lista las oportunidades que quien mira puede ver, con puntaje, responsable, si ya se la mandaron y por qué coincide; las descartadas se cuentan aparte.', 'Media', 'ambas', 'ok', 'Verificado el 17/12/2026 en la copia de pruebas.'),
+      c('MAT-07', 'Enviar propiedades sugiere por coincidencia', 'Agente', ['Oportunidad › Enviar propiedades.', 'Mandar una.'], 'Sugiere las coincidencias con su porcentaje; al mandarla queda como enviada. Si deja de estar publicada ya no se sugiere.', 'Media', 'auto', 'ok'),
+      c('MAT-08', 'Búsquedas anteriores al matching', 'Sistema', ['Dejar el worker andando.'], 'Cruza de a 20 las búsquedas que nunca se calcularon, sin mandar avisos de golpe.', 'Baja', 'auto', 'ok'),
     ],
   },
   {
@@ -292,6 +307,7 @@ const DEFECTOS: Defecto[] = [
   { id: 'D-39', caso: 'ACC-09', descripcion: 'Entrar al panel desde el sitio público llevaba demasiados pasos: aviso, enlace al panel y volver a escribir correo y contraseña. Ahora una sola puerta: con datos del equipo pasa directo al código.', severidad: 'Media', estado: 'Corregido' },
   { id: 'D-40', caso: 'INV-10', descripcion: 'En el listado, las filas elegidas se dibujaban como tarjetas sueltas: la clase "elegida" ya existía con otro estilo. Se renombró a "fila-elegida".', severidad: 'Baja', estado: 'Corregido' },
   { id: 'D-41', caso: 'INV-08', descripcion: 'La ruta del PDF de la autorización declaraba "ver propiedades" y el servicio pedía "documentación privada"; lo detectó la matriz de permisos. La ruta pide ahora propiedades.documentos.', severidad: 'Media', estado: 'Corregido' },
+  { id: 'D-42', caso: 'MAT-02', descripcion: 'Dos barrios de CABA linderos (Palermo y Belgrano) cuelgan de comunas distintas, así que "vecina = mismo padre" no los acercaba y la propiedad quedaba afuera. Ahora también es vecina la zona con el centro a 4 km o menos.', severidad: 'Media', estado: 'Corregido' },
 ];
 
 // ——— Render ———

@@ -1,6 +1,7 @@
 // CRM (M4, Fase 2 bloque 6): consultas → personas → oportunidades en los embudos de Demanda y
 // Captación, asignación automática, ficha 360 y tareas con SLA de primera respuesta.
 // Reglas puras: las usan el servidor, la pantalla y las pruebas.
+import type { CoincidenciaPropiedad } from './matching';
 import type { Enviada, Visita } from './agenda';
 import type { Moneda, Operacion } from './propiedades';
 import type { TasacionResumen } from './tasaciones';
@@ -233,6 +234,14 @@ export interface BusquedaActiva {
   precioMaximo: string | null;
   ambientesMin: number | null;
   dormitorios: number | null;
+  banosMin: number | null;
+  cocherasMin: number | null;
+  /** Superficie cubierta mínima, en m². */
+  supMin: string | null;
+  /** Expensas máximas, en la moneda de la búsqueda. */
+  expensasMax: string | null;
+  /** Claves de amenities imprescindibles. */
+  amenities: string[];
   tipos: { id: number; nombre: string }[];
   ubicaciones: { id: number; nombre: string }[];
   comentarios: string | null;
@@ -395,7 +404,7 @@ export interface ResumenPanel {
 
 export interface Ficha {
   persona: Persona;
-  oportunidades: (Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion: TasacionResumen | null })[];
+  oportunidades: (Oportunidad & { historial: CambioOportunidad[]; enviadas: Enviada[]; tasacion: TasacionResumen | null; coincidencias: CoincidenciaPropiedad[] })[];
   interacciones: Interaccion[];
   visitas: Visita[];
   consultas: ConsultaFicha[];
@@ -405,6 +414,8 @@ export interface Ficha {
   motivos: { id: number; nombre: string }[];
   equipo: { id: number; nombre: string }[];
   tipos: { id: number; nombre: string }[];
+  /** Lo que se puede pedir como imprescindible en "Qué busca" (los amenities que filtran en el portal). */
+  amenities: { clave: string; nombre: string }[];
   /** Para agendar y gestionar visitas desde la ficha. */
   agenda: { equipo: { id: number; nombre: string }[]; motivos: { id: number; nombre: string }[]; duracionMin: number } | null;
   /** Para agendar tasaciones en las oportunidades de captación (null si no puede editar oportunidades). */

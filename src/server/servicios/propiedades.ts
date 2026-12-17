@@ -15,12 +15,14 @@ import {
   type Propiedad,
 } from '@/dominio/propiedades';
 import { alcanceDe, tienePermiso, type Permiso } from '@/dominio/permisos';
+import { ESTADOS_PORTAL } from '@/dominio/portal-busqueda';
 import { enTransaccion, pool } from '../db';
 import * as auditoria from '../repos/auditoria';
 import * as repo from '../repos/propiedades';
 import type { Ejecutor } from '../repos/tipos';
 import { exigir } from './acceso';
 import { ErrorApp, prohibido } from './errores';
+import { programar as programarMatching } from './matching';
 import type { Usuario } from './sesion';
 
 // Inventario (M3). Alcance de los permisos: el agente ve y edita las suyas (captadas, a su cargo o
@@ -171,6 +173,7 @@ export async function crearEn(
   if (estado === 'activa') {
     await repo.cambiarEstado(cx, id, 'activa', true);
     await repo.registrarEstado(cx, { propiedadId: id, anterior: 'borrador', nuevo: 'activa', motivoId: null, comentario: 'Publicada al importar', usuarioId: u.id });
+    await programarMatching(cx, id, 'publicacion');
   }
   await auditoria.registrar(cx, { usuarioId: u.id, accion: origen === 'importacion' ? 'propiedades.importada' : 'propiedades.creada', entidad: 'propiedades', entidadId: id, despues: { codigo, estado, ...d }, ip });
   return { id, codigo };
@@ -190,12 +193,14 @@ export async function editar(u: Usuario, id: number, datos: DatosPropiedad, ip: 
 
     // Operaciones: precio y moneda cambian solo con permiso; cada cambio va al historial.
     const previas = (await repo.operaciones(cx, [id])).get(id) ?? [];
+    let bajoPrecio = false;
     for (const o of d.operaciones) {
       const p = previas.find((x) => x.operacion === o.operacion);
       const cambioPrecio = p ? p.precio !== o.precio || p.moneda !== o.moneda : o.precio !== null;
       if (cambioPrecio && !puedePrecio) throw new ErrorApp(403, 'sin_permiso_precio', 'No tenés permiso para cambiar precios. Pedíselo a quien administra la cartera.');
       const final = { ...o, publicada: publica ? o.publicada : (p?.publicada ?? true) };
       const opId = await repo.guardarOperacion(cx, id, final);
+      if (p && p.precio !== null && o.precio !== null && p.moneda === o.moneda && Number(o.precio) < Number(p.precio)) bajoPrecio = true;
       if (cambioPrecio) {
         await repo.registrarPrecio(cx, { operacionId: opId, anterior: p?.precio ?? null, nuevo: o.precio, monedaAnterior: p?.moneda ?? null, monedaNueva: o.moneda, usuarioId: u.id });
       }
@@ -215,6 +220,8 @@ export async function editar(u: Usuario, id: number, datos: DatosPropiedad, ip: 
     await repo.fijarCoordenadas(cx, id, { ...exacto, latPublica: pub.lat, lonPublica: pub.lon, confirmadas: antes.coordenadasConfirmadas });
 
     const { id: _i, codigo, estado, tipo, ubicacion, captador, responsable, creadoEn, actualizadoEn, publicadaEn, origen, sucursalId, lat, lon, coordenadasConfirmadas, ...previo } = antes;
+    // Publicada: se vuelve a cruzar con las búsquedas (si bajó el precio, se avisa también a quienes ya coincidían).
+    if ((ESTADOS_PORTAL as readonly string[]).includes(antes.estado)) await programarMatching(cx, id, bajoPrecio ? 'baja_precio' : 'recalculo');
     await auditoria.registrar(cx, { usuarioId: u.id, accion: 'propiedades.editada', entidad: 'propiedades', entidadId: id, antes: previo, despues: d, ip });
   });
 }
@@ -258,6 +265,8 @@ export async function cambiarEstado(u: Usuario, id: number, d: { estado: EstadoP
     }
     await repo.cambiarEstado(cx, id, d.estado, publica);
     await repo.registrarEstado(cx, { propiedadId: id, anterior: p.estado, nuevo: d.estado, motivoId, comentario: d.comentario, usuarioId: u.id });
+    const visible = (e: EstadoPropiedad) => (ESTADOS_PORTAL as readonly string[]).includes(e);
+    if (visible(d.estado) && !visible(p.estado)) await programarMatching(cx, id, 'publicacion');
     await auditoria.registrar(cx, { usuarioId: u.id, accion: 'propiedades.estado', entidad: 'propiedades', entidadId: id, antes: { estado: p.estado }, despues: { estado: d.estado, motivoId, comentario: d.comentario }, ip });
   });
 }
